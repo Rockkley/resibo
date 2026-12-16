@@ -27,7 +27,7 @@ func _draw() -> void:
 
 	# A warm, flat hand-painted farm map.
 	draw_rect(Rect2(Vector2.ZERO, BASE_SIZE), Color("#8eb36c"))
-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(760, 0), Vector2(760, 82), Vector2(0, 112)]), Color("#9fc17b"))
+	draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(760, 0), Vector2(760, 82), Vector2(0, 112)]), Color("#9fc17b"))
 	draw_rect(Rect2(0, 83, 760, 22), Color("#b69a6b"))
 	for i in range(18):
 		var px := float((i * 43 + 17) % 748)
@@ -43,11 +43,11 @@ func _draw() -> void:
 
 	# Cottage and small barn in the upper strip.
 	draw_rect(Rect2(28, 39, 88, 43), Color("#c8a06a"))
-	draw_polygon(PackedVector2Array([Vector2(20, 43), Vector2(72, 12), Vector2(125, 43)]), Color("#884e43"))
+	draw_colored_polygon(PackedVector2Array([Vector2(20, 43), Vector2(72, 12), Vector2(125, 43)]), Color("#884e43"))
 	draw_rect(Rect2(62, 56, 20, 26), Color("#684635"))
 	draw_rect(Rect2(37, 51, 15, 13), Color("#9bc4c0"))
 	draw_rect(Rect2(145, 48, 64, 34), Color("#9b6a45"))
-	draw_polygon(PackedVector2Array([Vector2(139, 49), Vector2(177, 27), Vector2(215, 49)]), Color("#67483d"))
+	draw_colored_polygon(PackedVector2Array([Vector2(139, 49), Vector2(177, 27), Vector2(215, 49)]), Color("#67483d"))
 	draw_rect(Rect2(169, 62, 16, 20), Color("#49372e"))
 
 	# Path winding between the buildings and the field.
@@ -60,7 +60,7 @@ func _draw() -> void:
 	var bx := 260.0
 	for building_name in built_buildings:
 		draw_rect(Rect2(bx, 28, 47, 48), Color("#a87c50"))
-		draw_polygon(PackedVector2Array([Vector2(bx - 5, 31), Vector2(bx + 23, 10), Vector2(bx + 52, 31)]), Color("#78483b"))
+		draw_colored_polygon(PackedVector2Array([Vector2(bx - 5, 31), Vector2(bx + 23, 10), Vector2(bx + 52, 31)]), Color("#78483b"))
 		draw_rect(Rect2(bx + 18, 49, 13, 27), Color("#594231"))
 		draw_circle(Vector2(bx + 39, 43), 5, Color("#e7c36a"))
 		bx += 68.0
