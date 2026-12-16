@@ -1,22 +1,27 @@
-# Game design — Rust & Roots
+# Rust & Roots — Design & technical notes
 
-## Format and art direction
-Landscape Android game built as an isometric 2D farm. The camera looks down over a large diamond-grid estate with layered grass, paths, fences, rivers, trees and small medieval workshops. The visual style uses warm hand-painted colours, chunky silhouettes, soft shadows and brass details. Crop artwork is arranged as a sprite atlas with three growth stages and four visual archetypes, so planted beds visibly evolve before harvest.
+## Visual direction
+Landscape Android farming sim. The game world is an original isometric 2D illustration with detailed timber buildings, stone paths, fields, a windmill, bakery, workshops, river, bridge, trees and warm lighting. The farm artwork is a single static texture; plants and a small set of effects are drawn above it as independent game elements. This keeps the image detailed without redrawing hundreds of terrain tiles every frame.
 
-## Camera and interaction
-The farm is a large scrollable world. Drag with one finger to pan, pinch with two fingers to zoom, use the mouse wheel on desktop, and use the on-screen plus/minus/centre controls. Selecting a garden bed opens a floating contextual panel. The bottom action bar opens compact overlays for seeds, land, production, storage, market and farmer profile; the world remains visible behind each panel.
+## Camera and rendering
+The farm is a large isometric map. Drag with one finger to pan, pinch with two fingers to zoom, use mouse wheel in desktop builds, and use on-screen zoom/centre controls. The camera is clamped to world bounds. The background is cached as one imported texture; only crop sprites, selection highlights, windmill blades, steam and water glints are refreshed. Ambient effects update at 4 Hz, while the game UI clock refreshes once per second.
 
-## Core loop
-Plant seeds → wait for crops to mature → harvest into storage → sell raw crops or feed them into production buildings → collect finished goods → sell for a higher return → earn XP and coins → unlock more crops, land and buildings.
+## Profiles and saving
+Every farmer has a separate file: `user://profile_<id>.json`. The profile index at `user://profiles.json` stores the profile list and the last active profile ID. On launch, the last active profile is resumed automatically. The profile selector appears on first launch or after the player explicitly logs out; it supports creating and switching between independent farms.
+
+The game writes a small JSON save after every meaningful state change: planting, harvesting, building, unlocking land, production, collection, upgrade, selling, profile edits and relevant selections. It also saves when the app pauses, loses focus, resumes and closes. It deliberately does not rewrite the complete save every second. Writes go through a temporary file and retain a backup copy.
+
+## Offline time
+Crop and production deadlines are stored as absolute UNIX timestamps (`planted_at` and `ready_at`). Remaining time is calculated from the current system clock when the app opens or resumes. For example, if a five-minute crop has been growing for three minutes while the app was closed, it returns with two minutes remaining. No background process needs to run while the app is closed.
 
 ## Crop progression
-Twelve crops unlock by level, from Turnips at level 1 to Crystalroot at level 15. Growth durations range from two minutes to two hours. Each crop is rendered as a seedling, a growing plant and a mature crop. Growth uses persistent timestamps, so it continues while the game is closed.
+Twelve crops unlock by level, from Turnips at level 1 to Crystalroot at level 15. Their durations range from two minutes to two hours. Crop art is drawn from a three-stage atlas; each crop transitions from sprout to young plant to mature produce.
 
 ## Estate expansion
-The Homestead begins with four beds. Four additional areas unlock at levels 3, 6, 9 and 13: Meadow, Old Orchard, Riverside and Highlands. Each area supports up to six garden beds. Players unlock each area and then pay to construct individual beds.
+The Homestead and four additional areas unlock at levels 3, 6, 9 and 13: Meadow, Old Orchard, Riverside and Highlands. Each area supports up to six garden beds. Players pay to unlock areas and then construct individual beds.
 
-## Production chain
-Six production buildings unlock gradually:
+## Production
+Six production chains:
 - Windmill: 2 Wheat → Flour.
 - Bakery: 2 Flour → Bread.
 - Jam Kitchen: 2 Strawberries → Berry Jam.
@@ -24,10 +29,7 @@ Six production buildings unlock gradually:
 - Preserving House: 2 Tomatoes + 2 Corn → Vegetable Preserves.
 - Arcane Still: 2 Moonberries → Moon Essence.
 
-Each building processes one batch at a time. Production continues while the game is closed. Buildings have three levels: upgrades reduce production time, and level 3 doubles collected output.
+Buildings have three upgrade levels. Upgrades speed up processing; level 3 doubles collected output. Production deadlines keep running while the app is closed.
 
-## Economy and progression
-Selling crops or finished goods awards coins and XP. Raw crops can be sold directly; processed goods have higher sale values but require ingredients, a building and production time.
-
-## Persistence
-Profile name, currencies, level progress, selected crop and bed, crops growing in the fields, harvested inventory, constructed buildings, building levels and active production timers persist in `user://savegame.json`. The loader migrates earlier prototype saves by assigning beds to the Homestead and backfilling crop planting times.
+## Validation
+CI performs a headless main-scene startup test, a profile and gameplay integration test, and then exports the Android APK. The integration test covers profile isolation, automatic resume, offline crop time, popups, zoom, harvest, storage, production and sales.
