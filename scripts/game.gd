@@ -76,165 +76,200 @@ func _process(delta: float) -> void:
 
 func _build_ui() -> void:
 	var background := ColorRect.new()
-	background.color = Color("#202c25")
+	background.color = Color("#24372a")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
-	var root := VBoxContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.offset_left = 16
-	root.offset_right = -16
-	root.offset_top = 10
-	root.offset_bottom = -10
-	root.add_theme_constant_override("separation", 7)
-	add_child(root)
+	var world := FarmArt.new()
+	world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	world.offset_top = 70
+	world.offset_bottom = -94
+	world.plot_pressed.connect(_on_plot_pressed)
+	add_child(world)
+	ui["farm_art"] = world
 
-	var header := HBoxContainer.new()
-	header.custom_minimum_size.y = 54
-	root.add_child(header)
+	var header := PanelContainer.new()
+	header.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	header.offset_left = 12
+	header.offset_right = -12
+	header.offset_top = 8
+	header.offset_bottom = 62
+	header.z_index = 10
+	add_child(header)
+	var header_row := HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 10)
+	header.add_child(header_row)
 
-	var title_box := VBoxContainer.new()
-	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title_box)
-	var title := _label(title_box, "RUST & ROOTS", 25)
-	title.add_theme_color_override("font_color", Color("#e9c17b"))
-	var subtitle := _label(title_box, "A FARMING AND PRODUCTION STORY", 9)
-	subtitle.add_theme_color_override("font_color", Color("#a9b99d"))
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.add_theme_constant_override("separation", 0)
+	header_row.add_child(identity)
+	var title := _label(identity, "RUST & ROOTS", 22)
+	title.add_theme_color_override("font_color", Color("#f0c978"))
+	var profile := _button(identity, profile_name if profile_name != "" else "Farmer profile", func(): _open_popup("Profile"))
+	profile.custom_minimum_size = Vector2(145, 24)
+	profile.add_theme_font_size_override("font_size", 10)
+	ui["profile_button"] = profile
 
-	ui["stats"] = _label(header, "", 14)
+	ui["stats"] = _label(header_row, "", 13)
 	ui["stats"].vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ui["stats"].custom_minimum_size.x = 330
-	var profile_edit := LineEdit.new()
-	profile_edit.placeholder_text = "Farmer name"
-	profile_edit.custom_minimum_size = Vector2(125, 38)
-	profile_edit.text = profile_name
-	header.add_child(profile_edit)
-	ui["profile_edit"] = profile_edit
-	_button(header, "Save name", _set_profile_name)
+	ui["stats"].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ui["stats"].custom_minimum_size.x = 350
 
-	var nav := HBoxContainer.new()
-	nav.custom_minimum_size.y = 42
-	nav.add_theme_constant_override("separation", 6)
-	root.add_child(nav)
-	var pages := TabContainer.new()
-	pages.tabs_visible = false
-	pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	root.add_child(pages)
-	ui["pages"] = pages
+	var toolbar := PanelContainer.new()
+	toolbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	toolbar.offset_left = 12
+	toolbar.offset_right = -12
+	toolbar.offset_top = -82
+	toolbar.offset_bottom = -8
+	toolbar.z_index = 10
+	add_child(toolbar)
+	var toolbar_row := HBoxContainer.new()
+	toolbar_row.add_theme_constant_override("separation", 7)
+	toolbar_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	toolbar.add_child(toolbar_row)
+	for item in [
+		{"caption": "Seeds", "popup": "Seeds"},
+		{"caption": "Land", "popup": "Land"},
+		{"caption": "Workshops", "popup": "Workshops"},
+		{"caption": "Storage", "popup": "Storage"},
+		{"caption": "Market", "popup": "Market"},
+		{"caption": "Profile", "popup": "Profile"}
+	]:
+		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
+		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nav_button.custom_minimum_size.y = 52
+		nav_button.add_theme_font_size_override("font_size", 13)
 
-	var tab_names := ["Farm", "Land", "Workshops", "Storage", "Market"]
-	for i in range(tab_names.size()):
-		var tab_button := _button(nav, tab_names[i], _show_tab.bind(i))
-		tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ui["nav_" + str(i)] = tab_button
+	var camera_controls := VBoxContainer.new()
+	camera_controls.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	camera_controls.offset_left = -62
+	camera_controls.offset_right = -12
+	camera_controls.offset_top = -88
+	camera_controls.offset_bottom = 38
+	camera_controls.z_index = 11
+	camera_controls.add_theme_constant_override("separation", 7)
+	add_child(camera_controls)
+	var zoom_in := _button(camera_controls, "+", func(): ui["farm_art"].zoom_by(1.14))
+	zoom_in.custom_minimum_size = Vector2(48, 42)
+	var zoom_out := _button(camera_controls, "−", func(): ui["farm_art"].zoom_by(0.88))
+	zoom_out.custom_minimum_size = Vector2(48, 42)
+	var center := _button(camera_controls, "⌖", func(): ui["farm_art"].center_camera())
+	center.custom_minimum_size = Vector2(48, 42)
 
-	_build_farm_page(pages)
-	_build_land_page(pages)
-	_build_workshop_page(pages)
-	_build_storage_page(pages)
-	_build_market_page(pages)
+	ui["status"] = _label(self, "", 11)
+	ui["status"].set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	ui["status"].offset_left = 24
+	ui["status"].offset_right = -24
+	ui["status"].offset_top = -107
+	ui["status"].offset_bottom = -87
+	ui["status"].z_index = 12
+	ui["status"].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui["status"].add_theme_color_override("font_color", Color("#fff0bf"))
 
-	ui["status"] = _label(root, "", 11)
-	ui["status"].custom_minimum_size.y = 23
-	ui["status"].add_theme_color_override("font_color", Color("#e2c88e"))
-
-func _build_farm_page(pages: TabContainer) -> void:
-	var page := HBoxContainer.new()
-	page.name = "Farm"
-	page.add_theme_constant_override("separation", 12)
-	pages.add_child(page)
-	pages.set_tab_title(pages.get_tab_count() - 1, "Farm")
-
-	var art_panel := PanelContainer.new()
-	art_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	art_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	art_panel.custom_minimum_size = Vector2(690, 475)
-	page.add_child(art_panel)
-	var art := FarmArt.new()
-	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	art.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	art.plot_pressed.connect(_on_plot_pressed)
-	art_panel.add_child(art)
-	ui["farm_art"] = art
-
-	var side := PanelContainer.new()
-	side.custom_minimum_size.x = 360
-	side.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(side)
-	var body := VBoxContainer.new()
-	body.add_theme_constant_override("separation", 7)
-	side.add_child(body)
-	ui["farm_plot_title"] = _label(body, "SELECTED PLOT", 18)
-	ui["farm_plot_info"] = _label(body, "", 12)
-	var crop_title := _label(body, "AVAILABLE SEEDS", 13)
-	crop_title.add_theme_color_override("font_color", Color("#e8c17a"))
-	var crop_scroll := ScrollContainer.new()
-	crop_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	crop_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(crop_scroll)
-	var crop_grid := GridContainer.new()
-	crop_grid.columns = 2
-	crop_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	crop_grid.add_theme_constant_override("h_separation", 6)
-	crop_grid.add_theme_constant_override("v_separation", 5)
-	crop_scroll.add_child(crop_grid)
-	for crop_id in CROPS.keys():
-		var crop_button := _button(crop_grid, crop_id, _select_crop.bind(crop_id))
-		crop_button.custom_minimum_size = Vector2(160, 36)
-		ui["crop_" + crop_id] = crop_button
-	ui["farm_action"] = _button(body, "Plant selected seed", _act_on_selected_plot)
-	ui["farm_action"].custom_minimum_size.y = 46
-	ui["farm_hint"] = _label(body, "", 10)
-
-func _build_land_page(pages: TabContainer) -> void:
-	var page := ScrollContainer.new()
-	page.name = "Land"
-	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pages.add_child(page)
-	pages.set_tab_title(pages.get_tab_count() - 1, "Land")
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 10)
-	page.add_child(list)
-	ui["land_list"] = list
-
-func _build_workshop_page(pages: TabContainer) -> void:
-	var page := ScrollContainer.new()
-	page.name = "Workshops"
-	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pages.add_child(page)
-	pages.set_tab_title(pages.get_tab_count() - 1, "Workshops")
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 10)
-	page.add_child(list)
-	ui["workshop_list"] = list
+	var popup := PanelContainer.new()
+	popup.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	popup.offset_left = -390
+	popup.offset_right = -16
+	popup.offset_top = 78
+	popup.offset_bottom = 0
+	popup.custom_minimum_size = Vector2(374, 0)
+	popup.z_index = 30
+	popup.visible = false
+	add_child(popup)
+	ui["popup_panel"] = popup
+	var popup_body := VBoxContainer.new()
+	popup_body.add_theme_constant_override("separation", 8)
+	popup.add_child(popup_body)
+	ui["popup_body"] = popup_body
+	ui["popup_kind"] = ""
 	ui["building_status_labels"] = {}
 
-func _build_storage_page(pages: TabContainer) -> void:
-	var page := ScrollContainer.new()
-	page.name = "Storage"
-	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pages.add_child(page)
-	pages.set_tab_title(pages.get_tab_count() - 1, "Storage")
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	page.add_child(list)
-	ui["storage_list"] = list
+func _open_popup(kind: String) -> void:
+	if not ui.has("popup_panel"):
+		return
+	ui["popup_kind"] = kind
+	ui["popup_panel"].visible = true
+	var body: VBoxContainer = ui["popup_body"]
+	_clear_children(body)
 
-func _build_market_page(pages: TabContainer) -> void:
-	var page := ScrollContainer.new()
-	page.name = "Market"
-	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	pages.add_child(page)
-	pages.set_tab_title(pages.get_tab_count() - 1, "Market")
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	page.add_child(list)
-	ui["market_list"] = list
+	var heading := HBoxContainer.new()
+	body.add_child(heading)
+	var title_text := {
+		"Plot": "Garden bed",
+		"Seeds": "Choose seeds",
+		"Land": "Expand your farm",
+		"Workshops": "Production buildings",
+		"Storage": "Farm storage",
+		"Market": "Village market",
+		"Profile": "Farmer profile"
+	}.get(kind, kind)
+	var title := _label(heading, str(title_text), 18)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_color_override("font_color", Color("#eac37e"))
+	_button(heading, "×", _close_popup)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size.y = 390
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 8)
+	scroll.add_child(content)
+
+	match kind:
+		"Plot":
+			ui["farm_plot_title"] = _label(content, "", 15)
+			ui["farm_plot_info"] = _label(content, "", 12)
+			_button(content, "Choose a different seed", _open_popup.bind("Seeds"))
+			ui["farm_action"] = _button(content, "Plant selected crop", _act_on_selected_plot)
+			ui["farm_action"].custom_minimum_size.y = 44
+			ui["farm_hint"] = _label(content, "Harvested crops go to storage. From there, sell them or use them in workshops.", 10)
+			_refresh_plot_panel()
+		"Seeds":
+			_build_seed_list(content)
+		"Land":
+			ui["land_list"] = content
+			_refresh_land()
+		"Workshops":
+			ui["workshop_list"] = content
+			ui["building_status_labels"] = {}
+			_refresh_workshops()
+		"Storage":
+			ui["storage_list"] = content
+			_refresh_storage()
+		"Market":
+			ui["market_list"] = content
+			_refresh_market()
+		"Profile":
+			_label(content, "Your local farm profile is saved on this device.", 12)
+			var editor := LineEdit.new()
+			editor.placeholder_text = "Farmer name"
+			editor.text = profile_name
+			content.add_child(editor)
+			ui["profile_edit"] = editor
+			_button(content, "Save profile", _set_profile_name)
+
+func _build_seed_list(content: VBoxContainer) -> void:
+	_label(content, "New crops unlock as your farmer levels up. Growth continues while the game is closed.", 12)
+	for crop_key in CROPS.keys():
+		var crop_id: String = str(crop_key)
+		var crop: Dictionary = CROPS[crop_id]
+		var required := int(crop["level"])
+		var button := _button(content, crop_id + "  ·  " + _format_time(int(crop["seconds"])) + "  ·  " + str(crop["seed"]) + " coins", _select_crop.bind(crop_id))
+		button.disabled = required > level
+		if required > level:
+			button.text += "  ·  Level " + str(required)
+		elif crop_id == selected_crop:
+			button.text = "✓ " + button.text
+
+func _close_popup() -> void:
+	if ui.has("popup_panel"):
+		ui["popup_panel"].visible = false
+		ui["popup_kind"] = ""
+
 
 func _label(parent: Node, value: String, font_size: int) -> Label:
 	var label := Label.new()
@@ -269,17 +304,6 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	parent.add_child(button)
 	return button
 
-func _show_tab(index: int) -> void:
-	ui["pages"].current_tab = index
-	if index == 1:
-		_refresh_land()
-	elif index == 2:
-		_refresh_workshops()
-	elif index == 3:
-		_refresh_storage()
-	elif index == 4:
-		_refresh_market()
-
 func _select_crop(crop_id: String) -> void:
 	if not CROPS.has(crop_id):
 		return
@@ -289,11 +313,13 @@ func _select_crop(crop_id: String) -> void:
 		return
 	selected_crop = crop_id
 	status_text = str(CROPS[crop_id]["name"]) + " selected."
+	_open_popup("Plot")
 	_refresh()
 
 func _on_plot_pressed(index: int) -> void:
+	if index < 0 or index >= plots.size():
+		return
 	selected_plot = index
-	_refresh()
 	var plot: Dictionary = plots[index]
 	if str(plot.get("crop", "")) == "":
 		status_text = "Empty bed selected. Choose a seed and plant it."
@@ -301,7 +327,9 @@ func _on_plot_pressed(index: int) -> void:
 		status_text = "The crop is ready to harvest."
 	else:
 		status_text = "The crop is growing. You can return later."
+	_open_popup("Plot")
 	_refresh()
+
 
 func _act_on_selected_plot() -> void:
 	if selected_plot < 0 or selected_plot >= plots.size():
@@ -338,6 +366,7 @@ func _plant(index: int) -> void:
 		return
 	coins -= price
 	plot["crop"] = selected_crop
+	plot["planted_at"] = int(Time.get_unix_time_from_system())
 	plot["ready_at"] = int(Time.get_unix_time_from_system()) + int(crop["seconds"])
 	plot["harvested"] = false
 	plots[index] = plot
@@ -371,7 +400,8 @@ func _refresh_clock() -> void:
 	if ui.has("farm_art"):
 		ui["farm_art"].set_farm_state(plots, selected_plot, _built_building_names())
 	_refresh_header()
-	_refresh_plot_panel()
+	if str(ui.get("popup_kind", "")) == "Plot":
+		_refresh_plot_panel()
 	var building_labels: Dictionary = ui.get("building_status_labels", {})
 	for building_id in building_labels.keys():
 		var label: Label = building_labels[building_id]
@@ -383,33 +413,29 @@ func _refresh() -> void:
 		return
 	_refresh_header()
 	_refresh_farm()
-	_refresh_land()
-	_refresh_workshops()
-	_refresh_storage()
-	_refresh_market()
 	ui["status"].text = status_text
+	var kind := str(ui.get("popup_kind", ""))
+	match kind:
+		"Land":
+			_refresh_land()
+		"Workshops":
+			_refresh_workshops()
+		"Storage":
+			_refresh_storage()
+		"Market":
+			_refresh_market()
 
 func _refresh_header() -> void:
 	var threshold := _xp_to_next()
 	ui["stats"].text = "LEVEL " + str(level) + "   XP " + str(xp) + "/" + str(threshold) + "   COINS " + str(coins)
+	if ui.has("profile_button"):
+		ui["profile_button"].text = profile_name if profile_name != "" else "Farmer profile"
 
 func _refresh_farm() -> void:
 	if ui.has("farm_art"):
 		ui["farm_art"].set_farm_state(plots, selected_plot, _built_building_names())
-	_refresh_plot_panel()
-	for crop_key in CROPS.keys():
-		var crop_id: String = str(crop_key)
-		var button: Button = ui["crop_" + crop_id]
-		var required: int = int(CROPS[crop_id]["level"])
-		var unlocked: bool = required <= level
-		button.disabled = not unlocked
-		var caption: String = crop_id + " · " + _format_time(int(CROPS[crop_id]["seconds"]))
-		if not unlocked:
-			caption += " · L" + str(required)
-		elif selected_crop == crop_id:
-			caption = "✓ " + caption
-		button.text = caption
-	ui["farm_hint"].text = "Seeds cost coins. Harvested crops go to storage; sell them or use them in a workshop."
+	if str(ui.get("popup_kind", "")) == "Plot":
+		_refresh_plot_panel()
 
 func _refresh_plot_panel() -> void:
 	if not ui.has("farm_plot_info") or plots.is_empty():
@@ -420,7 +446,7 @@ func _refresh_plot_panel() -> void:
 	var crop_id := str(plot.get("crop", ""))
 	if crop_id == "":
 		ui["farm_plot_title"].text = "BED " + str(selected_plot + 1) + " · EMPTY"
-		ui["farm_plot_info"].text = "This bed is ready for planting. Selected seed: " + selected_crop + ". Seed cost: " + str(CROPS[selected_crop]["seed"]) + " coins."
+		ui["farm_plot_info"].text = "Ready for planting. Selected seed: " + selected_crop + ". Seed cost: " + str(CROPS[selected_crop]["seed"]) + " coins."
 		ui["farm_action"].text = "Plant " + selected_crop
 		ui["farm_action"].disabled = false
 	else:
@@ -431,9 +457,10 @@ func _refresh_plot_panel() -> void:
 			ui["farm_action"].text = "Harvest " + crop_id
 			ui["farm_action"].disabled = false
 		else:
-			ui["farm_plot_info"].text = "Growing: " + _format_time(remaining) + " remaining."
+			ui["farm_plot_info"].text = "Growing: " + _format_time(remaining) + " remaining. The plant changes appearance as it grows."
 			ui["farm_action"].text = "Growing · " + _format_time(remaining)
 			ui["farm_action"].disabled = true
+
 
 func _refresh_land() -> void:
 	var list: VBoxContainer = ui["land_list"]
@@ -813,7 +840,7 @@ func _set_profile_name() -> void:
 	_refresh()
 
 func _new_plot(area_id: String) -> Dictionary:
-	return {"area": area_id, "crop": "", "ready_at": 0, "harvested": false}
+	return {"area": area_id, "crop": "", "planted_at": 0, "ready_at": 0, "harvested": false}
 
 func _save_game() -> void:
 	var data := {
@@ -867,6 +894,10 @@ func _load_game() -> void:
 			plot["area"] = "Home"
 		if not plot.has("ready_at"):
 			plot["ready_at"] = 0
+		if not plot.has("planted_at"):
+			var old_crop := str(plot.get("crop", ""))
+			var old_duration := int(CROPS.get(old_crop, {"seconds": 120})["seconds"])
+			plot["planted_at"] = maxi(0, int(plot.get("ready_at", 0)) - old_duration)
 		plots[i] = plot
 	if not CROPS.has(selected_crop) or int(CROPS[selected_crop]["level"]) > level:
 		selected_crop = "Turnip"
