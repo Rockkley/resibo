@@ -50,12 +50,17 @@ func _run_smoke() -> void:
 	relaunched.call("_start_profile", second_id)
 	await process_frame
 	var game_ui: Dictionary = relaunched.get("ui")
+	if not game_ui.has("popup_panel"):
+		push_error("SMOKE: profile startup did not construct popup UI.")
+		quit(1)
+		return
 
 	for popup_name in ["Seeds", "Land", "Workshops", "Storage", "Market", "Profile", "Plot"]:
 		relaunched.call("_open_popup", popup_name)
 		await process_frame
 		game_ui = relaunched.get("ui")
 		var popup: PanelContainer = game_ui.get("popup_panel")
+		print("SMOKE: requested popup=", popup_name, " present=", popup != null, " visible=", popup.visible if popup != null else false, " in_tree=", popup.is_inside_tree() if popup != null else false)
 		if popup == null or not popup.visible:
 			push_error("SMOKE: popup did not open: " + popup_name)
 			quit(1)
