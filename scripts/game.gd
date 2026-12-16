@@ -195,7 +195,7 @@ func _open_popup(kind: String) -> void:
 
 	var heading := HBoxContainer.new()
 	body.add_child(heading)
-	var title_text := {
+	var title_text: String = str({
 		"Plot": "Garden bed",
 		"Seeds": "Choose seeds",
 		"Land": "Expand your farm",
@@ -203,8 +203,8 @@ func _open_popup(kind: String) -> void:
 		"Storage": "Farm storage",
 		"Market": "Village market",
 		"Profile": "Farmer profile"
-	}.get(kind, kind)
-	var title := _label(heading, str(title_text), 18)
+	}.get(kind, kind))
+	var title := _label(heading, title_text, 18)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_color_override("font_color", Color("#eac37e"))
 	_button(heading, "×", _close_popup)
