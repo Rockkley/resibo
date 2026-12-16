@@ -8,6 +8,7 @@ const WORLD_SIZE := Vector2(1600.0, 900.0)
 const MIN_ZOOM := 0.55
 const MAX_ZOOM := 1.42
 const INITIAL_ZOOM := 0.70
+const ANIMATION_FRAME_INTERVAL := 1.0 / 30.0
 
 const AREA_BEDS := {
 	"Home": [
@@ -76,8 +77,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	animation_time += delta
 	frame_elapsed += delta
-	if frame_elapsed >= 0.25:
-		frame_elapsed = 0.0
+	if frame_elapsed >= ANIMATION_FRAME_INTERVAL:
+		frame_elapsed = fposmod(frame_elapsed, ANIMATION_FRAME_INTERVAL)
 		current_time = int(Time.get_unix_time_from_system())
 		queue_redraw()
 
