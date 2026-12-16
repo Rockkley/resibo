@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="288" viewBox="0 0 384 288">
+<defs>
+ <linearGradient id="soil" x2="0" y2="1"><stop stop-color="#8b5735"/><stop offset="1" stop-color="#503322"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#e0ad63"/><stop offset="1" stop-color="#92542c"/></linearGradient>
+ <linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#a8d85b"/><stop offset="1" stop-color="#37773a"/></linearGradient>
+ <linearGradient id="fruit" x2="0" y2="1"><stop stop-color="#ffdc72"/><stop offset="1" stop-color="#d46727"/></linearGradient>
+ <g id="bed">
+  <ellipse cx="48" cy="73" rx="39" ry="10" fill="#273827" opacity=".25"/>
+  <path d="M8 48 48 28 88 48 48 70Z" fill="url(#soil)" stroke="#4c3021" stroke-width="2"/>
+  <path d="M8 48 48 70 48 79 8 57Z" fill="#754628" stroke="#57361f" stroke-width="1.5"/>
+  <path d="M88 48 48 70 48 79 88 57Z" fill="#965b31" stroke="#57361f" stroke-width="1.5"/>
+  <path d="M5 46 48 22 91 46 48 71Z" fill="none" stroke="#8f582f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M5 46 48 70 91 46" fill="none" stroke="#d69b54" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M15 47 48 29 81 47M23 54 48 40 73 54" fill="none" stroke="#a46b42" stroke-width="1.7" opacity=".8"/>
+  <circle cx="8" cy="46" r="2.5" fill="#f4c77f"/><circle cx="48" cy="23" r="2.5" fill="#f4c77f"/><circle cx="88" cy="46" r="2.5" fill="#f4c77f"/>
+ </g>
+ <g id="sprout">
+  <path d="M48 47 Q47 38 49 32" stroke="#39743b" stroke-width="3" fill="none"/>
+  <path d="M48 39 Q33 24 27 31 Q31 43 48 42Z" fill="url(#leaf)" stroke="#34683a" stroke-width="1.5"/>
+  <path d="M49 36 Q60 20 69 28 Q66 40 49 41Z" fill="#78b84c" stroke="#34683a" stroke-width="1.5"/>
+ </g>
+ <g id="young">
+  <path d="M48 51 Q45 37 48 18" stroke="#39743b" stroke-width="4" fill="none"/>
+  <path d="M47 40 Q27 20 23 30 Q29 47 47 45Z" fill="url(#leaf)" stroke="#34683a" stroke-width="1.5"/>
+  <path d="M48 33 Q61 13 75 21 Q71 39 49 39Z" fill="#75b34b" stroke="#34683a" stroke-width="1.5"/>
+  <path d="M47 27 Q37 8 30 14 Q32 30 47 33Z" fill="#a2d55b" stroke="#34683a" stroke-width="1.5"/>
+ </g>
+</defs>
+<!-- column 1: carrot -->
+<g transform="translate(0 0)"><use href="#bed"/><use href="#sprout"/></g>
+<g transform="translate(0 96)"><use href="#bed"/><use href="#young"/><path d="M48 49 Q42 59 48 65 Q55 58 48 49Z" fill="#e99532" stroke="#9e5623" stroke-width="1.5"/></g>
+<g transform="translate(0 192)"><use href="#bed"/><path d="M48 51 Q39 64 43 76 Q48 83 53 76 Q58 64 48 51Z" fill="#ed9a35" stroke="#9e5623" stroke-width="2"/><path d="M48 53 30 30 Q37 25 48 43 Q58 23 67 30 L51 54Z" fill="url(#leaf)" stroke="#34683a" stroke-width="1.5"/><path d="M48 56 48 36" stroke="#38743c" stroke-width="3"/></g>
+<!-- column 2: tomato -->
+<g transform="translate(96 0)"><use href="#bed"/><use href="#sprout"/></g>
+<g transform="translate(96 96)"><use href="#bed"/><use href="#young"/><circle cx="48" cy="52" r="5" fill="#d94c3d"/><path d="M48 46 45 50 51 50Z" fill="#4c8b42"/></g>
+<g transform="translate(96 192)"><use href="#bed"/><path d="M48 53 Q31 35 26 48 Q24 61 39 64 Q52 67 58 58 Q75 67 79 53 Q80 40 64 42 Q56 34 48 53Z" fill="#df473a" stroke="#92362f" stroke-width="2"/><path d="M48 49 42 42 47 44 51 38 54 45 61 43 55 51Z" fill="#4c8b42"/><path d="M48 49 Q38 25 27 32 Q29 48 47 52M52 47 Q60 22 73 29 Q72 45 53 52" fill="url(#leaf)" stroke="#34683a" stroke-width="1.5"/></g>
+<!-- column 3: wheat -->
+<g transform="translate(192 0)"><use href="#bed"/><use href="#sprout"/></g>
+<g transform="translate(192 96)"><use href="#bed"/><path d="M43 54 42 25M51 54 53 18M58 54 62 29" stroke="#55853b" stroke-width="3"/><path d="M42 26 Q32 21 36 15 Q43 14 42 26M42 31 Q50 22 55 26 Q54 33 42 31M53 22 Q44 14 49 9 Q57 10 53 22M53 29 Q62 20 67 26 Q65 33 53 29" fill="#e9c45c" stroke="#ae8c3d" stroke-width="1"/></g>
+<g transform="translate(192 192)"><use href="#bed"/><path d="M29 56 25 17M42 58 43 9M54 57 58 13M67 55 74 22" stroke="#5e8c3d" stroke-width="3"/><g fill="#e8be50" stroke="#ad8534" stroke-width="1"><path d="M25 18 Q12 16 16 9 Q23 7 25 18M25 23 Q33 11 38 16 Q35 24 25 23"/><path d="M43 10 Q31 7 35 0 Q42 -1 43 10M43 17 Q52 5 57 11 Q54 19 43 17"/><path d="M58 14 Q48 10 52 3 Q59 2 58 14M58 20 Q68 9 73 15 Q70 23 58 20"/><path d="M74 23 Q65 18 69 12 Q77 12 74 23"/></g></g>
+<!-- column 4: pumpkin -->
+<g transform="translate(288 0)"><use href="#bed"/><use href="#sprout"/></g>
+<g transform="translate(288 96)"><use href="#bed"/><path d="M47 51 Q43 32 35 27M48 49 Q57 30 67 30" stroke="#438144" stroke-width="3" fill="none"/><path d="M35 27 Q20 16 17 28 Q23 41 37 35M67 30 Q79 17 83 29 Q79 40 65 37" fill="url(#leaf)" stroke="#34683a" stroke-width="1.5"/><circle cx="49" cy="52" r="5" fill="#e58a32"/></g>
+<g transform="translate(288 192)"><use href="#bed"/><path d="M48 49 Q48 34 42 23" stroke="#438144" stroke-width="3" fill="none"/><path d="M40 25 Q23 10 19 25 Q25 40 43 34M44 29 Q47 8 62 12 Q67 28 47 35M53 29 Q71 10 78 26 Q73 39 52 37" fill="url(#leaf)" stroke="#34683a" stroke-width="1.5"/><path d="M48 42 Q30 35 31 52 Q30 69 47 72 Q64 70 65 52 Q65 37 48 42Z" fill="url(#fruit)" stroke="#a65b25" stroke-width="2"/><path d="M48 42 Q42 52 45 66M48 42 Q55 52 52 66" stroke="#bb702b" stroke-width="1.5" fill="none"/><path d="M48 44 Q49 35 55 33" stroke="#3b6f37" stroke-width="3" fill="none"/></g>
+</svg>
