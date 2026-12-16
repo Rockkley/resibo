@@ -75,6 +75,8 @@ func _ready() -> void:
 		_show_profile_lobby()
 
 func _process(delta: float) -> void:
+	if not app_started:
+		return
 	tick_elapsed += delta
 	if tick_elapsed < 1.0:
 		return
@@ -292,7 +294,7 @@ func _reconcile_offline_timers() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save_game()
-	elif what == NOTIFICATION_APPLICATION_RESUMED:
+	elif what == NOTIFICATION_APPLICATION_RESUMED and app_started:
 		_reconcile_offline_timers()
 		_refresh_clock()
 
@@ -666,7 +668,7 @@ func _harvest_plot(index: int) -> void:
 	_refresh()
 
 func _refresh_clock() -> void:
-	if ui.is_empty():
+	if not app_started or ui.is_empty():
 		return
 	if ui.has("farm_art"):
 		ui["farm_art"].set_farm_state(plots, selected_plot, _built_building_names())
