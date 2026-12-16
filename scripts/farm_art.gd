@@ -142,7 +142,6 @@ func _draw() -> void:
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 	draw_texture_rect(WORLD_TEXTURE, Rect2(Vector2.ZERO, WORLD_SIZE), false)
 	_draw_crop_layers()
-	_draw_added_beds()
 	_draw_windmill_animation()
 	_draw_world_ambience()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -263,7 +262,7 @@ func _draw_world_ambience() -> void:
 	for chimney in [Vector2(365, 120), Vector2(1250, 215), Vector2(1510, 255)]:
 		for i in range(3):
 			var phase := fposmod(animation_time * 0.34 + float(i) * 0.34, 1.0)
-			var puff_pos := chimney + Vector2(sin(animation_time * 1.7 + i) * 6.0, -phase * 48.0)
+			var puff_pos: Vector2 = chimney + Vector2(sin(animation_time * 1.7 + i) * 6.0, -phase * 48.0)
 			draw_circle(puff_pos, 5.0 + phase * 7.0, Color(0.95, 0.96, 0.9, 0.16 * (1.0 - phase)))
 	for i in range(5):
 		var ripple := Vector2(1450 + sin(animation_time * 0.8 + i) * 38.0, 665 + i * 24.0)
