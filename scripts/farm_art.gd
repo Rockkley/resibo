@@ -53,7 +53,7 @@ var touch_dragged: Dictionary = {}
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
-	center_camera()
+	call_deferred("center_camera")
 	set_process(true)
 
 func _process(delta: float) -> void:
