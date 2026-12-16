@@ -63,7 +63,7 @@ jobs:
             exit 1
           fi
           godot --headless --path . --script res://tests/isometric_smoke.gd 2>&1 | tee build/interaction-smoke.log
-          if grep -E "SCRIPT ERROR|Parse Error|Invalid type|Invalid call|SMOKE:" build/interaction-smoke.log | grep -v "SMOKE: popups, camera, crop growth, harvest, storage, production and sales passed."; then
+          if grep -E "SCRIPT ERROR|Parse Error|Invalid type|Invalid call|SMOKE:" build/interaction-smoke.log | grep -v "SMOKE: multi-profile isolation, automatic resume, offline timers, popups, camera, harvest, storage, production and sales passed."; then
             echo "Interaction smoke test detected a runtime failure."
             exit 1
           fi
