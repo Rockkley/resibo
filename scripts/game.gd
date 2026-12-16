@@ -90,6 +90,7 @@ func _build_ui() -> void:
 	root.add_child(art_panel)
 	var art := FarmArt.new()
 	art.custom_minimum_size = Vector2(0, 245)
+	art.plot_pressed.connect(_on_farm_plot_pressed)
 	art_panel.add_child(art)
 	ui["farm_art"] = art
 
@@ -205,6 +206,21 @@ func _harvest() -> void:
 	_save_game()
 	_refresh()
 
+func _on_farm_plot_pressed(index: int) -> void:
+	while plots.size() <= index:
+		plots.append({"crop": "", "ready": false, "ready_at": 0, "harvested": false})
+	var plot: Dictionary = plots[index]
+	if str(plot.get("crop", "")) == "":
+		_plant(index)
+	elif bool(plot.get("ready", false)) and not bool(plot.get("harvested", false)):
+		_harvest_plot(index)
+	elif bool(plot.get("harvested", false)):
+		status_text = "This harvest is already in your basket. Sell it at the market."
+		_refresh()
+	else:
+		status_text = "This crop is still growing."
+		_refresh()
+
 func _harvest_plot(index: int) -> void:
 	if index < plots.size():
 		var plot: Dictionary = plots[index]
@@ -317,6 +333,8 @@ func _exit_tree() -> void:
 class FarmArt:
 	extends SubViewportContainer
 
+	signal plot_pressed(index: int)
+
 	var world: Node3D
 	var crop_visuals: Array[Node3D] = []
 	var crop_colors := {
@@ -420,6 +438,16 @@ class FarmArt:
 			world.add_child(crop_group)
 			crop_visuals.append(crop_group)
 			_add_crop(crop_group, "Turnip", i)
+			var plot_body := StaticBody3D.new()
+			plot_body.position = p + Vector3(0, 0.36, 0)
+			plot_body.input_ray_pickable = true
+			var plot_collision := CollisionShape3D.new()
+			var plot_shape := BoxShape3D.new()
+			plot_shape.size = Vector3(2.7, 0.5, 1.65)
+			plot_collision.shape = plot_shape
+			plot_body.add_child(plot_collision)
+			plot_body.input_event.connect(_on_plot_input.bind(i))
+			world.add_child(plot_body)
 
 		# Timber farmhouse, stone foundation and separate pitched roof pieces.
 		_box(world, Vector3(3.25, 2.0, 2.55), Vector3(-5.15, 1.0, -3.7), Color("#b99462"))
@@ -453,6 +481,12 @@ class FarmArt:
 		_box(world, Vector3(0.54, 0.14, 0.52), Vector3(0.0, 1.42, 4.7), Color("#6c4935"))
 		_box(world, Vector3(0.18, 0.55, 0.18), Vector3(-0.16, 0.22, 4.7), Color("#493b34"))
 		_box(world, Vector3(0.18, 0.55, 0.18), Vector3(0.16, 0.22, 4.7), Color("#493b34"))
+
+	func _on_plot_input(_camera: Camera3D, event: InputEvent, _position: Vector3, _normal: Vector3, _shape_idx: int, index: int) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			plot_pressed.emit(index)
+		elif event is InputEventScreenTouch and event.pressed:
+			plot_pressed.emit(index)
 
 	func _add_crop(parent: Node3D, crop_name: String, index: int) -> void:
 		var color: Color = crop_colors.get(crop_name, Color("#74a65a"))
