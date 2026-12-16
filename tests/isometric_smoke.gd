@@ -14,61 +14,108 @@ func _run_smoke() -> void:
 	root.add_child(game)
 	await process_frame
 
+	game.call("_create_profile", "First Farmer")
+	await process_frame
+	var first_id := str(game.get("active_profile_id"))
+	game.set("coins", 333)
+	game.call("_save_game")
+
+	game.call("_create_profile", "Second Farmer")
+	await process_frame
+	var second_id := str(game.get("active_profile_id"))
+	if first_id == second_id or int(game.get("coins")) != 120:
+		push_error("SMOKE: new farmer profile was not independent.")
+		quit(1)
+		return
+	game.set("coins", 777)
+	game.call("_save_game")
+	game.queue_free()
+	await process_frame
+
+	# Relaunch as if the Android app had been closed: the active profile
+	# must load automatically, without showing the profile lobby.
+	var relaunched: Control = packed.instantiate() as Control
+	root.add_child(relaunched)
+	await process_frame
+	if str(relaunched.get("active_profile_id")) != second_id or str(relaunched.get("profile_name")) != "Second Farmer" or int(relaunched.get("coins")) != 777:
+		push_error("SMOKE: active profile did not restore automatically.")
+		quit(1)
+		return
+	relaunched.call("_start_profile", first_id)
+	await process_frame
+	if str(relaunched.get("profile_name")) != "First Farmer" or int(relaunched.get("coins")) != 333:
+		push_error("SMOKE: switching profiles leaked player progress.")
+		quit(1)
+		return
+	relaunched.call("_start_profile", second_id)
+	await process_frame
+	var game_ui: Dictionary = relaunched.get("ui")
+
 	for popup_name in ["Seeds", "Land", "Workshops", "Storage", "Market", "Profile", "Plot"]:
-		game.call("_open_popup", popup_name)
+		relaunched.call("_open_popup", popup_name)
 		await process_frame
-		var ui: Dictionary = game.get("ui")
-		var popup: PanelContainer = ui.get("popup_panel")
+		game_ui = relaunched.get("ui")
+		var popup: PanelContainer = game_ui.get("popup_panel")
 		if popup == null or not popup.visible:
 			push_error("SMOKE: popup did not open: " + popup_name)
 			quit(1)
 			return
 
-	var ui: Dictionary = game.get("ui")
-	var farm: Control = ui.get("farm_art")
+	var farm: Control = game_ui.get("farm_art")
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
-	game.call("_select_crop", "Turnip")
-	game.call("_on_plot_pressed", 0)
-	game.call("_act_on_selected_plot")
+	relaunched.call("_select_crop", "Carrot")
+	relaunched.call("_on_plot_pressed", 0)
+	relaunched.call("_act_on_selected_plot")
 
-	var plots: Array = game.get("plots")
+	# Simulate a five-minute crop after three minutes have elapsed offline.
+	var plots: Array = relaunched.get("plots")
 	var first_plot: Dictionary = plots[0]
-	first_plot["ready_at"] = int(Time.get_unix_time_from_system()) - 1
+	var now := int(Time.get_unix_time_from_system())
+	first_plot["planted_at"] = now - 180
+	first_plot["ready_at"] = now + 120
 	plots[0] = first_plot
-	game.set("plots", plots)
-	game.call("_harvest_plot", 0)
-
-	var inventory: Dictionary = game.get("inventory")
-	if int(inventory.get("Turnip", 0)) != 1:
-		push_error("SMOKE: harvesting did not add a turnip to storage.")
+	relaunched.set("plots", plots)
+	relaunched.call("_reconcile_offline_timers")
+	if bool(relaunched.call("_plot_ready", first_plot)) or int(first_plot["ready_at"]) - now != 120:
+		push_error("SMOKE: offline growth timer did not preserve remaining time.")
 		quit(1)
 		return
-	game.call("_open_popup", "Market")
-	game.call("_sell_crop", "Turnip")
 
-	game.set("level", 20)
-	game.set("coins", 100000)
-	inventory = game.get("inventory")
+	first_plot["ready_at"] = now - 1
+	plots[0] = first_plot
+	relaunched.set("plots", plots)
+	relaunched.call("_harvest_plot", 0)
+	var inventory: Dictionary = relaunched.get("inventory")
+	if int(inventory.get("Carrot", 0)) != 1:
+		push_error("SMOKE: harvesting did not add a carrot to storage.")
+		quit(1)
+		return
+	relaunched.call("_open_popup", "Market")
+	relaunched.call("_sell_crop", "Carrot")
+
+	relaunched.set("level", 20)
+	relaunched.set("coins", 100000)
+	inventory = relaunched.get("inventory")
 	inventory["Wheat"] = 2
-	game.set("inventory", inventory)
-	game.call("_open_popup", "Workshops")
-	game.call("_build_building", "Mill")
-	game.call("_start_production", "Mill")
+	relaunched.set("inventory", inventory)
+	relaunched.call("_open_popup", "Workshops")
+	relaunched.call("_build_building", "Mill")
+	relaunched.call("_start_production", "Mill")
 
-	var buildings: Dictionary = game.get("buildings")
+	var buildings: Dictionary = relaunched.get("buildings")
 	var mill: Dictionary = buildings["Mill"]
-	mill["ready_at"] = int(Time.get_unix_time_from_system()) - 1
+	mill["ready_at"] = now - 1
 	buildings["Mill"] = mill
-	game.set("buildings", buildings)
-	game.call("_claim_product", "Mill")
+	relaunched.set("buildings", buildings)
+	relaunched.call("_claim_product", "Mill")
 
-	inventory = game.get("inventory")
+	inventory = relaunched.get("inventory")
 	if int(inventory.get("Flour", 0)) != 1:
 		push_error("SMOKE: mill did not produce flour.")
 		quit(1)
 		return
-	game.call("_sell_product", "Flour")
+	relaunched.call("_sell_product", "Flour")
 	await process_frame
-	print("SMOKE: popups, camera, crop growth, harvest, storage, production and sales passed.")
+	print("SMOKE: multi-profile isolation, automatic resume, offline timers, popups, camera, harvest, storage, production and sales passed.")
 	quit(0)
