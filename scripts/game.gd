@@ -243,9 +243,6 @@ func _load_profile_catalog() -> void:
 				_write_json_file(_profile_save_path(migrated_id), legacy_data)
 				active_profile_id = migrated_id
 				_save_profile_catalog()
-	if active_profile_id == "" and profiles.size() == 1:
-		active_profile_id = str(profiles[0].get("id", ""))
-		_save_profile_catalog()
 
 func _save_profile_catalog() -> void:
 	_write_json_file(PROFILE_INDEX_PATH, {"active_profile_id": active_profile_id, "profiles": profiles})
@@ -670,6 +667,7 @@ func _refresh_clock() -> void:
 		return
 	if ui.has("farm_art"):
 		ui["farm_art"].set_farm_state(plots, selected_plot, _built_building_names())
+		ui["farm_art"].set_clock_now(int(Time.get_unix_time_from_system()))
 	_refresh_header()
 	var popup_kind := str(ui.get("popup_kind", ""))
 	if popup_kind == "Plot":
