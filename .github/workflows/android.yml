@@ -43,11 +43,22 @@ jobs:
         with:
           packages: platform-tools platforms;android-34 build-tools;34.0.0
 
-      - name: Export APK
+      - name: Configure Godot Android paths
+        run: |
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Validate and export APK
         run: |
           mkdir -p build
-          godot --headless --path . --editor --quit
+          godot --headless --editor --path . --quit
           godot --headless --path . --export-debug "Android" build/RustAndRoots.apk
+          test -s build/RustAndRoots.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
