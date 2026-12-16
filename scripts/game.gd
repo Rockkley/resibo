@@ -91,6 +91,7 @@ func _build_ui() -> void:
 	var art := FarmArt.new()
 	art.custom_minimum_size = Vector2(0, 245)
 	art_panel.add_child(art)
+	ui["farm_art"] = art
 
 	var fields_label := _label(root, "YOUR FIELDS", 16)
 	fields_label.add_theme_color_override("font_color", Color("#e6bb72"))
@@ -246,6 +247,8 @@ func _chapter() -> Dictionary:
 func _refresh() -> void:
 	if not ui.has("stats"):
 		return
+	if ui.has("farm_art"):
+		ui["farm_art"].set_plot_states(plots)
 	ui["stats"].text = "LEVEL " + str(level) + "     XP " + str(xp % XP_PER_LEVEL) + "/" + str(XP_PER_LEVEL) + "     COINS " + str(coins)
 	ui["profile"].text = "Farmer: " + (profile_name if profile_name != "" else "New settler") + "  •  " + selected_crop
 	for i in range(4):
@@ -312,33 +315,165 @@ func _exit_tree() -> void:
 	_save_game()
 
 class FarmArt:
-	extends Control
+	extends SubViewportContainer
 
-	func _draw() -> void:
-		var w := size.x
-		var h := size.y
-		draw_rect(Rect2(0, 0, w, h), Color("#74965d"))
-		draw_rect(Rect2(0, h * 0.62, w, h * 0.38), Color("#9a8059"))
-		for row in range(3):
-			for col in range(4):
-				var x := w * 0.12 + col * w * 0.21 + (row % 2) * 9
-				var y := h * 0.24 + row * h * 0.17
-				var diamond := PackedVector2Array([Vector2(x, y + 12), Vector2(x + 42, y - 3), Vector2(x + 84, y + 12), Vector2(x + 42, y + 28)])
-				draw_colored_polygon(diamond, Color("#806044"))
-				draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]), Color("#d0a36d"), 2.0)
-				for plant in range(3):
-					var px := x + 20 + plant * 21
-					draw_line(Vector2(px, y + 8), Vector2(px, y - 8), Color("#355b37"), 3)
-					draw_circle(Vector2(px, y - 10), 4, Color("#e4bd68"))
-		draw_rect(Rect2(w * 0.67, h * 0.16, w * 0.22, h * 0.25), Color("#d3b887"))
-		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.64, h * 0.18), Vector2(w * 0.78, h * 0.04), Vector2(w * 0.93, h * 0.18)]), Color("#744b40"))
-		draw_rect(Rect2(w * 0.75, h * 0.28, w * 0.055, h * 0.13), Color("#47372f"))
-		draw_circle(Vector2(w * 0.2, h * 0.73), 18, Color("#c59b4a"))
-		draw_rect(Rect2(w * 0.18, h * 0.73, 40, 26), Color("#ad8540"))
-		draw_circle(Vector2(w * 0.18, h * 0.7), 4, Color("#6ed1c1"))
-		draw_circle(Vector2(w * 0.26, h * 0.7), 4, Color("#6ed1c1"))
+	var world: Node3D
+	var crop_visuals: Array[Node3D] = []
+	var crop_colors := {
+		"Turnip": Color("#d9c6a0"),
+		"Carrot": Color("#e58b42"),
+		"Moonberry": Color("#8c78c9")
+	}
+
+	func _ready() -> void:
+		stretch = true
+		var viewport := SubViewport.new()
+		viewport.size = Vector2i(720, 390)
+		viewport.transparent_bg = false
+		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(viewport)
+		world = Node3D.new()
+		viewport.add_child(world)
+		_build_world()
+		custom_minimum_size = Vector2(0, 245)
+
+	func _material(color: Color, roughness: float = 0.9) -> StandardMaterial3D:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = color
+		material.roughness = roughness
+		return material
+
+	func _mesh(parent: Node3D, mesh: Mesh, position: Vector3, color: Color, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+		var instance := MeshInstance3D.new()
+		instance.mesh = mesh
+		instance.position = position
+		instance.rotation = rotation
+		instance.material_override = _material(color)
+		parent.add_child(instance)
+		return instance
+
+	func _box(parent: Node3D, dimensions: Vector3, position: Vector3, color: Color, rotation: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+		var mesh := BoxMesh.new()
+		mesh.size = dimensions
+		return _mesh(parent, mesh, position, color, rotation)
+
+	func _sphere(parent: Node3D, radius: float, position: Vector3, color: Color) -> MeshInstance3D:
+		var mesh := SphereMesh.new()
+		mesh.radius = radius
+		mesh.height = radius * 2.0
+		return _mesh(parent, mesh, position, color)
+
+	func _cylinder(parent: Node3D, radius: float, height: float, position: Vector3, color: Color) -> MeshInstance3D:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = radius
+		mesh.bottom_radius = radius
+		mesh.height = height
+		return _mesh(parent, mesh, position, color)
+
+	func _build_world() -> void:
+		var camera := Camera3D.new()
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.size = 14.8
+		camera.position = Vector3(9.5, 10.5, 12.5)
+		camera.current = true
+		world.add_child(camera)
+		camera.look_at(Vector3(0, 0.1, 0), Vector3.UP)
+
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-48, -32, 0)
+		sun.light_energy = 1.25
+		sun.shadow_enabled = true
+		world.add_child(sun)
+
+		var environment := WorldEnvironment.new()
+		var env := Environment.new()
+		env.background_mode = Environment.BG_SKY
+		env.sky = Sky.new()
+		var sky_material := ProceduralSkyMaterial.new()
+		sky_material.sky_top_color = Color("#526e86")
+		sky_material.sky_horizon_color = Color("#d5b987")
+		sky_material.ground_bottom_color = Color("#273a2d")
+		sky_material.ground_horizon_color = Color("#9b8b68")
+		env.sky.sky_material = sky_material
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color("#b9c4a0")
+		env.ambient_light_energy = 0.65
+		environment.environment = env
+		world.add_child(environment)
+
+		_box(world, Vector3(18, 0.35, 18), Vector3(0, -0.28, 0), Color("#6d9254"))
+		# Worn stone path through the farm.
 		for i in range(9):
-			var x := fmod(float(i) * 83.0, w)
-			var y := h * 0.12 + fmod(float(i) * 37.0, h * 0.3)
-			draw_rect(Rect2(x - 3, y, 6, 20), Color("#654832"))
-			draw_circle(Vector2(x, y - 7), 14, Color("#355b42"))
+			_box(world, Vector3(0.82, 0.08, 0.58), Vector3(-0.1 + (i % 2) * 0.12, -0.06, 3.8 - i * 0.78), Color("#b7a27b"))
+		# Four raised, individually framed crop beds.
+		var positions := [Vector3(-2.35, 0, -1.35), Vector3(1.15, 0, -1.35), Vector3(-2.35, 0, 1.35), Vector3(1.15, 0, 1.35)]
+		for i in range(4):
+			var p: Vector3 = positions[i]
+			_box(world, Vector3(2.75, 0.22, 1.72), p, Color("#79543b"))
+			_box(world, Vector3(2.48, 0.07, 1.45), p + Vector3(0, 0.14, 0), Color("#4a382b"))
+			for rail in [-1.0, 1.0]:
+				_box(world, Vector3(2.85, 0.16, 0.12), p + Vector3(0, 0.22, rail * 0.78), Color("#c49a61"))
+			_box(world, Vector3(0.12, 0.16, 1.55), p + Vector3(-1.34, 0.22, 0), Color("#c49a61"))
+			_box(world, Vector3(0.12, 0.16, 1.55), p + Vector3(1.34, 0.22, 0), Color("#c49a61"))
+			var crop_group := Node3D.new()
+			crop_group.position = p + Vector3(0, 0.2, 0)
+			world.add_child(crop_group)
+			crop_visuals.append(crop_group)
+			_add_crop(crop_group, "Turnip", i)
+
+		# Timber farmhouse, stone foundation and separate pitched roof pieces.
+		_box(world, Vector3(3.25, 2.0, 2.55), Vector3(-5.15, 1.0, -3.7), Color("#b99462"))
+		_box(world, Vector3(3.45, 0.28, 2.75), Vector3(-5.15, 0.16, -3.7), Color("#74624c"))
+		_box(world, Vector3(1.9, 1.1, 0.16), Vector3(-5.15, 1.0, -2.39), Color("#5a392b"))
+		_box(world, Vector3(3.8, 0.22, 1.75), Vector3(-5.15, 2.05, -3.7), Color("#7b4338"), Vector3(0, 0, 0.58))
+		_box(world, Vector3(3.8, 0.22, 1.75), Vector3(-5.15, 2.05, -3.7), Color("#8e5140"), Vector3(0, 1.57, -0.58))
+		_box(world, Vector3(0.62, 1.05, 0.12), Vector3(-5.15, 0.75, -2.35), Color("#4c3328"))
+		_box(world, Vector3(0.55, 0.62, 0.12), Vector3(-5.95, 1.3, -2.34), Color("#8bc1bd"))
+
+		# Orchard trees with visible trunks and layered crowns.
+		for tree_pos in [Vector3(5.3, 0, -4.8), Vector3(6.6, 0, -2.7), Vector3(-6.8, 0, 1.8), Vector3(6.7, 0, 3.9)]:
+			_cylinder(world, 0.16, 1.45, tree_pos + Vector3(0, 0.72, 0), Color("#68442f"))
+			_sphere(world, 0.83, tree_pos + Vector3(0, 1.8, 0), Color("#426b43"))
+			_sphere(world, 0.57, tree_pos + Vector3(0.48, 1.62, 0.08), Color("#527c49"))
+			_sphere(world, 0.48, tree_pos + Vector3(-0.42, 1.58, -0.12), Color("#355b3b"))
+			_sphere(world, 0.11, tree_pos + Vector3(0.35, 1.92, 0.5), Color("#d66c4c"))
+
+		# A small brass-and-iron warden beside the beds.
+		_cylinder(world, 0.38, 0.78, Vector3(4.25, 0.58, 0.1), Color("#a77a42"))
+		_sphere(world, 0.42, Vector3(4.25, 1.22, 0.1), Color("#b88c4c"))
+		_box(world, Vector3(0.56, 0.12, 0.16), Vector3(4.25, 1.25, -0.3), Color("#463d31"))
+		_sphere(world, 0.09, Vector3(4.08, 1.25, -0.31), Color("#72e0d0"))
+		_sphere(world, 0.09, Vector3(4.42, 1.25, -0.31), Color("#72e0d0"))
+		_box(world, Vector3(0.16, 0.5, 0.18), Vector3(3.78, 0.62, 0.1), Color("#80613d"), Vector3(0, 0, -0.35))
+		_box(world, Vector3(0.16, 0.5, 0.18), Vector3(4.72, 0.62, 0.1), Color("#80613d"), Vector3(0, 0, 0.35))
+
+		# Farmer silhouette with tunic, head, arms and boots.
+		_cylinder(world, 0.28, 0.82, Vector3(0.0, 0.62, 4.7), Color("#526b83"))
+		_sphere(world, 0.24, Vector3(0.0, 1.2, 4.7), Color("#d4ad82"))
+		_box(world, Vector3(0.54, 0.14, 0.52), Vector3(0.0, 1.42, 4.7), Color("#6c4935"))
+		_box(world, Vector3(0.18, 0.55, 0.18), Vector3(-0.16, 0.22, 4.7), Color("#493b34"))
+		_box(world, Vector3(0.18, 0.55, 0.18), Vector3(0.16, 0.22, 4.7), Color("#493b34"))
+
+	func _add_crop(parent: Node3D, crop_name: String, index: int) -> void:
+		var color: Color = crop_colors.get(crop_name, Color("#74a65a"))
+		for row in range(2):
+			for col in range(4):
+				var x := -0.82 + col * 0.54
+				var z := -0.38 + row * 0.7
+				var stem := _cylinder(parent, 0.035, 0.42, Vector3(x, 0.36, z), Color("#477343"))
+				stem.rotation_degrees.z = -8.0
+				_sphere(parent, 0.19, Vector3(x, 0.58, z), color)
+				_sphere(parent, 0.13, Vector3(x - 0.13, 0.43, z + 0.08), Color("#65904c"))
+
+	func set_plot_states(states: Array) -> void:
+		if crop_visuals.is_empty():
+			return
+		for i in range(crop_visuals.size()):
+			var group := crop_visuals[i]
+			for child in group.get_children():
+				child.queue_free()
+			if i < states.size():
+				var plot: Dictionary = states[i]
+				var crop_name := str(plot.get("crop", ""))
+				if crop_name != "" and not bool(plot.get("harvested", false)):
+					_add_crop(group, crop_name, i)
