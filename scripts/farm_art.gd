@@ -396,7 +396,7 @@ func _draw_animals_and_helpers() -> void:
 
 func _draw_farmer(p: Vector2) -> void:
 	var bob := sin(animation_time * 4.0) * 2.0
-	draw_ellipse(p + Vector2(0, 5), Vector2(13, 6), Color(0.15, 0.2, 0.13, 0.28))
+	_draw_ellipse(p + Vector2(0, 5), Vector2(13, 6), Color(0.15, 0.2, 0.13, 0.28))
 	draw_line(p + Vector2(-4, 9 + bob), p + Vector2(-7, 22 + bob), Color("#513b2e"), 5.0)
 	draw_line(p + Vector2(4, 9 - bob), p + Vector2(7, 22 - bob), Color("#513b2e"), 5.0)
 	draw_colored_polygon(PackedVector2Array([p + Vector2(-11, -11 + bob), p + Vector2(0, -17 + bob), p + Vector2(11, -11 + bob), p + Vector2(8, 12 + bob), p + Vector2(-8, 12 + bob)]), Color("#567d9a"))
@@ -408,7 +408,7 @@ func _draw_farmer(p: Vector2) -> void:
 
 func _draw_robot(p: Vector2) -> void:
 	var bob := sin(animation_time * 2.8 + 1.0) * 2.0
-	draw_ellipse(p + Vector2(0, 5), Vector2(18, 7), Color(0.12, 0.18, 0.18, 0.3))
+	_draw_ellipse(p + Vector2(0, 5), Vector2(18, 7), Color(0.12, 0.18, 0.18, 0.3))
 	draw_line(p + Vector2(-9, 5 + bob), p + Vector2(-11, 17 + bob), Color("#9a7247"), 5.0)
 	draw_line(p + Vector2(9, 5 + bob), p + Vector2(11, 17 + bob), Color("#9a7247"), 5.0)
 	draw_colored_polygon(PackedVector2Array([p + Vector2(-15, -9 + bob), p + Vector2(-10, -22 + bob), p + Vector2(10, -22 + bob), p + Vector2(15, -9 + bob), p + Vector2(11, 7 + bob), p + Vector2(-11, 7 + bob)]), Color("#b58b4c"))
@@ -420,8 +420,8 @@ func _draw_robot(p: Vector2) -> void:
 
 func _draw_chicken(p: Vector2, phase: float) -> void:
 	var bob := sin(animation_time * 4.0 + phase) * 1.6
-	draw_ellipse(p + Vector2(0, 5), Vector2(10, 4), Color(0.1, 0.16, 0.1, 0.22))
-	draw_ellipse(p + Vector2(0, -2 + bob), Vector2(9, 7), Color("#f4ead0"))
+	_draw_ellipse(p + Vector2(0, 5), Vector2(10, 4), Color(0.1, 0.16, 0.1, 0.22))
+	_draw_ellipse(p + Vector2(0, -2 + bob), Vector2(9, 7), Color("#f4ead0"))
 	draw_circle(p + Vector2(7, -8 + bob), 4, Color("#fff3df"))
 	draw_circle(p + Vector2(9, -9 + bob), 1.0, Color("#29221c"))
 	draw_colored_polygon(PackedVector2Array([p + Vector2(12, -8 + bob), p + Vector2(18, -6 + bob), p + Vector2(12, -4 + bob)]), Color("#e8a449"))
@@ -429,7 +429,7 @@ func _draw_chicken(p: Vector2, phase: float) -> void:
 
 func _draw_sheep(p: Vector2) -> void:
 	var bob := sin(animation_time * 1.8) * 1.0
-	draw_ellipse(p + Vector2(0, 7), Vector2(17, 6), Color(0.1, 0.16, 0.1, 0.22))
+	_draw_ellipse(p + Vector2(0, 7), Vector2(17, 6), Color(0.1, 0.16, 0.1, 0.22))
 	for i in range(6):
 		var a := float(i) * TAU / 6.0
 		draw_circle(p + Vector2(cos(a) * 8.0, sin(a) * 6.0 - 2 + bob), 6, Color("#f1ead8"))
