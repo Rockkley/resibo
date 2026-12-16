@@ -397,12 +397,13 @@ func _refresh_farm() -> void:
 	if ui.has("farm_art"):
 		ui["farm_art"].set_farm_state(plots, selected_plot, _built_building_names())
 	_refresh_plot_panel()
-	for crop_id in CROPS.keys():
+	for crop_key in CROPS.keys():
+		var crop_id: String = str(crop_key)
 		var button: Button = ui["crop_" + crop_id]
-		var required := int(CROPS[crop_id]["level"])
-		var unlocked := required <= level
+		var required: int = int(CROPS[crop_id]["level"])
+		var unlocked: bool = required <= level
 		button.disabled = not unlocked
-		var caption := crop_id + " · " + _format_time(int(CROPS[crop_id]["seconds"]))
+		var caption: String = crop_id + " · " + _format_time(int(CROPS[crop_id]["seconds"]))
 		if not unlocked:
 			caption += " · L" + str(required)
 		elif selected_crop == crop_id:
