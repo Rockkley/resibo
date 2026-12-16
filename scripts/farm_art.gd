@@ -89,8 +89,8 @@ func _draw() -> void:
 				var cx := p.x + 20 + plant * 21
 				var cy := p.y + 31 + (plant % 2) * 4
 				draw_line(Vector2(cx, cy), Vector2(cx - 2, cy - 13), Color("#3d783f"), 3.0)
-				draw_ellipse(Rect2(cx - 8, cy - 15, 10, 5), Color("#5f9a50"))
-				draw_ellipse(Rect2(cx - 1, cy - 17, 10, 5), Color("#71a956"))
+				draw_circle(Vector2(cx - 3, cy - 13), 4, Color("#5f9a50"))
+				draw_circle(Vector2(cx + 3, cy - 15), 4, Color("#71a956"))
 				draw_circle(Vector2(cx, cy - 8), 4.5, crop_color)
 			if ready_at <= int(Time.get_unix_time_from_system()):
 				draw_circle(p + Vector2(91, 10), 6, Color("#f4d76d"))
