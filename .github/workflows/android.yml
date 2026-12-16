@@ -57,6 +57,11 @@ jobs:
         run: |
           mkdir -p build
           godot --headless --editor --path . --quit
+          godot --headless --path . --quit-after 5 2>&1 | tee build/runtime-smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error|Invalid type|Invalid call" build/runtime-smoke.log; then
+            echo "Runtime smoke test detected a Godot script error."
+            exit 1
+          fi
           godot --headless --path . --export-debug "Android" build/RustAndRoots.apk
           test -s build/RustAndRoots.apk
 
