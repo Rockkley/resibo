@@ -60,7 +60,6 @@ func _run_smoke() -> void:
 		await process_frame
 		game_ui = relaunched.get("ui")
 		var popup: PanelContainer = game_ui.get("popup_panel")
-		print("SMOKE: requested popup=", popup_name, " present=", popup != null, " visible=", popup.visible if popup != null else false, " in_tree=", popup.is_inside_tree() if popup != null else false)
 		if popup == null or not popup.visible:
 			push_error("SMOKE: popup did not open: " + popup_name)
 			quit(1)
