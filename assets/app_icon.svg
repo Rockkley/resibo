@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#496b48"/><stop offset="1" stop-color="#233c35"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f9df92"/><stop offset="1" stop-color="#bd8240"/></linearGradient>
+ <linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#c6ec76"/><stop offset="1" stop-color="#4a984f"/></linearGradient>
+</defs>
+<rect x="8" y="8" width="240" height="240" rx="48" fill="url(#bg)" stroke="#dcb16b" stroke-width="8"/>
+<path d="M25 172 128 112 231 172 128 232Z" fill="#9c643a" stroke="#e0ad68" stroke-width="8" stroke-linejoin="round"/>
+<path d="M41 171 128 220 215 171" fill="none" stroke="#68452f" stroke-width="7"/>
+<path d="M128 164 C123 129 129 89 128 61" fill="none" stroke="#d4ef8e" stroke-width="12" stroke-linecap="round"/>
+<path d="M125 112 C78 106 57 71 71 53 C104 49 128 79 125 112Z" fill="url(#leaf)" stroke="#2e7042" stroke-width="5"/>
+<path d="M130 91 C143 45 184 35 198 57 C189 92 157 111 130 91Z" fill="url(#leaf)" stroke="#2e7042" stroke-width="5"/>
+<path d="M128 164 C110 140 87 140 77 157 C90 180 109 184 128 164Z" fill="#72b957" stroke="#2e7042" stroke-width="5"/>
+<circle cx="128" cy="168" r="17" fill="url(#gold)" stroke="#704b2c" stroke-width="6"/>
+<circle cx="128" cy="168" r="5" fill="#704b2c"/>
+<path d="M33 198 52 209M204 209 224 197" stroke="#e9c47e" stroke-width="5" stroke-linecap="round"/>
+<circle cx="45" cy="49" r="6" fill="#f7d98b"/><circle cx="209" cy="48" r="6" fill="#f7d98b"/>
+</svg>
