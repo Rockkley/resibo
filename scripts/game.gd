@@ -289,7 +289,7 @@ func _reconcile_offline_timers() -> void:
 	_save_game()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save_game()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_reconcile_offline_timers()
@@ -581,6 +581,7 @@ func _select_crop(crop_id: String) -> void:
 		return
 	selected_crop = crop_id
 	status_text = str(CROPS[crop_id]["name"]) + " selected."
+	_save_game()
 	_open_popup("Plot")
 	_refresh()
 
@@ -588,6 +589,7 @@ func _on_plot_pressed(index: int) -> void:
 	if index < 0 or index >= plots.size():
 		return
 	selected_plot = index
+	_save_game()
 	var plot: Dictionary = plots[index]
 	if str(plot.get("crop", "")) == "":
 		status_text = "Empty bed selected. Choose a seed and plant it."
