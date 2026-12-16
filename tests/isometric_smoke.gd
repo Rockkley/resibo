@@ -69,9 +69,15 @@ func _run_smoke() -> void:
 	var farm: Control = game_ui.get("farm_art")
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
+	relaunched.set("level", 2)
 	relaunched.call("_select_crop", "Carrot")
 	relaunched.call("_on_plot_pressed", 0)
-	relaunched.call("_act_on_selected_plot")
+	relaunched.call("_plant", 0)
+	var planted_check: Array = relaunched.get("plots")
+	if str(planted_check[0].get("crop", "")) != "Carrot":
+		push_error("SMOKE: carrot did not plant; selected=" + str(relaunched.get("selected_crop")) + " level=" + str(relaunched.get("level")) + " status=" + str(relaunched.get("status_text")))
+		quit(1)
+		return
 
 	# Simulate a five-minute crop after three minutes have elapsed offline.
 	var plots: Array = relaunched.get("plots")
