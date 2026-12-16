@@ -172,7 +172,7 @@ func _build_ui() -> void:
 	popup.offset_left = -390
 	popup.offset_right = -16
 	popup.offset_top = 78
-	popup.offset_bottom = 0
+	popup.offset_bottom = 610
 	popup.custom_minimum_size = Vector2(374, 0)
 	popup.z_index = 30
 	popup.visible = false
