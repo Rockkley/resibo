@@ -712,7 +712,7 @@ func _format_inputs(inputs: Dictionary) -> String:
 	var parts: Array[String] = []
 	for item_id in inputs.keys():
 		parts.append(str(inputs[item_id]) + " " + str(item_id))
-	return ", ".join(parts)
+	return ", ".join(PackedStringArray(parts))
 
 func _building_status(building_id: String) -> String:
 	if not buildings.has(building_id):
