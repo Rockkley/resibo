@@ -45,15 +45,20 @@ func _build_ui() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_left = 14
+	scroll.offset_right = -14
+	scroll.offset_top = 16
+	scroll.offset_bottom = -16
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+
 	var root := VBoxContainer.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_theme_constant_override("separation", 10)
 	root.add_theme_color_override("font_color", Color("#f3e8c8"))
-	root.offset_left = 20
-	root.offset_right = -20
-	root.offset_top = 22
-	root.offset_bottom = -18
-	add_child(root)
+	scroll.add_child(root)
 
 	var title := Label.new()
 	title.text = "RUST & ROOTS"
@@ -241,7 +246,7 @@ func _chapter() -> Dictionary:
 func _refresh() -> void:
 	if not ui.has("stats"):
 		return
-	ui["stats"].text = "LEVEL " + str(level) + "     XP " + str(xp) + "/" + str(level * XP_PER_LEVEL) + "     COINS " + str(coins)
+	ui["stats"].text = "LEVEL " + str(level) + "     XP " + str(xp % XP_PER_LEVEL) + "/" + str(XP_PER_LEVEL) + "     COINS " + str(coins)
 	ui["profile"].text = "Farmer: " + (profile_name if profile_name != "" else "New settler") + "  •  " + selected_crop
 	for i in range(4):
 		var plot: Dictionary = plots[i] if i < plots.size() else {"crop": "", "ready": false, "harvested": false}
