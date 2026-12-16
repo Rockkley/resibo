@@ -87,6 +87,7 @@ func center_camera() -> void:
 	zoom = 0.68
 	var map_center := _grid_position(12, 10)
 	camera_offset = Vector2(size.x * 0.5, size.y * 0.48) - map_center * zoom
+	_clamp_camera()
 	queue_redraw()
 
 func zoom_by(factor: float) -> void:
@@ -96,7 +97,24 @@ func _zoom_at(screen_point: Vector2, factor: float) -> void:
 	var world_point := (screen_point - camera_offset) / zoom
 	zoom = clampf(zoom * factor, MIN_ZOOM, MAX_ZOOM)
 	camera_offset = screen_point - world_point * zoom
+	_clamp_camera()
 	queue_redraw()
+
+func _clamp_camera() -> void:
+	var map_left := _grid_position(0, MAP_ROWS - 1).x - 90.0
+	var map_right := _grid_position(MAP_COLS - 1, 0).x + 90.0
+	var map_top := _grid_position(0, 0).y - 90.0
+	var map_bottom := _grid_position(MAP_COLS - 1, MAP_ROWS - 1).y + 90.0
+	var scaled_width := (map_right - map_left) * zoom
+	var scaled_height := (map_bottom - map_top) * zoom
+	if scaled_width <= size.x:
+		camera_offset.x = (size.x - scaled_width) * 0.5 - map_left * zoom
+	else:
+		camera_offset.x = clampf(camera_offset.x, size.x - map_right * zoom, -map_left * zoom)
+	if scaled_height <= size.y:
+		camera_offset.y = (size.y - scaled_height) * 0.5 - map_top * zoom
+	else:
+		camera_offset.y = clampf(camera_offset.y, size.y - map_bottom * zoom, -map_top * zoom)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#26392c"))
@@ -461,6 +479,7 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and mouse_down:
 		if event.relative.length() > 1.0:
 			camera_offset += event.relative
+			_clamp_camera()
 			if event.position.distance_to(mouse_origin) > 8.0:
 				mouse_dragged = true
 			queue_redraw()
@@ -497,8 +516,10 @@ func _gui_input(event: InputEvent) -> void:
 				if old_distance > 1.0:
 					_zoom_at(old_mid, new_distance / old_distance)
 				camera_offset += new_mid - old_mid
+				_clamp_camera()
 			else:
 				camera_offset += event.relative
+				_clamp_camera()
 			var origin: Vector2 = touch_origins.get(event.index, event.position)
 			if event.position.distance_to(origin) > 8.0:
 				touch_dragged[event.index] = true
