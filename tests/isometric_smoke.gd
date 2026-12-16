@@ -14,6 +14,17 @@ func _run_smoke() -> void:
 	root.add_child(game)
 	await process_frame
 
+	# A new installation and an explicit logout must leave the profile lobby
+	# idle instead of running farm-only timer refreshes.
+	game.set("active_profile_id", "")
+	game.set("app_started", false)
+	game.call("_show_profile_lobby")
+	await create_timer(1.2).timeout
+	if bool(game.get("app_started")):
+		push_error("SMOKE: profile lobby unexpectedly entered a farm.")
+		quit(1)
+		return
+
 	game.call("_create_profile", "First Farmer")
 	await process_frame
 	var first_id := str(game.get("active_profile_id"))
@@ -127,5 +138,17 @@ func _run_smoke() -> void:
 		return
 	relaunched.call("_sell_product", "Flour")
 	await process_frame
-	print("SMOKE: multi-profile isolation, automatic resume, offline timers, popups, camera, harvest, storage, production and sales passed.")
+
+	# Logging out is explicit and remains in effect after relaunch.
+	relaunched.call("_logout_to_profiles")
+	await process_frame
+	var logged_out: Control = packed.instantiate() as Control
+	root.add_child(logged_out)
+	await process_frame
+	await create_timer(1.2).timeout
+	if bool(logged_out.get("app_started")) or str(logged_out.get("active_profile_id")) != "":
+		push_error("SMOKE: explicit logout did not persist across relaunch.")
+		quit(1)
+		return
+	print("SMOKE: profile lobby, multi-profile isolation, auto-resume, explicit logout, offline timers, popups, camera, harvest, storage, production and sales passed.")
 	quit(0)
