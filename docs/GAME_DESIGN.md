@@ -1,19 +1,30 @@
 # Game design — Rust & Roots
 
-## Premise
-You inherit an abandoned farm on the edge of a medieval valley. Beneath it lies a network of ancient royal machines. Each successful harvest restores the settlement and powers a fragment of the machine kingdom.
-
-## Visual direction
-A warm pixel-art and low-poly hybrid: isometric field beds, painted pixel textures, chunky silhouettes, saturated greens, amber highlights and brass machinery with cyan energy. The initial prototype draws a colorful farm diorama in code; production-quality 3D assets and texture atlases remain a separate art-production milestone.
+## Format and visual direction
+Landscape mobile game in 2D. The farm is shown as a hand-painted top-down map with interactive garden beds, small buildings, paths, fences and clear crop silhouettes. No 3D viewport or 3D assets are used. Target design canvas: 1280×720.
 
 ## Core loop
-Choose a crop → plant → wait → harvest → sell → earn coins and XP → unlock story chapters and new systems.
+Plant seeds → wait for crops to mature → harvest into storage → sell raw crops or feed them into production buildings → collect finished goods → sell for a higher return → earn XP and coins → unlock more crops, land and buildings.
 
-## Crops
-Turnip (cheap/fast), Carrot (medium), Moonberry (slow/high value). Every coin earned from sold produce also grants one XP. Each level requires 100 XP.
+## Crop progression
+Twelve crops unlock by level, from Turnips at level 1 to Crystalroot at level 15. Growth durations range from two minutes to two hours. Seed costs and sale values rise with crop level. Crops are planted into individual constructed beds.
 
-## Narrative milestones
-Level 1: The Quiet Plot. Level 2: A Gear in the Soil. Level 3: The Sleeping Warden. Level 4: Water for the Valley.
+## Estate expansion
+The Homestead begins with four beds and room for six. Four further areas unlock at levels 3, 6, 9 and 13: Meadow, Old Orchard, Riverside and Highlands. Each area has six possible garden beds. The player first unlocks the area, then pays to construct beds one by one.
+
+## Production chain
+Six production buildings unlock gradually:
+- Windmill: 2 Wheat → Flour.
+- Bakery: 2 Flour → Bread.
+- Jam Kitchen: 2 Strawberries → Berry Jam.
+- Oil Press: 3 Sunflowers → Sunflower Oil.
+- Preserving House: 2 Tomatoes + 2 Corn → Vegetable Preserves.
+- Arcane Still: 2 Moonberries → Moon Essence.
+
+Each building processes one batch at a time. Production continues while the game is closed. Buildings have three levels: upgrades reduce production time, and level 3 doubles the collected output.
+
+## Economy and progression
+Selling crops or finished goods awards coins and XP. XP thresholds increase with each level. Raw crops can be sold directly; processed goods have higher sale values but require ingredients, a building and production time.
 
 ## Persistence
-Local profile, currencies, XP, selected crop and plot timers persist in `user://savegame.json`.
+Profile name, currencies, level progress, selected crop and bed, crops growing in the fields, harvested inventory, constructed buildings, building levels and active production timers persist in `user://savegame.json`. The loader migrates the earlier prototype's save format by assigning existing beds to the Homestead.
