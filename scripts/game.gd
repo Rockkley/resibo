@@ -2,6 +2,7 @@ extends Control
 
 const FarmArt = preload("res://scripts/farm_art.gd")
 const SAVE_PATH := "user://savegame.json"
+const PROFILE_INDEX_PATH := "user://profiles.json"
 
 const CROPS := {
 	"Turnip": {"name": "Turnip", "level": 1, "seed": 4, "sell": 18, "seconds": 120},
@@ -61,11 +62,16 @@ var unlocked_areas: Dictionary = {"Home": true}
 var status_text := "Welcome to the homestead. Choose a plot and plant your first crop."
 var ui: Dictionary = {}
 var tick_elapsed := 0.0
+var profiles: Array = []
+var active_profile_id := ""
+var app_started := false
 
 func _ready() -> void:
-	_load_game()
-	_build_ui()
-	_refresh()
+	_load_profile_catalog()
+	if active_profile_id != "":
+		_start_profile(active_profile_id)
+	else:
+		_show_profile_lobby()
 
 func _process(delta: float) -> void:
 	tick_elapsed += delta
@@ -73,6 +79,224 @@ func _process(delta: float) -> void:
 		return
 	tick_elapsed = 0.0
 	_refresh_clock()
+
+func _show_new_profile_form(parent: Node) -> void:
+	_clear_children(parent)
+	_label(parent, "Create a separate farm for another player.", 12)
+	var editor := LineEdit.new()
+	editor.placeholder_text = "New farmer name"
+	editor.custom_minimum_size.y = 42
+	parent.add_child(editor)
+	ui["new_profile_edit"] = editor
+	_button(parent, "Create profile", _create_profile_from_popup)
+	_button(parent, "Back", _open_popup.bind("Profile"))
+
+func _create_profile_from_popup() -> void:
+	if not ui.has("new_profile_edit"):
+		return
+	_create_profile(str(ui["new_profile_edit"].text))
+
+func _create_profile_from_lobby() -> void:
+	if not ui.has("new_profile_edit"):
+		return
+	_create_profile(str(ui["new_profile_edit"].text))
+
+func _show_profile_lobby() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	ui.clear()
+	var background := ColorRect.new()
+	background.color = Color("#20362e")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(430, 0)
+	_skin_panel(panel, Color("#344a38"), Color("#d2a45c"))
+	center.add_child(panel)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 12)
+	panel.add_child(body)
+	var title := _label(body, "RUST & ROOTS", 28)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color("#f0c978"))
+	var subtitle := _label(body, "CHOOSE YOUR FARMER", 13)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if profiles.is_empty():
+		_label(body, "Create your first profile to begin your own farm.", 12)
+	else:
+		_label(body, "Select an existing farm or create a new independent profile.", 12)
+	for entry in profiles:
+		var profile_id := str(entry.get("id", ""))
+		var profile_name_label := str(entry.get("name", "Farmer"))
+		var profile_level := int(entry.get("level", 1))
+		var open_button := _button(body, profile_name_label + "  ·  LEVEL " + str(profile_level) + "  ·  OPEN FARM", _start_profile.bind(profile_id))
+		open_button.custom_minimum_size.y = 48
+	var separator := HSeparator.new()
+	body.add_child(separator)
+	_label(body, "NEW PLAYER", 13)
+	var editor := LineEdit.new()
+	editor.placeholder_text = "Farmer name"
+	editor.custom_minimum_size.y = 42
+	body.add_child(editor)
+	ui["new_profile_edit"] = editor
+	var create_button := _button(body, "Create new profile", _create_profile_from_lobby)
+	create_button.custom_minimum_size.y = 46
+
+func _create_profile(raw_name: String) -> void:
+	var entered := raw_name.strip_edges()
+	if entered.length() < 2:
+		status_text = "Farmer name must contain at least two characters."
+		if app_started:
+			_refresh()
+		return
+	_save_game()
+	var new_id := str(Time.get_unix_time_from_system()) + "_" + str(Time.get_ticks_msec())
+	var new_name := entered.substr(0, 18)
+	var profile_data := _default_profile_data(new_name)
+	profiles.append({"id": new_id, "name": new_name, "level": 1, "last_played": int(Time.get_unix_time_from_system())})
+	_write_json_file(_profile_save_path(new_id), profile_data)
+	active_profile_id = new_id
+	_save_profile_catalog()
+	_start_profile(new_id)
+
+func _default_profile_data(new_name: String) -> Dictionary:
+	var new_plots: Array = []
+	for i in range(4):
+		new_plots.append(_new_plot("Home"))
+	return {
+		"profile_name": new_name,
+		"coins": 120,
+		"xp": 0,
+		"level": 1,
+		"selected_crop": "Turnip",
+		"selected_plot": 0,
+		"plots": new_plots,
+		"inventory": {},
+		"buildings": {},
+		"unlocked_areas": {"Home": true}
+	}
+
+func _start_profile(profile_id: String) -> void:
+	if app_started and active_profile_id != profile_id:
+		_save_game()
+	if not _profile_exists(profile_id):
+		active_profile_id = ""
+		_save_profile_catalog()
+		_show_profile_lobby()
+		return
+	active_profile_id = profile_id
+	_save_profile_catalog()
+	_load_game()
+	_reconcile_offline_timers()
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	ui.clear()
+	_build_ui()
+	app_started = true
+	_refresh()
+
+func _logout_to_profiles() -> void:
+	_save_game()
+	active_profile_id = ""
+	app_started = false
+	_save_profile_catalog()
+	_show_profile_lobby()
+
+func _profile_exists(profile_id: String) -> bool:
+	for entry in profiles:
+		if str(entry.get("id", "")) == profile_id:
+			return true
+	return false
+
+func _profile_save_path(profile_id: String) -> String:
+	return "user://profile_" + profile_id + ".json"
+
+func _load_profile_catalog() -> void:
+	profiles.clear()
+	active_profile_id = ""
+	if FileAccess.file_exists(PROFILE_INDEX_PATH):
+		var catalog_file := FileAccess.open(PROFILE_INDEX_PATH, FileAccess.READ)
+		if catalog_file != null:
+			var parsed: Variant = JSON.parse_string(catalog_file.get_as_text())
+			catalog_file.close()
+			if parsed is Dictionary:
+				var loaded_profiles: Variant = parsed.get("profiles", [])
+				if loaded_profiles is Array:
+					profiles = loaded_profiles
+				active_profile_id = str(parsed.get("active_profile_id", ""))
+				if not _profile_exists(active_profile_id):
+					active_profile_id = ""
+	if profiles.is_empty() and FileAccess.file_exists(SAVE_PATH):
+		var legacy_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+		if legacy_file != null:
+			var legacy_data: Variant = JSON.parse_string(legacy_file.get_as_text())
+			legacy_file.close()
+			if legacy_data is Dictionary:
+				var migrated_id := "migrated_" + str(Time.get_unix_time_from_system())
+				var legacy_name := str(legacy_data.get("profile_name", "Farmer"))
+				profiles.append({"id": migrated_id, "name": legacy_name, "level": int(legacy_data.get("level", 1)), "last_played": int(Time.get_unix_time_from_system())})
+				_write_json_file(_profile_save_path(migrated_id), legacy_data)
+				active_profile_id = migrated_id
+				_save_profile_catalog()
+	if active_profile_id == "" and profiles.size() == 1:
+		active_profile_id = str(profiles[0].get("id", ""))
+		_save_profile_catalog()
+
+func _save_profile_catalog() -> void:
+	_write_json_file(PROFILE_INDEX_PATH, {"active_profile_id": active_profile_id, "profiles": profiles})
+
+func _write_json_file(path: String, data: Dictionary) -> void:
+	var temp_path := path + ".tmp"
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not open save file: " + path)
+		return
+	file.store_string(JSON.stringify(data))
+	file.flush()
+	file.close()
+	var target_absolute := ProjectSettings.globalize_path(path)
+	var temp_absolute := ProjectSettings.globalize_path(temp_path)
+	var backup_absolute := ProjectSettings.globalize_path(path + ".bak")
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(path + ".bak"):
+			DirAccess.remove_absolute(backup_absolute)
+		DirAccess.copy_absolute(target_absolute, backup_absolute)
+		DirAccess.remove_absolute(target_absolute)
+	var error := DirAccess.rename_absolute(temp_absolute, target_absolute)
+	if error != OK:
+		push_error("Could not finalize save file: " + path)
+		if FileAccess.file_exists(path + ".bak") and not FileAccess.file_exists(path):
+			DirAccess.copy_absolute(backup_absolute, target_absolute)
+
+func _reconcile_offline_timers() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	for i in range(plots.size()):
+		var plot: Dictionary = plots[i]
+		var crop_id := str(plot.get("crop", ""))
+		if crop_id != "" and int(plot.get("planted_at", 0)) <= 0:
+			var duration := int(CROPS.get(crop_id, {"seconds": 120})["seconds"])
+			plot["planted_at"] = maxi(0, int(plot.get("ready_at", now)) - duration)
+		plots[i] = plot
+	# Crop and production deadlines are absolute UNIX timestamps. They mature
+	# while the app is closed; no per-second disk writes are required.
+	for building_id in buildings.keys():
+		var building: Dictionary = buildings[building_id]
+		if bool(building.get("running", false)) and int(building.get("ready_at", 0)) <= now:
+			building["ready_to_collect"] = true
+			buildings[building_id] = building
+	_save_game()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_game()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_reconcile_offline_timers()
+		_refresh_clock()
 
 func _build_ui() -> void:
 	var background := ColorRect.new()
@@ -247,13 +471,23 @@ func _open_popup(kind: String) -> void:
 			ui["market_list"] = content
 			_refresh_market()
 		"Profile":
-			_label(content, "Your local farm profile is saved on this device.", 12)
+			_label(content, "Current farmer: " + profile_name + " · Level " + str(level), 12)
 			var editor := LineEdit.new()
 			editor.placeholder_text = "Farmer name"
 			editor.text = profile_name
 			content.add_child(editor)
 			ui["profile_edit"] = editor
-			_button(content, "Save profile", _set_profile_name)
+			_button(content, "Save profile name", _set_profile_name)
+			_button(content, "Create another player", _show_new_profile_form.bind(content))
+			_button(content, "Log out to profile selection", _logout_to_profiles)
+			var section := _label(content, "OTHER PROFILES", 13)
+			section.add_theme_color_override("font_color", Color("#eac37e"))
+			for entry in profiles:
+				var profile_id := str(entry.get("id", ""))
+				if profile_id == active_profile_id:
+					continue
+				var profile_button := _button(content, str(entry.get("name", "Farmer")) + " · Level " + str(entry.get("level", 1)), _start_profile.bind(profile_id))
+				profile_button.custom_minimum_size.y = 42
 
 	var panel: PanelContainer = ui["popup_panel"]
 	panel.scale = Vector2(0.97, 0.97)
@@ -874,10 +1108,13 @@ func _set_profile_name() -> void:
 	_save_game()
 	_refresh()
 
+
 func _new_plot(area_id: String) -> Dictionary:
 	return {"area": area_id, "crop": "", "planted_at": 0, "ready_at": 0, "harvested": false}
 
 func _save_game() -> void:
+	if active_profile_id == "":
+		return
 	var data := {
 		"profile_name": profile_name,
 		"coins": coins,
@@ -890,24 +1127,34 @@ func _save_game() -> void:
 		"buildings": buildings,
 		"unlocked_areas": unlocked_areas
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify(data))
-		file.close()
+	_write_json_file(_profile_save_path(active_profile_id), data)
+	for i in range(profiles.size()):
+		if str(profiles[i].get("id", "")) == active_profile_id:
+			profiles[i]["name"] = profile_name
+			profiles[i]["level"] = level
+			profiles[i]["last_played"] = int(Time.get_unix_time_from_system())
+			break
+	_save_profile_catalog()
 
 func _load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	_reset_game_state()
+	var path := _profile_save_path(active_profile_id)
+	if not FileAccess.file_exists(path):
 		for i in range(4):
 			plots.append(_new_plot("Home"))
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null and FileAccess.file_exists(path + ".bak"):
+		file = FileAccess.open(path + ".bak", FileAccess.READ)
 	if file == null:
+		push_error("Could not read active farmer save.")
 		return
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Active farmer save is invalid JSON.")
 		return
-	profile_name = str(parsed.get("profile_name", ""))
+	profile_name = str(parsed.get("profile_name", "Farmer"))
 	coins = int(parsed.get("coins", 120))
 	xp = int(parsed.get("xp", 0))
 	level = maxi(1, int(parsed.get("level", 1)))
@@ -938,5 +1185,18 @@ func _load_game() -> void:
 		selected_crop = "Turnip"
 	selected_plot = clampi(selected_plot, 0, maxi(0, plots.size() - 1))
 
+func _reset_game_state() -> void:
+	profile_name = "Farmer"
+	coins = 120
+	xp = 0
+	level = 1
+	selected_crop = "Turnip"
+	selected_plot = 0
+	plots.clear()
+	inventory.clear()
+	buildings.clear()
+	unlocked_areas = {"Home": true}
+
 func _exit_tree() -> void:
-	_save_game()
+	if app_started:
+		_save_game()
