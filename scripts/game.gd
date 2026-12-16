@@ -437,13 +437,11 @@ func _refresh_clock() -> void:
 	if ui.has("farm_art"):
 		ui["farm_art"].set_farm_state(plots, selected_plot, _built_building_names())
 	_refresh_header()
-	if str(ui.get("popup_kind", "")) == "Plot":
+	var popup_kind := str(ui.get("popup_kind", ""))
+	if popup_kind == "Plot":
 		_refresh_plot_panel()
-	var building_labels: Dictionary = ui.get("building_status_labels", {})
-	for building_id in building_labels.keys():
-		var label: Label = building_labels[building_id]
-		if is_instance_valid(label):
-			label.text = _building_status(str(building_id))
+	elif popup_kind == "Workshops":
+		_refresh_workshops()
 
 func _refresh() -> void:
 	if ui.is_empty():
