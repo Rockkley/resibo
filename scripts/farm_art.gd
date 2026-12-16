@@ -149,7 +149,7 @@ func _draw_paths() -> void:
 	for row in range(MAP_ROWS):
 		for col in range(MAP_COLS):
 			var center := _grid_position(col, row)
-			var path_tile := (row >= 4 and row <= 14 and abs(col - 10) <= 1) or (col >= 7 and col <= 18 and abs(row - 9) <= 1)
+			var path_tile: bool = (row >= 4 and row <= 14 and abs(col - 10) <= 1) or (col >= 7 and col <= 18 and abs(row - 9) <= 1)
 			path_tile = path_tile or (row >= 8 and row <= 17 and abs(col - 14) <= 1)
 			if path_tile:
 				draw_colored_polygon(_diamond(center, TILE_W * 0.94, TILE_H * 0.94), Color("#c4ad83"))
@@ -483,11 +483,17 @@ func _gui_input(event: InputEvent) -> void:
 			var old_positions: Array = touch_positions.values()
 			touch_positions[event.index] = event.position
 			if touch_positions.size() >= 2:
-				var new_positions: Array = touch_positions.values()
-				var old_mid := (old_positions[0] + old_positions[1]) * 0.5
-				var new_mid := (new_positions[0] + new_positions[1]) * 0.5
-				var old_distance := old_positions[0].distance_to(old_positions[1])
-				var new_distance := new_positions[0].distance_to(new_positions[1])
+				var touch_keys: Array = touch_positions.keys()
+				var key_a: int = int(touch_keys[0])
+				var key_b: int = int(touch_keys[1])
+				var old_a: Vector2 = Vector2(old_positions[0])
+				var old_b: Vector2 = Vector2(old_positions[1])
+				var new_a: Vector2 = Vector2(touch_positions[key_a])
+				var new_b: Vector2 = Vector2(touch_positions[key_b])
+				var old_mid: Vector2 = (old_a + old_b) * 0.5
+				var new_mid: Vector2 = (new_a + new_b) * 0.5
+				var old_distance: float = old_a.distance_to(old_b)
+				var new_distance: float = new_a.distance_to(new_b)
 				if old_distance > 1.0:
 					_zoom_at(old_mid, new_distance / old_distance)
 				camera_offset += new_mid - old_mid
