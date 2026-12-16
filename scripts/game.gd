@@ -67,6 +67,7 @@ var active_profile_id := ""
 var app_started := false
 
 func _ready() -> void:
+	Engine.max_fps = 60
 	_load_profile_catalog()
 	if active_profile_id != "":
 		_start_profile(active_profile_id)
