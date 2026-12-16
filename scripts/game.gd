@@ -95,6 +95,7 @@ func _build_ui() -> void:
 	header.offset_top = 8
 	header.offset_bottom = 62
 	header.z_index = 10
+	_skin_panel(header, Color("#344a38"), Color("#d2a45c"))
 	add_child(header)
 	var header_row := HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 10)
@@ -123,6 +124,7 @@ func _build_ui() -> void:
 	toolbar.offset_top = -82
 	toolbar.offset_bottom = -8
 	toolbar.z_index = 10
+	_skin_panel(toolbar, Color("#344a38"), Color("#d2a45c"))
 	add_child(toolbar)
 	var toolbar_row := HBoxContainer.new()
 	toolbar_row.add_theme_constant_override("separation", 7)
@@ -175,6 +177,7 @@ func _build_ui() -> void:
 	popup.offset_bottom = 610
 	popup.custom_minimum_size = Vector2(374, 0)
 	popup.z_index = 30
+	_skin_panel(popup, Color("#3e533d"), Color("#e2b66b"))
 	popup.visible = false
 	add_child(popup)
 	ui["popup_panel"] = popup
@@ -252,6 +255,15 @@ func _open_popup(kind: String) -> void:
 			ui["profile_edit"] = editor
 			_button(content, "Save profile", _set_profile_name)
 
+	var panel: PanelContainer = ui["popup_panel"]
+	panel.scale = Vector2(0.97, 0.97)
+	panel.modulate.a = 0.0
+	panel.pivot_offset = panel.size * 0.5
+	var popup_tween := create_tween()
+	popup_tween.set_parallel(true)
+	popup_tween.tween_property(panel, "scale", Vector2.ONE, 0.16)
+	popup_tween.tween_property(panel, "modulate:a", 1.0, 0.16)
+
 func _build_seed_list(content: VBoxContainer) -> void:
 	_label(content, "New crops unlock as your farmer levels up. Growth continues while the game is closed.", 12)
 	for crop_key in CROPS.keys():
@@ -287,22 +299,47 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	button.add_theme_font_size_override("font_size", 12)
 	button.add_theme_color_override("font_color", Color("#f7efd9"))
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#506d4c")
-	normal.border_color = Color("#819268")
-	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(5)
-	normal.content_margin_left = 7
-	normal.content_margin_right = 7
+	normal.bg_color = Color("#536f4c")
+	normal.border_color = Color("#bd9b62")
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(9)
+	normal.content_margin_left = 10
+	normal.content_margin_right = 10
+	normal.content_margin_top = 4
+	normal.content_margin_bottom = 4
+	normal.shadow_color = Color(0.08, 0.12, 0.08, 0.32)
+	normal.shadow_size = 3
+	normal.shadow_offset = Vector2(0, 2)
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate()
-	hover.bg_color = Color("#66865b")
+	hover.bg_color = Color("#6d8e5d")
+	hover.shadow_size = 5
 	button.add_theme_stylebox_override("hover", hover)
+	var pressed := normal.duplicate()
+	pressed.bg_color = Color("#405a3b")
+	button.add_theme_stylebox_override("pressed", pressed)
 	var disabled := normal.duplicate()
 	disabled.bg_color = Color("#424a3e")
+	disabled.border_color = Color("#6c725d")
 	button.add_theme_stylebox_override("disabled", disabled)
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	return button
+
+func _skin_panel(panel: PanelContainer, fill: Color, edge: Color) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(13)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 9
+	style.content_margin_bottom = 9
+	style.shadow_color = Color(0.05, 0.09, 0.06, 0.4)
+	style.shadow_size = 8
+	style.shadow_offset = Vector2(0, 4)
+	panel.add_theme_stylebox_override("panel", style)
 
 func _select_crop(crop_id: String) -> void:
 	if not CROPS.has(crop_id):
