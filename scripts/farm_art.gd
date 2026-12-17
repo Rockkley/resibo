@@ -4,21 +4,21 @@ signal plot_pressed(index: int)
 signal building_pressed(building_id: String)
 signal cell_pressed(cell: Vector2i, area_id: String)
 
-const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_background.webp")
-const CROP_ATLAS: Texture2D = preload("res://assets/crop_growth_atlas.webp")
-const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_objects_atlas.webp")
+const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_background.svg")
+const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
+const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 
-const WORLD_SIZE := Vector2(960.0, 540.0)
-const GRID_ORIGIN := Vector2(480.0, 56.0)
-const GRID_STEP_X := 42.0
-const GRID_STEP_Y := 21.0
+const WORLD_SIZE := Vector2(1600.0, 900.0)
+const GRID_ORIGIN := Vector2(800.0, 58.0)
+const GRID_STEP_X := 65.0
+const GRID_STEP_Y := 32.0
 const GRID_COLS := 16
 const GRID_ROWS := 12
 const TILE_WIDTH := GRID_STEP_X * 2.0
 const TILE_HEIGHT := GRID_STEP_Y * 2.0
-const MIN_ZOOM := 0.62
-const MAX_ZOOM := 1.85
-const INITIAL_ZOOM := 1.04
+const MIN_ZOOM := 0.42
+const MAX_ZOOM := 1.55
+const INITIAL_ZOOM := 0.82
 
 # Five distinct, non-overlapping estate parcels. Each parcel is a 4x4 cell
 # construction zone. The farmer owns Home from the beginning.
@@ -43,19 +43,12 @@ const CROP_ARCHETYPE := {
 }
 const BUILDING_SPRITE := {
 	"JamKitchen": 0, "OilPress": 1, "Mill": 2,
-	"Bakery": 3, "Preserves": 0, "ArcaneStill": 3
+	"Bakery": 3, "Preserves": 4, "ArcaneStill": 5
 }
 const BUILDING_TINT := {
-	"JamKitchen": Color("#ffe0c5"), "OilPress": Color("#fff0c1"),
+	"JamKitchen": Color("#ffe8d2"), "OilPress": Color("#fff0c1"),
 	"Mill": Color.WHITE, "Bakery": Color.WHITE,
 	"Preserves": Color("#e3f0c8"), "ArcaneStill": Color("#c6e5ff")
-}
-# Alpha bounds for the four building cells in row 1 of the 4x4 object atlas.
-const BUILDING_SOURCE_BOUNDS := {
-	0: Rect2(29, 86, 112, 86),
-	1: Rect2(200, 87, 127, 85),
-	2: Rect2(389, 86, 99, 86),
-	3: Rect2(546, 86, 134, 86)
 }
 
 var plots: Array = []
@@ -232,19 +225,31 @@ func _draw_plot(index: int, center: Vector2) -> void:
 		draw_polyline(_closed_diamond(center + Vector2(0, 3), 102, 52), Color("#ffe6a0"), 3.0, true)
 
 func _draw_empty_bed(center: Vector2) -> void:
-	# The empty raised bed is a dedicated isometric sprite, not a floating polygon.
-	var src := Rect2(23, 172, 129, 86)
-	var dest := Rect2(center + Vector2(-58, -43), Vector2(116, 77))
-	draw_texture_rect_region(OBJECTS_ATLAS, dest, src, Color.WHITE, false, true)
+	# Raised bed with visible soil, wooden side faces and corner joints.
+	_draw_ellipse(center + Vector2(0, 14), Vector2(58, 17), Color(0.12, 0.19, 0.12, 0.24))
+	var top := _diamond(center + Vector2(0, -7), 116, 58)
+	draw_colored_polygon(PackedVector2Array([top[3], top[2], top[2] + Vector2(0, 15), top[3] + Vector2(0, 15)]), Color("#87532f"))
+	draw_colored_polygon(PackedVector2Array([top[2], top[1], top[1] + Vector2(0, 15), top[2] + Vector2(0, 15)]), Color("#a56a3d"))
+	draw_colored_polygon(top, Color("#6e472f"))
+	draw_colored_polygon(_diamond(center + Vector2(0, -11), 106, 48), Color("#503528"))
+	for furrow in range(3):
+		var y := -25.0 + float(furrow) * 14.0
+		draw_line(center + Vector2(-34, y), center + Vector2(34, y), Color("#8a5c3b", 0.72), 2.0)
+	var frame := _closed_diamond(center + Vector2(0, -11), 116, 58)
+	draw_polyline(frame, Color("#d3a064"), 8.0, true)
+	draw_polyline(frame, Color("#80502e"), 2.0, true)
+	for bolt in [Vector2(-56, -11), Vector2(0, -40), Vector2(56, -11)]:
+		draw_circle(center + bolt, 3.0, Color("#f0c77c"))
+
 
 func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) -> void:
 	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
-	var source := Rect2(archetype * 160.0, stage * 160.0, 160.0, 160.0)
+	var source := Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
 	var bob := sin(animation_time * 2.1 + float(index) * 0.7) * 1.1
 	# Sprite atlas frame includes the wooden bed and soil, so the plant grows from
 	# the same ground plane as the bed rather than hovering above it.
-	var destination := Rect2(center + Vector2(-62, -124 + bob), Vector2(124, 124))
+	var destination := Rect2(center + Vector2(-72, -146 + bob), Vector2(144, 144))
 	draw_texture_rect_region(CROP_ATLAS, destination, source, Color.WHITE, false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	if remaining > 0:
@@ -272,15 +277,12 @@ func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
-	var source_bounds: Rect2 = BUILDING_SOURCE_BOUNDS[sprite_col]
-	var base_width := source_bounds.size.x
-	var base_height := source_bounds.size.y
-	var draw_width := 146.0
-	var draw_height := draw_width * base_height / base_width
-	var bob := sin(animation_time * 1.7 + center.x * 0.01) * 0.5
-	var destination := Rect2(center + Vector2(-draw_width * 0.5, -draw_height + bob), Vector2(draw_width, draw_height))
+	var source := Rect2(float(sprite_col % 3) * 256.0, float(sprite_col / 3) * 256.0, 256.0, 256.0)
+	var draw_size := Vector2(196, 196)
+	var bob := sin(animation_time * 1.6 + center.x * 0.01) * 0.8
+	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + bob), draw_size)
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
-	draw_texture_rect_region(OBJECTS_ATLAS, destination, source_bounds, tint, false, true)
+	draw_texture_rect_region(OBJECTS_ATLAS, destination, source, tint, false, true)
 	if bool(buildings[building_id].get("running", false)):
 		var puff := 0.45 + sin(animation_time * 3.5) * 0.12
 		draw_circle(center + Vector2(34, -draw_height - 10), 5, Color(0.91, 0.96, 0.88, puff))
