@@ -502,7 +502,227 @@ func _place_building_at(cell: Vector2i, area_id: String) -> void:
 	_open_building_popup(placed_id)
 	_refresh()
 
+
 func _build_ui() -> void:
+	var world := FarmArt.new()
+	world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	world.offset_top = 64
+	world.offset_bottom = -78
+	world.plot_pressed.connect(_on_plot_pressed)
+	world.building_pressed.connect(_on_building_pressed)
+	world.cell_pressed.connect(_on_cell_pressed)
+	add_child(world)
+	ui["farm_art"] = world
+
+	var header := PanelContainer.new()
+	header.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	header.offset_left = 10
+	header.offset_right = -10
+	header.offset_top = 7
+	header.offset_bottom = 57
+	header.z_index = 10
+	_skin_panel(header, Color("#2f473c"), Color("#d8b16e"))
+	add_child(header)
+	var header_row := HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 12)
+	header.add_child(header_row)
+
+	var identity := VBoxContainer.new()
+	identity.add_theme_constant_override("separation", 0)
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_row.add_child(identity)
+	var title := _label(identity, "RUST & ROOTS", 20)
+	title.add_theme_color_override("font_color", Color("#f2d18c"))
+	var profile := _button(identity, profile_name + "  ▾", func(): _open_popup("Profile"))
+	profile.custom_minimum_size = Vector2(138, 21)
+	profile.add_theme_font_size_override("font_size", 10)
+	ui["profile_button"] = profile
+
+	ui["stats"] = _label(header_row, "", 12)
+	ui["stats"].vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ui["stats"].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ui["stats"].custom_minimum_size.x = 440
+
+	var toolbar := PanelContainer.new()
+	toolbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	toolbar.offset_left = 10
+	toolbar.offset_right = -10
+	toolbar.offset_top = -70
+	toolbar.offset_bottom = -7
+	toolbar.z_index = 10
+	_skin_panel(toolbar, Color("#2f473c"), Color("#d8b16e"))
+	add_child(toolbar)
+	var toolbar_row := HBoxContainer.new()
+	toolbar_row.add_theme_constant_override("separation", 9)
+	toolbar_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	toolbar.add_child(toolbar_row)
+	for item in [
+		{"caption": "BUILD", "popup": "Build"},
+		{"caption": "LAND", "popup": "Land"},
+		{"caption": "STORAGE", "popup": "Storage"},
+		{"caption": "MARKET", "popup": "Market"},
+		{"caption": "WORKSHOPS", "popup": "Workshops"}
+	]:
+		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
+		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nav_button.custom_minimum_size.y = 46
+		nav_button.add_theme_font_size_override("font_size", 12)
+
+	var camera_controls := VBoxContainer.new()
+	camera_controls.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	camera_controls.offset_left = -53
+	camera_controls.offset_right = -9
+	camera_controls.offset_top = -72
+	camera_controls.offset_bottom = 30
+	camera_controls.z_index = 11
+	camera_controls.add_theme_constant_override("separation", 5)
+	add_child(camera_controls)
+	var zoom_in := _button(camera_controls, "+", func(): ui["farm_art"].zoom_by(1.12))
+	zoom_in.custom_minimum_size = Vector2(42, 38)
+	var zoom_out := _button(camera_controls, "−", func(): ui["farm_art"].zoom_by(0.89))
+	zoom_out.custom_minimum_size = Vector2(42, 38)
+	var center := _button(camera_controls, "⌖", func(): ui["farm_art"].center_camera())
+	center.custom_minimum_size = Vector2(42, 38)
+
+	ui["cancel_placement"] = _button(self, "CANCEL PLACEMENT", _cancel_placement)
+	ui["cancel_placement"].set_anchors_preset(Control.PRESET_TOP_LEFT)
+	ui["cancel_placement"].offset_left = 16
+	ui["cancel_placement"].offset_top = 75
+	ui["cancel_placement"].offset_right = 174
+	ui["cancel_placement"].offset_bottom = 113
+	ui["cancel_placement"].z_index = 16
+	ui["cancel_placement"].visible = false
+
+	ui["status"] = _label(self, "", 11)
+	ui["status"].set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	ui["status"].offset_left = 20
+	ui["status"].offset_right = -20
+	ui["status"].offset_top = -91
+	ui["status"].offset_bottom = -72
+	ui["status"].z_index = 12
+	ui["status"].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui["status"].add_theme_color_override("font_color", Color("#fff0bf"))
+
+	var popup := PanelContainer.new()
+	popup.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	popup.offset_left = -366
+	popup.offset_right = -12
+	popup.offset_top = -382
+	popup.offset_bottom = -78
+	popup.custom_minimum_size = Vector2(354, 304)
+	popup.z_index = 30
+	_skin_panel(popup, Color("#304a3d"), Color("#e3bd78"))
+	popup.visible = false
+	add_child(popup)
+	ui["popup_panel"] = popup
+	var popup_body := VBoxContainer.new()
+	popup_body.add_theme_constant_override("separation", 7)
+	popup.add_child(popup_body)
+	ui["popup_body"] = popup_body
+	ui["popup_kind"] = ""
+	ui["building_status_labels"] = {}
+	ui["building_recipe_selection"] = ""
+	_refresh_farm()
+
+func _open_popup(kind: String) -> void:
+	if not ui.has("popup_panel"):
+		return
+	ui["popup_kind"] = kind
+	ui["popup_panel"].visible = true
+	var body: VBoxContainer = ui["popup_body"]
+	_clear_children(body)
+
+	var heading := HBoxContainer.new()
+	body.add_child(heading)
+	var title_text: String = str({
+		"Plot": "Garden bed",
+		"Seeds": "Choose seeds",
+		"Land": "Unlock land",
+		"Build": "Build on your land",
+		"Workshops": "Workshops",
+		"Building": _building_title(selected_building_id),
+		"Storage": "Farm storage",
+		"Market": "Village market",
+		"Profile": "Farmer profile"
+	}.get(kind, kind))
+	var title := _label(heading, title_text, 17)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_color_override("font_color", Color("#f0cc83"))
+	_button(heading, "×", _close_popup)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size.y = 235
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 7)
+	scroll.add_child(content)
+
+	match kind:
+		"Seeds":
+			_build_seed_list(content)
+		"Plot":
+			_build_plot_details(content)
+		"Land":
+			ui["land_list"] = content
+			_refresh_land()
+		"Build":
+			ui["build_list"] = content
+			_refresh_build_menu()
+		"Workshops":
+			ui["workshop_list"] = content
+			_refresh_workshops()
+		"Building":
+			_build_building_menu(content, selected_building_id)
+		"Storage":
+			ui["storage_list"] = content
+			_refresh_storage()
+		"Market":
+			ui["market_list"] = content
+			_refresh_market()
+		"Profile":
+			_label(content, "Current farmer: " + profile_name + " · Level " + str(level), 12)
+			var editor := LineEdit.new()
+			editor.placeholder_text = "Farmer name"
+			editor.text = profile_name
+			content.add_child(editor)
+			ui["profile_edit"] = editor
+			_button(content, "Save profile name", _set_profile_name)
+			_button(content, "Create another player", _show_new_profile_form.bind(content))
+			_button(content, "Log out to profile selection", _logout_to_profiles)
+			_label(content, "OTHER PROFILES", 12)
+			for entry in profiles:
+				var profile_id := str(entry.get("id", ""))
+				if profile_id == active_profile_id:
+					continue
+				var profile_button := _button(content, str(entry.get("name", "Farmer")) + " · Level " + str(entry.get("level", 1)), _start_profile.bind(profile_id))
+				profile_button.custom_minimum_size.y = 38
+
+	var panel: PanelContainer = ui["popup_panel"]
+	panel.scale = Vector2(0.96, 0.96)
+	panel.modulate.a = 0.0
+	panel.pivot_offset = panel.size * 0.5
+	var popup_tween := create_tween()
+	popup_tween.set_parallel(true)
+	popup_tween.tween_property(panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	popup_tween.tween_property(panel, "modulate:a", 1.0, 0.16)
+
+func _open_building_popup(building_id: String) -> void:
+	selected_building_id = building_id
+	_open_popup("Building")
+
+func _building_title(building_id: String) -> String:
+	if RECIPES.has(building_id):
+		return str(RECIPES[building_id]["name"])
+	return "Workshop"
+
+func _close_popup() -> void:
+	if ui.has("popup_panel"):
+		ui["popup_panel"].visible = false
+		ui["popup_kind"] = ""
+
 
 func _label(parent: Node, value: String, font_size: int) -> Label:
 	var label := Label.new()
