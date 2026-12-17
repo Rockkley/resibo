@@ -20,11 +20,11 @@ const CROPS := {
 }
 
 const AREAS := [
-	{"id": "Home", "name": "Homestead", "level": 1, "cost": 0, "capacity": 6, "description": "The original farmstead. A few beds, the cottage and the old barn."},
-	{"id": "Meadow", "name": "Meadow", "level": 3, "cost": 700, "capacity": 6, "description": "A sunny open field with room for six more beds."},
-	{"id": "Orchard", "name": "Old Orchard", "level": 6, "cost": 2500, "capacity": 6, "description": "An overgrown orchard. Clear the ground and turn it into productive land."},
-	{"id": "Riverside", "name": "Riverside", "level": 9, "cost": 7000, "capacity": 6, "description": "Rich riverside soil, ideal for large crops and workshops."},
-	{"id": "Highlands", "name": "Highlands", "level": 13, "cost": 16000, "capacity": 6, "description": "A remote terrace with rare soil and space for advanced farming."}
+	{"id": "Home", "name": "Homestead", "level": 1, "points": 0, "capacity": 4, "description": "Your first parcel. Place garden beds and production buildings on the open tiles."},
+	{"id": "Orchard", "name": "Old Orchard", "level": 3, "points": 2, "capacity": 4, "description": "A quiet parcel beside the old trees. Unlock it with estate points."},
+	{"id": "Meadow", "name": "Meadow", "level": 3, "points": 2, "capacity": 4, "description": "A sunny field with space for new beds and workshops."},
+	{"id": "Riverside", "name": "Riverside", "level": 6, "points": 4, "capacity": 4, "description": "Rich soil beside the water, ready for more ambitious production."},
+	{"id": "Highlands", "name": "Highlands", "level": 9, "points": 6, "capacity": 4, "description": "The highest terrace. A place for rare crops and advanced workshops."}
 ]
 
 const RECIPES := {
@@ -37,8 +37,44 @@ const RECIPES := {
 }
 
 const PRODUCT_NAMES := {
-	"Flour": "Flour", "Bread": "Bread", "Jam": "Berry Jam",
-	"Oil": "Sunflower Oil", "Preserves": "Vegetable Preserves", "Essence": "Moon Essence"
+	"Flour": "Wheat Flour", "Cornmeal": "Cornmeal", "Starch": "Potato Starch",
+	"Bread": "Fresh Bread", "BerryPie": "Berry Pie", "PumpkinLoaf": "Pumpkin Loaf",
+	"Jam": "Strawberry Jam", "GrapeJam": "Grape Jam", "MoonJam": "Moonberry Preserve",
+	"Oil": "Sunflower Oil", "PumpkinOil": "Pumpkin Seed Oil",
+	"Preserves": "Vegetable Preserves", "RootPickles": "Root Pickles", "FruitPreserves": "Fruit Preserves",
+	"Essence": "Moon Essence", "CrystalEssence": "Crystal Essence", "Serum": "Starlight Serum"
+}
+
+const BUILDING_RECIPES := {
+	"Mill": [
+		{"id": "Flour", "name": "Wheat Flour", "inputs": {"Wheat": 2}, "product": "Flour", "product_name": "Wheat Flour", "value": 230, "seconds": 600},
+		{"id": "Cornmeal", "name": "Cornmeal", "inputs": {"Corn": 2}, "product": "Cornmeal", "product_name": "Cornmeal", "value": 360, "seconds": 780},
+		{"id": "Starch", "name": "Potato Starch", "inputs": {"Potato": 3}, "product": "Starch", "product_name": "Potato Starch", "value": 580, "seconds": 1100}
+	],
+	"Bakery": [
+		{"id": "Bread", "name": "Fresh Bread", "inputs": {"Flour": 2}, "product": "Bread", "product_name": "Fresh Bread", "value": 620, "seconds": 900},
+		{"id": "BerryPie", "name": "Berry Pie", "inputs": {"Flour": 1, "Jam": 1}, "product": "BerryPie", "product_name": "Berry Pie", "value": 1500, "seconds": 1200},
+		{"id": "PumpkinLoaf", "name": "Pumpkin Loaf", "inputs": {"Flour": 1, "Pumpkin": 1}, "product": "PumpkinLoaf", "product_name": "Pumpkin Loaf", "value": 1400, "seconds": 1150}
+	],
+	"JamKitchen": [
+		{"id": "Jam", "name": "Strawberry Jam", "inputs": {"Strawberry": 2}, "product": "Jam", "product_name": "Strawberry Jam", "value": 850, "seconds": 1200},
+		{"id": "GrapeJam", "name": "Grape Jam", "inputs": {"Grape": 2}, "product": "GrapeJam", "product_name": "Grape Jam", "value": 1500, "seconds": 1800},
+		{"id": "MoonJam", "name": "Moonberry Preserve", "inputs": {"Moonberry": 1}, "product": "MoonJam", "product_name": "Moonberry Preserve", "value": 1900, "seconds": 2100}
+	],
+	"OilPress": [
+		{"id": "Oil", "name": "Sunflower Oil", "inputs": {"Sunflower": 3}, "product": "Oil", "product_name": "Sunflower Oil", "value": 1450, "seconds": 1800},
+		{"id": "PumpkinOil", "name": "Pumpkin Seed Oil", "inputs": {"Pumpkin": 2}, "product": "PumpkinOil", "product_name": "Pumpkin Seed Oil", "value": 1700, "seconds": 2100}
+	],
+	"Preserves": [
+		{"id": "Preserves", "name": "Vegetable Preserves", "inputs": {"Tomato": 2, "Corn": 2}, "product": "Preserves", "product_name": "Vegetable Preserves", "value": 2450, "seconds": 2400},
+		{"id": "RootPickles", "name": "Root Pickles", "inputs": {"Carrot": 2, "Potato": 2}, "product": "RootPickles", "product_name": "Root Pickles", "value": 1650, "seconds": 1600},
+		{"id": "FruitPreserves", "name": "Fruit Preserves", "inputs": {"Strawberry": 2, "Grape": 1}, "product": "FruitPreserves", "product_name": "Fruit Preserves", "value": 2500, "seconds": 2700}
+	],
+	"ArcaneStill": [
+		{"id": "Essence", "name": "Moon Essence", "inputs": {"Moonberry": 2}, "product": "Essence", "product_name": "Moon Essence", "value": 5100, "seconds": 3600},
+		{"id": "CrystalEssence", "name": "Crystal Essence", "inputs": {"Crystalroot": 2}, "product": "CrystalEssence", "product_name": "Crystal Essence", "value": 9200, "seconds": 5400},
+		{"id": "Serum", "name": "Starlight Serum", "inputs": {"Moonberry": 1, "Crystalroot": 1}, "product": "Serum", "product_name": "Starlight Serum", "value": 12000, "seconds": 7200}
+	]
 }
 
 const CHAPTERS := [
@@ -52,6 +88,7 @@ const CHAPTERS := [
 var profile_name := ""
 var coins := 120
 var xp := 0
+var estate_points := 1
 var level := 1
 var selected_crop := "Turnip"
 var selected_plot := 0
@@ -65,6 +102,10 @@ var tick_elapsed := 0.0
 var profiles: Array = []
 var active_profile_id := ""
 var app_started := false
+var placement_mode := ""
+var placement_area := ""
+var pending_building_id := ""
+var selected_building_id := ""
 
 func _ready() -> void:
 	Engine.max_fps = 60
