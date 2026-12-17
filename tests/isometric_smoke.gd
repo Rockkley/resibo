@@ -13,13 +13,10 @@ func _run_smoke() -> void:
 	var game: Control = packed.instantiate() as Control
 	root.add_child(game)
 	await process_frame
-
-	# A new installation and an explicit logout must leave the profile lobby
-	# idle instead of running farm-only timer refreshes.
 	game.set("active_profile_id", "")
 	game.set("app_started", false)
 	game.call("_show_profile_lobby")
-	await create_timer(1.2).timeout
+	await create_timer(1.1).timeout
 	if bool(game.get("app_started")):
 		push_error("SMOKE: profile lobby unexpectedly entered a farm.")
 		quit(1)
@@ -30,7 +27,6 @@ func _run_smoke() -> void:
 	var first_id := str(game.get("active_profile_id"))
 	game.set("coins", 333)
 	game.call("_save_game")
-
 	game.call("_create_profile", "Second Farmer")
 	await process_frame
 	var second_id := str(game.get("active_profile_id"))
@@ -43,8 +39,6 @@ func _run_smoke() -> void:
 	game.queue_free()
 	await process_frame
 
-	# Relaunch as if the Android app had been closed: the active profile
-	# must load automatically, without showing the profile lobby.
 	var relaunched: Control = packed.instantiate() as Control
 	root.add_child(relaunched)
 	await process_frame
@@ -60,38 +54,35 @@ func _run_smoke() -> void:
 		return
 	relaunched.call("_start_profile", second_id)
 	await process_frame
-	var game_ui: Dictionary = relaunched.get("ui")
-	if not game_ui.has("popup_panel"):
+	var ui: Dictionary = relaunched.get("ui")
+	if not ui.has("popup_panel"):
 		push_error("SMOKE: profile startup did not construct popup UI.")
 		quit(1)
 		return
 
-	for popup_name in ["Seeds", "Land", "Workshops", "Storage", "Market", "Profile", "Plot"]:
+	for popup_name in ["Seeds", "Land", "Build", "Workshops", "Storage", "Market", "Profile"]:
 		relaunched.call("_open_popup", popup_name)
 		await process_frame
-		game_ui = relaunched.get("ui")
-		var popup: PanelContainer = game_ui.get("popup_panel")
+		ui = relaunched.get("ui")
+		var popup: PanelContainer = ui.get("popup_panel")
 		if popup == null or not popup.visible:
 			push_error("SMOKE: popup did not open: " + popup_name)
 			quit(1)
 			return
 
-	var farm: Control = game_ui.get("farm_art")
+	var farm: Control = ui.get("farm_art")
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
 	relaunched.set("level", 2)
-	relaunched.call("_select_crop", "Carrot")
 	relaunched.call("_on_plot_pressed", 0)
-	relaunched.call("_plant", 0)
-	var planted_check: Array = relaunched.get("plots")
-	if str(planted_check[0].get("crop", "")) != "Carrot":
-		push_error("SMOKE: carrot did not plant; selected=" + str(relaunched.get("selected_crop")) + " level=" + str(relaunched.get("level")) + " status=" + str(relaunched.get("status_text")))
+	relaunched.call("_select_crop", "Carrot")
+	var plots: Array = relaunched.get("plots")
+	var first_plot: Dictionary = plots[0]
+	if str(first_plot.get("crop", "")) != "Carrot":
+		push_error("SMOKE: seed choice did not plant the selected crop.")
 		quit(1)
 		return
 
-	# Simulate a five-minute crop after three minutes have elapsed offline.
-	var plots: Array = relaunched.get("plots")
-	var first_plot: Dictionary = plots[0]
 	var now := int(Time.get_unix_time_from_system())
 	first_plot["planted_at"] = now - 180
 	first_plot["ready_at"] = now + 120
@@ -102,53 +93,102 @@ func _run_smoke() -> void:
 		push_error("SMOKE: offline growth timer did not preserve remaining time.")
 		quit(1)
 		return
-
 	first_plot["ready_at"] = now - 1
 	plots[0] = first_plot
 	relaunched.set("plots", plots)
 	relaunched.call("_harvest_plot", 0)
 	var inventory: Dictionary = relaunched.get("inventory")
 	if int(inventory.get("Carrot", 0)) != 1:
-		push_error("SMOKE: harvesting did not add a carrot to storage.")
+		push_error("SMOKE: harvest did not add a carrot to storage.")
 		quit(1)
 		return
 	relaunched.call("_open_popup", "Market")
 	relaunched.call("_sell_crop", "Carrot")
 
 	relaunched.set("level", 20)
+	relaunched.set("estate_points", 20)
 	relaunched.set("coins", 100000)
+	relaunched.call("_unlock_area", "Meadow")
+	var unlocked: Dictionary = relaunched.get("unlocked_areas")
+	if not bool(unlocked.get("Meadow", false)):
+		push_error("SMOKE: land points did not unlock the Meadow.")
+		quit(1)
+		return
+
+	var bed_cell: Vector2i = relaunched.call("_find_free_cell_in_area", "Meadow")
+	relaunched.call("_begin_bed_placement", "Meadow")
+	relaunched.call("_on_cell_pressed", bed_cell, "Meadow")
+	plots = relaunched.get("plots")
+	var placed_bed: Dictionary = plots[plots.size() - 1]
+	if str(placed_bed.get("area", "")) != "Meadow" or int(placed_bed.get("cell_x", -1)) != bed_cell.x or int(placed_bed.get("cell_y", -1)) != bed_cell.y:
+		push_error("SMOKE: garden bed was not placed on the selected tile.")
+		quit(1)
+		return
+
+	relaunched.call("_begin_building_placement", "Mill")
+	var mill_cell: Vector2i = relaunched.call("_find_free_cell_in_area", "Meadow")
+	if mill_cell == Vector2i(-1, -1):
+		push_error("SMOKE: no free workshop placement tile found.")
+		quit(1)
+		return
+	relaunched.call("_on_cell_pressed", mill_cell, "Meadow")
+	var buildings: Dictionary = relaunched.get("buildings")
+	if not buildings.has("Mill"):
+		push_error("SMOKE: mill was not purchased and placed.")
+		quit(1)
+		return
+
 	inventory = relaunched.get("inventory")
 	inventory["Wheat"] = 2
 	relaunched.set("inventory", inventory)
-	relaunched.call("_open_popup", "Workshops")
-	relaunched.call("_build_building", "Mill")
-	relaunched.call("_start_production", "Mill")
-
-	var buildings: Dictionary = relaunched.get("buildings")
+	relaunched.call("_start_production", "Mill", "Flour")
+	buildings = relaunched.get("buildings")
 	var mill: Dictionary = buildings["Mill"]
 	mill["ready_at"] = now - 1
 	buildings["Mill"] = mill
 	relaunched.set("buildings", buildings)
 	relaunched.call("_claim_product", "Mill")
-
 	inventory = relaunched.get("inventory")
 	if int(inventory.get("Flour", 0)) != 1:
 		push_error("SMOKE: mill did not produce flour.")
 		quit(1)
 		return
-	relaunched.call("_sell_product", "Flour")
-	await process_frame
 
-	# Logging out is explicit and remains in effect after relaunch.
+	inventory["Corn"] = 2
+	relaunched.set("inventory", inventory)
+	relaunched.call("_start_production", "Mill", "Cornmeal")
+	buildings = relaunched.get("buildings")
+	mill = buildings["Mill"]
+	mill["ready_at"] = now - 1
+	buildings["Mill"] = mill
+	relaunched.set("buildings", buildings)
+	relaunched.call("_claim_product", "Mill")
+	inventory = relaunched.get("inventory")
+	if int(inventory.get("Cornmeal", 0)) != 1:
+		push_error("SMOKE: mill-specific second recipe did not produce cornmeal.")
+		quit(1)
+		return
+	relaunched.call("_sell_product", "Flour")
+	relaunched.call("_sell_product", "Cornmeal")
+
+	relaunched.call("_open_building_popup", "Mill")
+	await process_frame
+	ui = relaunched.get("ui")
+	if str(ui.get("popup_kind", "")) != "Building":
+		push_error("SMOKE: tapping a built workshop did not open its recipe menu.")
+		quit(1)
+		return
+
 	relaunched.call("_logout_to_profiles")
 	await process_frame
 	var logged_out: Control = packed.instantiate() as Control
 	root.add_child(logged_out)
 	await process_frame
-	await create_timer(1.2).timeout
+	await create_timer(1.1).timeout
 	if bool(logged_out.get("app_started")) or str(logged_out.get("active_profile_id")) != "":
 		push_error("SMOKE: explicit logout did not persist across relaunch.")
 		quit(1)
 		return
-	print("SMOKE: profile lobby, multi-profile isolation, auto-resume, explicit logout, offline timers, popups, camera, harvest, storage, production and sales passed.")
+
+	print("SMOKE: profile lobby, profile isolation, auto-resume, logout, offline growth, popups, camera, land points, manual placement, crop harvest, building recipes, production, storage and sales passed.")
 	quit(0)
