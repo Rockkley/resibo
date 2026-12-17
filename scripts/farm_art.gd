@@ -41,6 +41,12 @@ const CROP_ARCHETYPE := {
 	"Wheat": 2, "Corn": 2, "Sunflower": 2, "Grape": 2, "Crystalroot": 2,
 	"Pumpkin": 3
 }
+const CROP_TINTS := {
+	"Turnip": Color("#fff4e2"), "Carrot": Color("#ffd0a0"), "Potato": Color("#ddc39d"),
+	"Tomato": Color("#ffc1af"), "Strawberry": Color("#ffd0e0"), "Moonberry": Color("#d1caff"),
+	"Wheat": Color("#fff0ba"), "Corn": Color("#ffdf83"), "Sunflower": Color("#ffe7a0"),
+	"Grape": Color("#d4bbf2"), "Crystalroot": Color("#b7f4e7"), "Pumpkin": Color("#ffca7d")
+}
 const BUILDING_SPRITE := {
 	"JamKitchen": 0, "OilPress": 1, "Mill": 2,
 	"Bakery": 3, "Preserves": 4, "ArcaneStill": 5
@@ -251,7 +257,7 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 	# Sprite atlas frame includes the wooden bed and soil, so the plant grows from
 	# the same ground plane as the bed rather than hovering above it.
 	var destination := Rect2(center + Vector2(-72, -146 + bob), Vector2(144, 144))
-	draw_texture_rect_region(CROP_ATLAS, destination, source, Color.WHITE, false, true)
+	draw_texture_rect_region(CROP_ATLAS, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	if remaining > 0:
 		var ratio := _growth_progress(plot, crop_id)
