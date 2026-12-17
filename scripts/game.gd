@@ -431,7 +431,7 @@ func _begin_building_placement(building_id: String) -> void:
 		_refresh()
 		return
 	placement_mode = "building"
-	placement_area = candidate_area
+	placement_area = ""
 	pending_building_id = building_id
 	_close_popup()
 	status_text = "Choose an empty tile on an unlocked parcel for the " + str(recipe["name"]) + "."
@@ -445,7 +445,7 @@ func _cancel_placement() -> void:
 	_refresh()
 
 func _on_cell_pressed(cell: Vector2i, area_id: String) -> void:
-	if placement_mode == "" or area_id != placement_area:
+	if placement_mode == "" or (placement_mode == "bed" and area_id != placement_area):
 		return
 	if not bool(unlocked_areas.get(area_id, false)) or _cell_conflicts(cell):
 		status_text = "That tile is occupied or unavailable."
