@@ -420,7 +420,7 @@ func _handle_tap(screen_point: Vector2) -> void:
 		var building: Dictionary = buildings[building_id]
 		var cell := Vector2i(int(building.get("cell_x", -99)), int(building.get("cell_y", -99)))
 		var center := _grid_to_world(cell)
-		var bounds := Rect2(center + Vector2(-76, -124), Vector2(152, 132))
+		var bounds := Rect2(center + Vector2(-104, -196), Vector2(208, 204))
 		if bounds.has_point(world_point):
 			building_pressed.emit(str(building_id))
 			return
@@ -428,9 +428,8 @@ func _handle_tap(screen_point: Vector2) -> void:
 		var plot: Dictionary = plots[i]
 		var cell := Vector2i(int(plot.get("cell_x", -99)), int(plot.get("cell_y", -99)))
 		var center := _grid_to_world(cell)
-		var dx := absf(world_point.x - center.x)
-		var dy := absf(world_point.y - center.y)
-		if dx <= 56.0 and dy <= 42.0:
+		var crop_bounds := Rect2(center + Vector2(-76, -148), Vector2(152, 168))
+		if crop_bounds.has_point(world_point):
 			plot_pressed.emit(i)
 			return
 	if placement_mode != "":
