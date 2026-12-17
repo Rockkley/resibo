@@ -1,35 +1,25 @@
 # Rust & Roots — Design & technical notes
 
 ## Visual direction
-Landscape Android farming sim. The game world is an original isometric 2D illustration with detailed timber buildings, stone paths, fields, a windmill, bakery, workshops, river, bridge, trees and warm lighting. The farm artwork is a single static texture; plants and a small set of effects are drawn above it as independent game elements. This keeps the image detailed without redrawing hundreds of terrain tiles every frame.
+Landscape Android farming sim with a clean, original isometric world background and separate object sprites. The background contains terrain, river, paths, fences, rocks and trees only. Garden beds and workshops are drawn as independent objects positioned on the construction grid, so no baked-in buildings or empty plots overlap the player's placements.
 
-## Camera and rendering
-The farm is a large isometric map. Drag with one finger to pan, pinch with two fingers to zoom, use mouse wheel in desktop builds, and use on-screen zoom/centre controls. The camera is clamped to world bounds. The background is cached as one imported texture; only crop sprites, selection highlights, windmill blades, steam and water glints are refreshed. Static world artwork is rendered as one cached texture. Crop, windmill and ambience animation layers update at 30 Hz; the engine frame rate is capped at 60 FPS to avoid uncontrolled rendering on mobile devices., while the game UI clock refreshes once per second.
+## World and placement
+The world uses five estate parcels arranged on an isometric grid: Homestead, Old Orchard, Meadow, Riverside and Highlands. New parcels unlock with estate points earned through level progression. Garden beds and production buildings are purchased with coins and must be placed manually on a highlighted free tile. Occupied cells and their immediate neighbours are blocked to maintain clear spacing. Cell coordinates are stored in each profile's save.
 
-## Profiles and saving
-Every farmer has a separate file: `user://profile_<id>.json`. The profile index at `user://profiles.json` stores the profile list and the last active profile ID. On launch, the last active profile is resumed automatically. The profile selector appears on first launch or after the player explicitly logs out; it supports creating and switching between independent farms.
+## Contextual interface
+Tapping an empty garden bed opens an animated seed picker. Choosing a seed plants it immediately if the player can afford it. Tapping a growing crop opens a progress card; a mature crop can be harvested from the same card. Tapping a built workshop opens a recipe menu containing only that workshop's supported products. The action bar opens compact overlays for Build, Land, Storage, Market and Workshops; no full-screen tab switching is used.
 
-The game writes a small JSON save after every meaningful state change: planting, harvesting, building, unlocking land, production, collection, upgrade, selling, profile edits and relevant selections. It also saves when the app pauses, loses focus, resumes and closes. It deliberately does not rewrite the complete save every second. Writes go through a temporary file and retain a backup copy.
-
-## Offline time
-Crop and production deadlines are stored as absolute UNIX timestamps (`planted_at` and `ready_at`). Remaining time is calculated from the current system clock when the app opens or resumes. For example, if a five-minute crop has been growing for three minutes while the app was closed, it returns with two minutes remaining. No background process needs to run while the app is closed.
-
-## Crop progression
-Twelve crops unlock by level, from Turnips at level 1 to Crystalroot at level 15. Their durations range from two minutes to two hours. Crop art is drawn from a three-stage atlas; each crop transitions from sprout to young plant to mature produce.
-
-## Estate expansion
-The Homestead and four additional areas unlock at levels 3, 6, 9 and 13: Meadow, Old Orchard, Riverside and Highlands. Each area supports up to six garden beds. Players pay to unlock areas and then construct individual beds.
+## Crop progression and offline time
+Twelve crops unlock by level. Their durations range from two minutes to two hours. Crops have three visual growth stages. Each planted plot stores absolute `planted_at` and `ready_at` UNIX timestamps, so time continues while the app is closed.
 
 ## Production
-Six production chains:
-- Windmill: 2 Wheat → Flour.
-- Bakery: 2 Flour → Bread.
-- Jam Kitchen: 2 Strawberries → Berry Jam.
-- Oil Press: 3 Sunflowers → Sunflower Oil.
-- Preserving House: 2 Tomatoes + 2 Corn → Vegetable Preserves.
-- Arcane Still: 2 Moonberries → Moon Essence.
+Six workshops have distinct recipe lists. The mill can grind Wheat into Flour, mill Corn into Cornmeal, or turn Potatoes into Starch. Other workshops similarly offer multiple recipes with different ingredients, durations and sale values. A player taps a built workshop, chooses a recipe, starts production, then collects and sells the finished item. Buildings can be upgraded to speed up production; level 3 doubles the collected output.
 
-Buildings have three upgrade levels. Upgrades speed up processing; level 3 doubles collected output. Production deadlines keep running while the app is closed.
+## Profiles and saving
+Every farmer has a separate `user://profile_<id>.json` save. `user://profiles.json` stores the profile index and the last active profile. The last active profile is restored on launch unless the player explicitly logs out. The game saves after meaningful progress changes, and when the app pauses, loses focus or closes. Files are written through a temporary file and retain a backup.
+
+## Performance
+The static landscape is imported once as a texture. Interactive plots and workshops are drawn in depth order as separate sprites. Ambient effects and crop sway update at 30 Hz; the engine is capped at 60 FPS to avoid unnecessary rendering on mobile.
 
 ## Validation
-CI performs a headless main-scene startup test, a profile and gameplay integration test, and then exports the Android APK. The integration test covers profile isolation, automatic resume, offline crop time, popups, zoom, harvest, storage, production and sales.
+CI starts the main scene, then tests profile isolation and resume, explicit logout, offline growth, popups, camera, land-point unlocking, manual tile placement, crop harvest, workshop placement, multiple per-building recipes, production, storage and sales before exporting Android.
