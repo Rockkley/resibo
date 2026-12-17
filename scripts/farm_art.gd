@@ -123,7 +123,7 @@ func _rebuild_valid_cells() -> void:
 					placement_valid_cells.append(cell)
 
 func center_camera() -> void:
-	zoom = clampf(minf(size.x / WORLD_SIZE.x, size.y / WORLD_SIZE.y) * 1.03, MIN_ZOOM, MAX_ZOOM)
+	zoom = clampf(minf(size.x / WORLD_SIZE.x, size.y / WORLD_SIZE.y) * 1.10, MIN_ZOOM, MAX_ZOOM)
 	camera_offset = (size - WORLD_SIZE * zoom) * 0.5
 	_clamp_camera()
 	queue_redraw()
@@ -157,6 +157,7 @@ func _draw() -> void:
 	if placement_mode != "":
 		_draw_placement_grid()
 	_draw_world_objects()
+	_draw_world_ambience()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_locked_zones() -> void:
@@ -288,6 +289,27 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 		draw_circle(center + Vector2(34, -draw_height - 10), 5, Color(0.91, 0.96, 0.88, puff))
 	if building_id == selected_building_id:
 		draw_polyline(_closed_diamond(center + Vector2(0, 2), 140, 72), Color("#ffe3a0"), 3.0, true)
+
+func _draw_world_ambience() -> void:
+	# Small ambient details are kept separate from the cached background texture.
+	for i in range(6):
+		var phase := animation_time * 0.65 + float(i) * 1.08
+		var water_point := Vector2(1420.0 + sin(phase) * 38.0, 560.0 + float(i) * 34.0)
+		draw_arc(water_point, 5.5 + sin(phase * 1.4) * 1.5, 0.15, 2.95, 12, Color(0.78, 1.0, 0.94, 0.28), 1.8)
+	for i in range(4):
+		var drift := fposmod(animation_time * 0.18 + float(i) * 0.25, 1.0)
+		var mote := Vector2(330.0 + float(i) * 260.0 + sin(animation_time + i) * 10.0, 270.0 - drift * 110.0)
+		draw_circle(mote, 2.2 + drift * 1.4, Color(1.0, 0.91, 0.63, 0.48 * (1.0 - drift)))
+	for building_id in buildings.keys():
+		var building: Dictionary = buildings[building_id]
+		if not bool(building.get("running", false)):
+			continue
+		var cell := Vector2i(int(building.get("cell_x", 0)), int(building.get("cell_y", 0)))
+		var origin := _grid_to_world(cell) + Vector2(42, -166)
+		for puff_index in range(3):
+			var phase := fposmod(animation_time * 0.38 + float(puff_index) * 0.33, 1.0)
+			var smoke := origin + Vector2(sin(animation_time * 1.4 + puff_index) * 4.0, -phase * 38.0)
+			draw_circle(smoke, 4.0 + phase * 6.0, Color(0.95, 0.96, 0.89, 0.18 * (1.0 - phase)))
 
 func _grid_to_world(cell: Vector2i) -> Vector2:
 	return Vector2(
