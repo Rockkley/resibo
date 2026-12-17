@@ -1099,8 +1099,8 @@ func _set_profile_name() -> void:
 	_refresh()
 
 
-func _new_plot(area_id: String) -> Dictionary:
-	return {"area": area_id, "crop": "", "planted_at": 0, "ready_at": 0, "harvested": false}
+func _new_plot(area_id: String, cell_x: int = -1, cell_y: int = -1) -> Dictionary:
+	return {"area": area_id, "cell_x": cell_x, "cell_y": cell_y, "crop": "", "planted_at": 0, "ready_at": 0, "harvested": false}
 
 func _save_game() -> void:
 	if active_profile_id == "":
@@ -1109,6 +1109,7 @@ func _save_game() -> void:
 		"profile_name": profile_name,
 		"coins": coins,
 		"xp": xp,
+		"estate_points": estate_points,
 		"level": level,
 		"selected_crop": selected_crop,
 		"selected_plot": selected_plot,
@@ -1147,6 +1148,7 @@ func _load_game() -> void:
 	profile_name = str(parsed.get("profile_name", "Farmer"))
 	coins = int(parsed.get("coins", 120))
 	xp = int(parsed.get("xp", 0))
+	estate_points = maxi(0, int(parsed.get("estate_points", 1 + maxi(0, int(parsed.get("level", 1)) - 1))))
 	level = maxi(1, int(parsed.get("level", 1)))
 	selected_crop = str(parsed.get("selected_crop", "Turnip"))
 	selected_plot = int(parsed.get("selected_plot", 0))
@@ -1164,6 +1166,12 @@ func _load_game() -> void:
 		var plot: Dictionary = plots[i]
 		if not plot.has("area"):
 			plot["area"] = "Home"
+		if not plot.has("cell_x") or not plot.has("cell_y") or int(plot.get("cell_x", -1)) < 0 or int(plot.get("cell_y", -1)) < 0:
+			var migration_cell := _find_free_cell_in_area(str(plot.get("area", "Home")), i)
+			if migration_cell == Vector2i(-1, -1):
+				migration_cell = HOME_START_CELLS[i % HOME_START_CELLS.size()]
+			plot["cell_x"] = migration_cell.x
+			plot["cell_y"] = migration_cell.y
 		if not plot.has("ready_at"):
 			plot["ready_at"] = 0
 		if not plot.has("planted_at"):
@@ -1171,6 +1179,28 @@ func _load_game() -> void:
 			var old_duration := int(CROPS.get(old_crop, {"seconds": 120})["seconds"])
 			plot["planted_at"] = maxi(0, int(plot.get("ready_at", 0)) - old_duration)
 		plots[i] = plot
+	for building_id in buildings.keys():
+		var building: Dictionary = buildings[building_id]
+		if not building.has("cell_x") or not building.has("cell_y") or int(building.get("cell_x", -1)) < 0:
+			var target_area := str(building.get("area", "Home"))
+			var target_cell := _find_free_cell_in_area(target_area)
+			if target_cell == Vector2i(-1, -1):
+				for area in AREAS:
+					var candidate_area := str(area["id"])
+					if bool(unlocked_areas.get(candidate_area, false)):
+						target_cell = _find_free_cell_in_area(candidate_area)
+						if target_cell != Vector2i(-1, -1):
+							target_area = candidate_area
+							break
+			if target_cell != Vector2i(-1, -1):
+				building["cell_x"] = target_cell.x
+				building["cell_y"] = target_cell.y
+				building["area"] = target_area
+		if not building.has("active_recipe_id"):
+			var choices: Array = BUILDING_RECIPES.get(str(building_id), [])
+			if not choices.is_empty():
+				building["active_recipe_id"] = str(choices[0]["id"])
+		buildings[building_id] = building
 	if not CROPS.has(selected_crop) or int(CROPS[selected_crop]["level"]) > level:
 		selected_crop = "Turnip"
 	selected_plot = clampi(selected_plot, 0, maxi(0, plots.size() - 1))
@@ -1179,6 +1209,7 @@ func _reset_game_state() -> void:
 	profile_name = "Farmer"
 	coins = 120
 	xp = 0
+	estate_points = 1
 	level = 1
 	selected_crop = "Turnip"
 	selected_plot = 0
