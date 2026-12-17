@@ -364,14 +364,14 @@ func _cell_conflicts(cell: Vector2i, ignore_plot_index: int = -1) -> bool:
 		if i == ignore_plot_index:
 			continue
 		var plot: Dictionary = plots[i]
-		var dx := abs(int(plot.get("cell_x", -99)) - cell.x)
-		var dy := abs(int(plot.get("cell_y", -99)) - cell.y)
+		var dx: int = abs(int(plot.get("cell_x", -99)) - cell.x)
+		var dy: int = abs(int(plot.get("cell_y", -99)) - cell.y)
 		if dx <= 1 and dy <= 1:
 			return true
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
-		var dx := abs(int(building.get("cell_x", -99)) - cell.x)
-		var dy := abs(int(building.get("cell_y", -99)) - cell.y)
+		var dx: int = abs(int(building.get("cell_x", -99)) - cell.x)
+		var dy: int = abs(int(building.get("cell_y", -99)) - cell.y)
 		if dx <= 1 and dy <= 1:
 			return true
 	return false
