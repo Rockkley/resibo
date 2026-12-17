@@ -3,6 +3,14 @@ extends Control
 const FarmArt = preload("res://scripts/farm_art.gd")
 const SAVE_PATH := "user://savegame.json"
 const PROFILE_INDEX_PATH := "user://profiles.json"
+const AREA_GRID_BOUNDS := {
+	"Orchard": Rect2i(2, 4, 4, 4),
+	"Home": Rect2i(6, 4, 4, 4),
+	"Meadow": Rect2i(10, 4, 4, 4),
+	"Riverside": Rect2i(2, 8, 4, 4),
+	"Highlands": Rect2i(10, 8, 4, 4)
+}
+const HOME_START_CELLS := [Vector2i(6, 4), Vector2i(9, 4), Vector2i(6, 7), Vector2i(9, 7)]
 
 const CROPS := {
 	"Turnip": {"name": "Turnip", "level": 1, "seed": 4, "sell": 18, "seconds": 120},
@@ -209,12 +217,14 @@ func _create_profile(raw_name: String) -> void:
 
 func _default_profile_data(new_name: String) -> Dictionary:
 	var new_plots: Array = []
-	for i in range(4):
-		new_plots.append(_new_plot("Home"))
+	for cell_index in range(HOME_START_CELLS.size()):
+		var cell: Vector2i = HOME_START_CELLS[cell_index]
+		new_plots.append(_new_plot("Home", cell.x, cell.y))
 	return {
 		"profile_name": new_name,
 		"coins": 120,
 		"xp": 0,
+		"estate_points": 1,
 		"level": 1,
 		"selected_crop": "Turnip",
 		"selected_plot": 0,
@@ -339,224 +349,160 @@ func _notification(what: int) -> void:
 		_reconcile_offline_timers()
 		_refresh_clock()
 
-func _build_ui() -> void:
-	var background := ColorRect.new()
-	background.color = Color("#24372a")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
+func _area_cells(area_id: String) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if not AREA_GRID_BOUNDS.has(area_id):
+		return result
+	var bounds: Rect2i = AREA_GRID_BOUNDS[area_id]
+	for row in range(bounds.position.y, bounds.position.y + bounds.size.y):
+		for col in range(bounds.position.x, bounds.position.x + bounds.size.x):
+			result.append(Vector2i(col, row))
+	return result
 
-	var world := FarmArt.new()
-	world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	world.offset_top = 70
-	world.offset_bottom = -94
-	world.plot_pressed.connect(_on_plot_pressed)
-	add_child(world)
-	ui["farm_art"] = world
+func _cell_conflicts(cell: Vector2i, ignore_plot_index: int = -1) -> bool:
+	for i in range(plots.size()):
+		if i == ignore_plot_index:
+			continue
+		var plot: Dictionary = plots[i]
+		var dx := abs(int(plot.get("cell_x", -99)) - cell.x)
+		var dy := abs(int(plot.get("cell_y", -99)) - cell.y)
+		if dx <= 1 and dy <= 1:
+			return true
+	for building_id in buildings.keys():
+		var building: Dictionary = buildings[building_id]
+		var dx := abs(int(building.get("cell_x", -99)) - cell.x)
+		var dy := abs(int(building.get("cell_y", -99)) - cell.y)
+		if dx <= 1 and dy <= 1:
+			return true
+	return false
 
-	var header := PanelContainer.new()
-	header.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	header.offset_left = 12
-	header.offset_right = -12
-	header.offset_top = 8
-	header.offset_bottom = 62
-	header.z_index = 10
-	_skin_panel(header, Color("#344a38"), Color("#d2a45c"))
-	add_child(header)
-	var header_row := HBoxContainer.new()
-	header_row.add_theme_constant_override("separation", 10)
-	header.add_child(header_row)
+func _find_free_cell_in_area(area_id: String, ignore_plot_index: int = -1) -> Vector2i:
+	var candidates := _area_cells(area_id)
+	# Start with the four corners, then fill the remaining cells in a stable
+	# checker pattern to keep buildings and garden beds visually separated.
+	candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var bounds: Rect2i = AREA_GRID_BOUNDS[area_id]
+		var a_edge := int(a.x == bounds.position.x or a.x == bounds.position.x + bounds.size.x - 1) + int(a.y == bounds.position.y or a.y == bounds.position.y + bounds.size.y - 1)
+		var b_edge := int(b.x == bounds.position.x or b.x == bounds.position.x + bounds.size.x - 1) + int(b.y == bounds.position.y or b.y == bounds.position.y + bounds.size.y - 1)
+		if a_edge != b_edge:
+			return a_edge > b_edge
+		return ((a.x + a.y) % 2) < ((b.x + b.y) % 2)
+	)
+	for cell in candidates:
+		if not _cell_conflicts(cell, ignore_plot_index):
+			return cell
+	return Vector2i(-1, -1)
 
-	var identity := VBoxContainer.new()
-	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	identity.add_theme_constant_override("separation", 0)
-	header_row.add_child(identity)
-	var title := _label(identity, "RUST & ROOTS", 22)
-	title.add_theme_color_override("font_color", Color("#f0c978"))
-	var profile := _button(identity, profile_name if profile_name != "" else "Farmer profile", func(): _open_popup("Profile"))
-	profile.custom_minimum_size = Vector2(145, 24)
-	profile.add_theme_font_size_override("font_size", 10)
-	ui["profile_button"] = profile
-
-	ui["stats"] = _label(header_row, "", 13)
-	ui["stats"].vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ui["stats"].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	ui["stats"].custom_minimum_size.x = 350
-
-	var toolbar := PanelContainer.new()
-	toolbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	toolbar.offset_left = 12
-	toolbar.offset_right = -12
-	toolbar.offset_top = -82
-	toolbar.offset_bottom = -8
-	toolbar.z_index = 10
-	_skin_panel(toolbar, Color("#344a38"), Color("#d2a45c"))
-	add_child(toolbar)
-	var toolbar_row := HBoxContainer.new()
-	toolbar_row.add_theme_constant_override("separation", 7)
-	toolbar_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	toolbar.add_child(toolbar_row)
-	for item in [
-		{"caption": "Seeds", "popup": "Seeds"},
-		{"caption": "Land", "popup": "Land"},
-		{"caption": "Workshops", "popup": "Workshops"},
-		{"caption": "Storage", "popup": "Storage"},
-		{"caption": "Market", "popup": "Market"},
-		{"caption": "Profile", "popup": "Profile"}
-	]:
-		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
-		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nav_button.custom_minimum_size.y = 52
-		nav_button.add_theme_font_size_override("font_size", 13)
-
-	var camera_controls := VBoxContainer.new()
-	camera_controls.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	camera_controls.offset_left = -62
-	camera_controls.offset_right = -12
-	camera_controls.offset_top = -88
-	camera_controls.offset_bottom = 38
-	camera_controls.z_index = 11
-	camera_controls.add_theme_constant_override("separation", 7)
-	add_child(camera_controls)
-	var zoom_in := _button(camera_controls, "+", func(): ui["farm_art"].zoom_by(1.14))
-	zoom_in.custom_minimum_size = Vector2(48, 42)
-	var zoom_out := _button(camera_controls, "−", func(): ui["farm_art"].zoom_by(0.88))
-	zoom_out.custom_minimum_size = Vector2(48, 42)
-	var center := _button(camera_controls, "⌖", func(): ui["farm_art"].center_camera())
-	center.custom_minimum_size = Vector2(48, 42)
-
-	ui["status"] = _label(self, "", 11)
-	ui["status"].set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	ui["status"].offset_left = 24
-	ui["status"].offset_right = -24
-	ui["status"].offset_top = -107
-	ui["status"].offset_bottom = -87
-	ui["status"].z_index = 12
-	ui["status"].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ui["status"].add_theme_color_override("font_color", Color("#fff0bf"))
-
-	var popup := PanelContainer.new()
-	popup.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	popup.offset_left = -390
-	popup.offset_right = -16
-	popup.offset_top = 78
-	popup.offset_bottom = 610
-	popup.custom_minimum_size = Vector2(374, 0)
-	popup.z_index = 30
-	_skin_panel(popup, Color("#3e533d"), Color("#e2b66b"))
-	popup.visible = false
-	add_child(popup)
-	ui["popup_panel"] = popup
-	var popup_body := VBoxContainer.new()
-	popup_body.add_theme_constant_override("separation", 8)
-	popup.add_child(popup_body)
-	ui["popup_body"] = popup_body
-	ui["popup_kind"] = ""
-	ui["building_status_labels"] = {}
-
-func _open_popup(kind: String) -> void:
-	if not ui.has("popup_panel"):
+func _begin_bed_placement(area_id: String) -> void:
+	var area := _get_area(area_id)
+	if area.is_empty() or not bool(unlocked_areas.get(area_id, false)):
 		return
-	ui["popup_kind"] = kind
-	ui["popup_panel"].visible = true
-	var body: VBoxContainer = ui["popup_body"]
-	_clear_children(body)
+	if _beds_in_area(area_id) >= int(area["capacity"]):
+		status_text = "This parcel already has all its garden beds."
+		_refresh()
+		return
+	if _find_free_cell_in_area(area_id) == Vector2i(-1, -1):
+		status_text = "There is no free construction space in this parcel."
+		_refresh()
+		return
+	placement_mode = "bed"
+	placement_area = area_id
+	pending_building_id = ""
+	_close_popup()
+	status_text = "Choose a highlighted empty tile to place the new garden bed."
+	_refresh()
 
-	var heading := HBoxContainer.new()
-	body.add_child(heading)
-	var title_text: String = str({
-		"Plot": "Garden bed",
-		"Seeds": "Choose seeds",
-		"Land": "Expand your farm",
-		"Workshops": "Production buildings",
-		"Storage": "Farm storage",
-		"Market": "Village market",
-		"Profile": "Farmer profile"
-	}.get(kind, kind))
-	var title := _label(heading, title_text, 18)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override("font_color", Color("#eac37e"))
-	_button(heading, "×", _close_popup)
+func _begin_building_placement(building_id: String) -> void:
+	if not RECIPES.has(building_id) or buildings.has(building_id):
+		return
+	var recipe: Dictionary = RECIPES[building_id]
+	if level < int(recipe["level"]) or coins < int(recipe["cost"]):
+		status_text = "This building is not available yet or costs more than you have."
+		_refresh()
+		return
+	var candidate_area := ""
+	for area in AREAS:
+		var area_id := str(area["id"])
+		if bool(unlocked_areas.get(area_id, false)) and _find_free_cell_in_area(area_id) != Vector2i(-1, -1):
+			candidate_area = area_id
+			break
+	if candidate_area == "":
+		status_text = "Unlock another parcel to place this building."
+		_refresh()
+		return
+	placement_mode = "building"
+	placement_area = candidate_area
+	pending_building_id = building_id
+	_close_popup()
+	status_text = "Choose an empty tile on an unlocked parcel for the " + str(recipe["name"]) + "."
+	_refresh()
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size.y = 390
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 8)
-	scroll.add_child(content)
+func _cancel_placement() -> void:
+	placement_mode = ""
+	placement_area = ""
+	pending_building_id = ""
+	status_text = "Placement cancelled."
+	_refresh()
 
-	match kind:
-		"Plot":
-			ui["farm_plot_title"] = _label(content, "", 15)
-			ui["farm_plot_info"] = _label(content, "", 12)
-			_button(content, "Choose a different seed", _open_popup.bind("Seeds"))
-			ui["farm_action"] = _button(content, "Plant selected crop", _act_on_selected_plot)
-			ui["farm_action"].custom_minimum_size.y = 44
-			ui["farm_hint"] = _label(content, "Harvested crops go to storage. From there, sell them or use them in workshops.", 10)
-			_refresh_plot_panel()
-		"Seeds":
-			_build_seed_list(content)
-		"Land":
-			ui["land_list"] = content
-			_refresh_land()
-		"Workshops":
-			ui["workshop_list"] = content
-			ui["building_status_labels"] = {}
-			_refresh_workshops()
-		"Storage":
-			ui["storage_list"] = content
-			_refresh_storage()
-		"Market":
-			ui["market_list"] = content
-			_refresh_market()
-		"Profile":
-			_label(content, "Current farmer: " + profile_name + " · Level " + str(level), 12)
-			var editor := LineEdit.new()
-			editor.placeholder_text = "Farmer name"
-			editor.text = profile_name
-			content.add_child(editor)
-			ui["profile_edit"] = editor
-			_button(content, "Save profile name", _set_profile_name)
-			_button(content, "Create another player", _show_new_profile_form.bind(content))
-			_button(content, "Log out to profile selection", _logout_to_profiles)
-			var section := _label(content, "OTHER PROFILES", 13)
-			section.add_theme_color_override("font_color", Color("#eac37e"))
-			for entry in profiles:
-				var profile_id := str(entry.get("id", ""))
-				if profile_id == active_profile_id:
-					continue
-				var profile_button := _button(content, str(entry.get("name", "Farmer")) + " · Level " + str(entry.get("level", 1)), _start_profile.bind(profile_id))
-				profile_button.custom_minimum_size.y = 42
+func _on_cell_pressed(cell: Vector2i, area_id: String) -> void:
+	if placement_mode == "" or area_id != placement_area:
+		return
+	if not bool(unlocked_areas.get(area_id, false)) or _cell_conflicts(cell):
+		status_text = "That tile is occupied or unavailable."
+		_refresh()
+		return
+	if placement_mode == "bed":
+		_place_bed_at(cell, area_id)
+	elif placement_mode == "building":
+		_place_building_at(cell, area_id)
 
-	var panel: PanelContainer = ui["popup_panel"]
-	panel.scale = Vector2(0.97, 0.97)
-	panel.modulate.a = 0.0
-	panel.pivot_offset = panel.size * 0.5
-	var popup_tween := create_tween()
-	popup_tween.set_parallel(true)
-	popup_tween.tween_property(panel, "scale", Vector2.ONE, 0.16)
-	popup_tween.tween_property(panel, "modulate:a", 1.0, 0.16)
+func _place_bed_at(cell: Vector2i, area_id: String) -> void:
+	var area := _get_area(area_id)
+	if area.is_empty() or _beds_in_area(area_id) >= int(area["capacity"]):
+		_cancel_placement()
+		return
+	var price := _bed_cost(area_id)
+	if coins < price:
+		status_text = "Not enough coins to build this garden bed."
+		_cancel_placement()
+		return
+	coins -= price
+	plots.append(_new_plot(area_id, cell.x, cell.y))
+	selected_plot = plots.size() - 1
+	placement_mode = ""
+	placement_area = ""
+	status_text = "Garden bed placed on your chosen tile."
+	_save_game()
+	_refresh()
 
-func _build_seed_list(content: VBoxContainer) -> void:
-	_label(content, "New crops unlock as your farmer levels up. Growth continues while the game is closed.", 12)
-	for crop_key in CROPS.keys():
-		var crop_id: String = str(crop_key)
-		var crop: Dictionary = CROPS[crop_id]
-		var required := int(crop["level"])
-		var button := _button(content, crop_id + "  ·  " + _format_time(int(crop["seconds"])) + "  ·  " + str(crop["seed"]) + " coins", _select_crop.bind(crop_id))
-		button.disabled = required > level
-		if required > level:
-			button.text += "  ·  Level " + str(required)
-		elif crop_id == selected_crop:
-			button.text = "✓ " + button.text
+func _place_building_at(cell: Vector2i, area_id: String) -> void:
+	if pending_building_id == "" or buildings.has(pending_building_id):
+		_cancel_placement()
+		return
+	var recipe: Dictionary = RECIPES[pending_building_id]
+	if coins < int(recipe["cost"]):
+		status_text = "Not enough coins to build this workshop."
+		_cancel_placement()
+		return
+	coins -= int(recipe["cost"])
+	var recipe_list: Array = BUILDING_RECIPES[pending_building_id]
+	var first_recipe: Dictionary = recipe_list[0]
+	buildings[pending_building_id] = {
+		"level": 1, "running": false, "ready_at": 0,
+		"cell_x": cell.x, "cell_y": cell.y, "area": area_id,
+		"active_recipe_id": str(first_recipe["id"])
+	}
+	var placed_id := pending_building_id
+	placement_mode = ""
+	placement_area = ""
+	pending_building_id = ""
+	selected_building_id = placed_id
+	status_text = str(recipe["name"]) + " placed. Tap it to choose what it produces."
+	_save_game()
+	_open_building_popup(placed_id)
+	_refresh()
 
-func _close_popup() -> void:
-	if ui.has("popup_panel"):
-		ui["popup_panel"].visible = false
-		ui["popup_kind"] = ""
-
+func _build_ui() -> void:
 
 func _label(parent: Node, value: String, font_size: int) -> Label:
 	var label := Label.new()
