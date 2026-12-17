@@ -1,173 +1,158 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
 <defs>
- <linearGradient id="soil" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#94623d"/><stop offset=".48" stop-color="#68432d"/><stop offset="1" stop-color="#422c22"/></linearGradient>
- <linearGradient id="woodTop" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e3b778"/><stop offset=".45" stop-color="#c58d51"/><stop offset="1" stop-color="#946039"/></linearGradient>
- <linearGradient id="woodSide" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9703e"/><stop offset="1" stop-color="#633d29"/></linearGradient>
- <linearGradient id="leaf" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#b8df70"/><stop offset=".42" stop-color="#75b54f"/><stop offset="1" stop-color="#397b46"/></linearGradient>
- <linearGradient id="leafDark" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#75b957"/><stop offset="1" stop-color="#285d3b"/></linearGradient>
- <linearGradient id="carrot" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffcf75"/><stop offset=".4" stop-color="#f39a38"/><stop offset="1" stop-color="#c45d27"/></linearGradient>
- <linearGradient id="tomato" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff8c65"/><stop offset=".55" stop-color="#dd4938"/><stop offset="1" stop-color="#97352f"/></linearGradient>
- <linearGradient id="berry" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4a3eb"/><stop offset=".5" stop-color="#a25aa7"/><stop offset="1" stop-color="#573a7d"/></linearGradient>
- <linearGradient id="grain" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe49a"/><stop offset=".5" stop-color="#e7bd5a"/><stop offset="1" stop-color="#ad7d36"/></linearGradient>
- <linearGradient id="pumpkin" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ffca6b"/><stop offset=".45" stop-color="#ed8a35"/><stop offset="1" stop-color="#a94f27"/></linearGradient>
- <filter id="plantShadow" x="-35%" y="-35%" width="170%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="dirt" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#a4774a"/><stop offset=".42" stop-color="#68452f"/><stop offset="1" stop-color="#402b22"/></linearGradient>
+ <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0ca8b"/><stop offset=".42" stop-color="#c48b50"/><stop offset="1" stop-color="#78482d"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#c7e77c"/><stop offset=".45" stop-color="#79b957"/><stop offset="1" stop-color="#397547"/></linearGradient>
+ <linearGradient id="leaf2" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#93cb62"/><stop offset="1" stop-color="#28623d"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#ffe09a"/><stop offset=".45" stop-color="#f5a23f"/><stop offset="1" stop-color="#bd5e2d"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ff9c75"/><stop offset=".55" stop-color="#dc493c"/><stop offset="1" stop-color="#8e302d"/></linearGradient>
+ <linearGradient id="purple" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#e3b5ef"/><stop offset=".5" stop-color="#a15aa9"/><stop offset="1" stop-color="#554077"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#fff0ad"/><stop offset=".5" stop-color="#e8c05e"/><stop offset="1" stop-color="#9a6c32"/></linearGradient>
+ <linearGradient id="pumpkin" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffcf7a"/><stop offset=".5" stop-color="#ed8d39"/><stop offset="1" stop-color="#a74e26"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <g id="bed">
-  <ellipse cx="80" cy="132" rx="64" ry="17" fill="#233b2a" opacity=".27"/>
-  <path d="M14 82 80 48 146 82 80 119Z" fill="url(#soil)" stroke="#513523" stroke-width="2"/>
-  <path d="M14 82 80 119 80 137 14 100Z" fill="#73482d" stroke="#4e3324" stroke-width="2"/>
-  <path d="M146 82 80 119 80 137 146 100Z" fill="#9b6437" stroke="#4e3324" stroke-width="2"/>
-  <path d="M10 79 80 42 150 79 80 121Z" fill="none" stroke="#70472c" stroke-width="11" stroke-linejoin="round"/>
-  <path d="M10 79 80 42 150 79" fill="none" stroke="url(#woodTop)" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M10 79 80 121 150 79" fill="none" stroke="#c28b50" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M22 80 80 111 138 80" fill="none" stroke="#a66b3b" stroke-width="2" opacity=".75"/>
-  <path d="M29 77 80 50 131 77" fill="none" stroke="#a9794d" stroke-width="2" opacity=".6"/>
-  <g fill="#f3d095" stroke="#80502e" stroke-width="1.5">
-   <circle cx="13" cy="80" r="3.2"/><circle cx="80" cy="44" r="3.2"/><circle cx="147" cy="80" r="3.2"/><circle cx="80" cy="119" r="3.2"/>
-  </g>
-  <path d="M80 54v50" stroke="#a27448" stroke-width="1.2" opacity=".3"/>
+  <ellipse cx="80" cy="136" rx="65" ry="15" fill="#213b2a" opacity=".28"/>
+  <path d="M14 82 80 47 146 82 80 119Z" fill="url(#dirt)" stroke="#4f3525" stroke-width="2"/>
+  <path d="M14 82 80 119 80 138 14 101Z" fill="#76502f" stroke="#4f3525" stroke-width="2"/>
+  <path d="M146 82 80 119 80 138 146 101Z" fill="#9e673b" stroke="#4f3525" stroke-width="2"/>
+  <path d="M9 79 80 41 151 79" fill="none" stroke="#70472d" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M9 79 80 119 151 79" fill="none" stroke="url(#wood)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M21 79 80 111 139 79" fill="none" stroke="#e0b57b" stroke-width="2" opacity=".65"/>
+  <path d="M27 77 80 49 133 77" fill="none" stroke="#b27b48" stroke-width="2" opacity=".6"/>
+  <path d="M30 92 80 119 130 92" fill="none" stroke="#533522" stroke-width="2" opacity=".35"/>
+  <g fill="#ffe0a1" stroke="#80522f" stroke-width="1.5"><circle cx="12" cy="79" r="3.3"/><circle cx="80" cy="43" r="3.3"/><circle cx="148" cy="79" r="3.3"/><circle cx="80" cy="119" r="3.3"/></g>
  </g>
- <g id="leafA"><path d="M0 0C-25-4-35-28-22-39C-6-42 8-25 0 0Z" fill="url(#leaf)" stroke="#3e7941" stroke-width="2"/><path d="M0 0  -20-34" stroke="#d0e88a" stroke-width="1.5" opacity=".65"/></g>
- <g id="leafB"><path d="M0 0C24-7 37-28 23-40C6-43-8-24 0 0Z" fill="url(#leafDark)" stroke="#326c40" stroke-width="2"/><path d="M0 0 21-34" stroke="#a9d777" stroke-width="1.5" opacity=".65"/></g>
+ <g id="leafL"><path d="M0 0C-27-2-38-27-24-41-6-44 8-24 0 0Z" fill="url(#leaf)" stroke="#39713f" stroke-width="2"/><path d="M0 0-21-35" stroke="#d9f19b" stroke-width="1.4" opacity=".8"/></g>
+ <g id="leafR"><path d="M0 0C25-5 39-28 24-42 7-43-8-24 0 0Z" fill="url(#leaf2)" stroke="#2f683d" stroke-width="2"/><path d="M0 0 21-36" stroke="#a6d879" stroke-width="1.4" opacity=".75"/></g>
 </defs>
 
-<!-- ROOT CROPS: row 0 seedling, row 1 growing, row 2 mature -->
+<!-- GROWTH ROW 0: SEEDLINGS -->
 <g transform="translate(0 0)">
  <use href="#bed"/>
- <g filter="url(#plantShadow)">
-  <path d="M80 91Q77 75 80 64" fill="none" stroke="#4c873f" stroke-width="4" stroke-linecap="round"/>
-  <use href="#leafA" transform="translate(80 79) rotate(-22) scale(.62)"/>
-  <use href="#leafB" transform="translate(81 77) rotate(22) scale(.65)"/>
-  <path d="M80 90q-4-6-9-5m9 6q5-7 10-6" stroke="#5d9c49" stroke-width="3" fill="none"/>
+ <g filter="url(#shadow)">
+  <path d="M80 101Q78 88 80 73" stroke="#477f42" stroke-width="4" fill="none"/>
+  <use href="#leafL" transform="translate(80 89) rotate(-18) scale(.58)"/>
+  <use href="#leafR" transform="translate(81 86) rotate(21) scale(.58)"/>
+  <path d="M79 96q-7-7-13-3m14 3q6-8 12-5" stroke="#6aa24a" stroke-width="3" fill="none"/>
  </g>
 </g>
 <g transform="translate(160 0)">
  <use href="#bed"/>
- <g filter="url(#plantShadow)">
-  <path d="M80 100Q77 75 79 42" fill="none" stroke="#427a3d" stroke-width="5" stroke-linecap="round"/>
-  <use href="#leafA" transform="translate(78 82) rotate(-36) scale(1.05)"/>
-  <use href="#leafB" transform="translate(81 77) rotate(30) scale(1.08)"/>
-  <use href="#leafA" transform="translate(79 62) rotate(-4) scale(.74)"/>
-  <path d="M78 94q-4 10 0 17q4-7 0-17Z" fill="url(#carrot)" opacity=".92"/>
+ <g filter="url(#shadow)">
+  <path d="M80 101Q79 89 80 73" stroke="#467e42" stroke-width="4" fill="none"/>
+  <use href="#leafL" transform="translate(80 90) rotate(-25) scale(.62)"/>
+  <use href="#leafR" transform="translate(81 88) rotate(24) scale(.62)"/>
+  <circle cx="80" cy="76" r="4" fill="#b4d768"/>
  </g>
 </g>
 <g transform="translate(320 0)">
  <use href="#bed"/>
- <g filter="url(#plantShadow)">
-  <path d="M80 105Q78 76 80 34" fill="none" stroke="#447f3e" stroke-width="5"/>
-  <use href="#leafA" transform="translate(80 73) rotate(-45) scale(1.2)"/>
-  <use href="#leafB" transform="translate(81 65) rotate(35) scale(1.22)"/>
-  <use href="#leafA" transform="translate(81 50) rotate(-13) scale(.9)"/>
-  <path d="M78 83Q68 100 73 119Q80 126 87 117Q91 97 78 83Z" fill="url(#carrot)" stroke="#a9552b" stroke-width="2"/>
-  <path d="M77 96 82 102M76 106 83 110" stroke="#ffd27c" stroke-width="1.8" opacity=".8"/>
-  <path d="M79 85Q65 69 59 78Q64 91 79 91M82 85Q97 67 103 77Q96 91 82 91" fill="#6da84b" stroke="#386d3d" stroke-width="2"/>
+ <g stroke="#5b8c44" stroke-width="3.2" fill="none">
+  <path d="M69 105Q65 87 62 76M80 105Q80 86 80 68M92 105Q95 89 98 80"/>
  </g>
+ <g fill="url(#leaf)" stroke="#3c7842" stroke-width="1.8"><path d="M69 89Q50 77 48 66Q63 64 72 83Z"/><path d="M80 84Q66 68 71 57Q85 59 82 81Z"/><path d="M92 90Q103 72 114 74Q112 89 94 96Z"/></g>
 </g>
-
-<!-- FRUIT BUSHES: tomato / strawberry / moonberry silhouettes -->
 <g transform="translate(480 0)">
  <use href="#bed"/>
- <path d="M80 99Q78 85 80 67" stroke="#478341" stroke-width="4" fill="none"/>
- <use href="#leafA" transform="translate(78 84) rotate(-22) scale(.64)"/>
- <use href="#leafB" transform="translate(81 82) rotate(20) scale(.67)"/>
+ <g stroke="#477c3e" stroke-width="3.5" fill="none"><path d="M80 104Q77 89 75 77M80 100Q89 88 97 86"/></g>
+ <use href="#leafL" transform="translate(78 87) rotate(-29) scale(.58)"/>
+ <use href="#leafR" transform="translate(86 88) rotate(25) scale(.57)"/>
+ <path d="M81 92q11-5 14-1" fill="none" stroke="#77ab4c" stroke-width="3"/>
 </g>
+
+<!-- GROWTH ROW 1: DEVELOPING PLANTS -->
 <g transform="translate(0 160)">
  <use href="#bed"/>
- <g filter="url(#plantShadow)">
-  <path d="M80 105Q76 79 80 40" stroke="#3f7d3f" stroke-width="5" fill="none"/>
-  <path d="M80 76Q54 50 43 66Q45 91 80 90M80 70Q105 46 119 64Q112 90 80 89" fill="url(#leaf)" stroke="#3d773e" stroke-width="2"/>
-  <path d="M80 62Q58 30 65 22Q84 21 87 62" fill="#82b951" stroke="#3f7d3f" stroke-width="2"/>
-  <circle cx="65" cy="93" r="7" fill="url(#tomato)" stroke="#913c2e" stroke-width="1.5"/>
-  <circle cx="94" cy="88" r="7" fill="url(#tomato)" stroke="#913c2e" stroke-width="1.5"/>
+ <g filter="url(#shadow)">
+  <path d="M80 106Q77 83 80 48" stroke="#417b40" stroke-width="5" fill="none"/>
+  <use href="#leafL" transform="translate(77 88) rotate(-42) scale(1.03)"/>
+  <use href="#leafR" transform="translate(82 84) rotate(32) scale(1.05)"/>
+  <use href="#leafL" transform="translate(80 67) rotate(-7) scale(.8)"/>
+  <path d="M79 98Q69 109 76 119Q83 118 84 103Z" fill="url(#orange)" opacity=".9"/>
  </g>
 </g>
 <g transform="translate(160 160)">
  <use href="#bed"/>
- <g filter="url(#plantShadow)">
-  <path d="M80 107Q77 77 80 28" stroke="#417c3d" stroke-width="5" fill="none"/>
-  <path d="M80 78Q43 45 33 63Q37 91 78 93M81 73Q116 40 128 61Q123 91 82 93" fill="url(#leaf)" stroke="#326f3c" stroke-width="2.4"/>
-  <path d="M80 53Q58 16 70 8Q89 11 86 55" fill="#9bcb60" stroke="#3f793e" stroke-width="2"/>
-  <path d="M62 97Q48 84 52 74Q67 70 72 88Z" fill="url(#tomato)" stroke="#94352f" stroke-width="2"/>
-  <path d="M96 101Q82 85 88 74Q103 72 108 90Z" fill="url(#tomato)" stroke="#94352f" stroke-width="2"/>
-  <path d="M58 77l6-6 5 7M92 77l6-6 5 7" stroke="#75ad4d" stroke-width="2.2" fill="none"/>
-  <circle cx="59" cy="84" r="2" fill="#ffe2a5"/><circle cx="98" cy="87" r="2" fill="#ffe2a5"/>
+ <g filter="url(#shadow)">
+  <path d="M80 109Q77 78 80 34" stroke="#3e7a40" stroke-width="5" fill="none"/>
+  <path d="M80 81Q45 48 34 65Q39 94 79 99M81 78Q115 42 128 63Q121 94 82 99" fill="url(#leaf)" stroke="#2e6b3d" stroke-width="2.5"/>
+  <path d="M80 57Q55 23 66 13Q85 14 86 60" fill="#9dce66" stroke="#3a7741" stroke-width="2"/>
+  <circle cx="61" cy="99" r="7" fill="url(#red)" stroke="#953c33" stroke-width="1.6"/>
+  <circle cx="100" cy="95" r="7" fill="url(#red)" stroke="#953c33" stroke-width="1.6"/>
  </g>
 </g>
 <g transform="translate(320 160)">
  <use href="#bed"/>
- <g filter="url(#plantShadow)">
-  <path d="M80 107Q79 70 80 25" stroke="#3c783d" stroke-width="5" fill="none"/>
-  <path d="M79 77Q42 48 31 67Q37 94 78 93M82 73Q119 42 131 63Q121 93 82 93" fill="url(#leafDark)" stroke="#2c6639" stroke-width="2.5"/>
-  <path d="M80 53Q53 18 67 8Q89 13 87 56" fill="#98c966" stroke="#37753f" stroke-width="2"/>
-  <circle cx="57" cy="91" r="10" fill="url(#berry)" stroke="#613f79" stroke-width="2"/>
-  <circle cx="91" cy="87" r="10" fill="url(#berry)" stroke="#613f79" stroke-width="2"/>
-  <circle cx="110" cy="100" r="7" fill="url(#berry)" stroke="#613f79" stroke-width="1.5"/>
-  <g fill="#f3ddff"><circle cx="54" cy="87" r="2"/><circle cx="88" cy="83" r="2"/><circle cx="108" cy="98" r="1.5"/></g>
+ <g stroke="#5b8b43" stroke-width="3.7" fill="none">
+  <path d="M54 107Q51 76 48 40M79 109Q80 75 81 28M105 108Q110 81 116 51"/>
+  <path d="M54 80Q36 69 32 78M82 72Q100 60 106 71M109 88Q127 76 131 87"/>
+ </g>
+ <g fill="url(#gold)" stroke="#ac803b" stroke-width="1.3">
+  <path d="M48 43Q32 33 38 22Q49 21 48 43M48 51Q62 39 68 48Q61 58 48 51Z"/>
+  <path d="M81 31Q66 22 72 9Q84 6 81 31M81 41Q98 27 104 37Q97 47 81 41Z"/>
+  <path d="M116 54Q101 44 108 32Q119 32 116 54"/>
  </g>
 </g>
-
-<!-- GRAINS AND TALL CROPS -->
 <g transform="translate(480 160)">
  <use href="#bed"/>
- <path d="M78 102Q77 77 79 59" stroke="#578642" stroke-width="3.5" fill="none"/>
- <use href="#leafA" transform="translate(78 85) rotate(-28) scale(.6)"/>
- <use href="#leafB" transform="translate(80 80) rotate(24) scale(.61)"/>
+ <g stroke="#467c3e" stroke-width="4" fill="none"><path d="M80 108Q73 84 71 61M80 108Q91 84 103 67"/></g>
+ <path d="M72 76Q45 55 37 72Q43 94 75 91M92 81Q117 55 129 70Q124 94 93 97" fill="url(#leaf)" stroke="#346f3f" stroke-width="2"/>
+ <ellipse cx="102" cy="101" rx="12" ry="9" fill="url(#pumpkin)" stroke="#a75a2a" stroke-width="1.7"/>
+ <path d="M102 92q2-6 7-7" stroke="#3f7440" stroke-width="3" fill="none"/>
 </g>
+
+<!-- GROWTH ROW 2: MATURE, HARVESTABLE PLANTS -->
 <g transform="translate(0 320)">
  <use href="#bed"/>
- <g stroke="#628941" stroke-width="3.5" fill="none">
-  <path d="M55 106Q53 70 50 39M78 108Q78 68 80 30M102 108Q106 75 110 43"/>
-  <path d="M58 83Q42 71 38 77M80 76Q95 62 101 70M105 88Q121 74 126 82"/>
- </g>
- <g fill="url(#grain)" stroke="#b78b3f" stroke-width="1.2">
-  <path d="M50 43Q36 37 40 26Q50 25 50 43M50 50Q63 39 69 48Q64 56 50 50Z"/>
-  <path d="M80 34Q67 25 72 14Q82 12 80 34M80 42Q94 31 100 40Q95 49 80 42Z"/>
-  <path d="M110 47Q98 38 102 28Q112 26 110 47M110 54Q122 44 128 52Q124 61 110 54Z"/>
+ <g filter="url(#shadow)">
+  <path d="M80 106Q78 77 80 31" stroke="#397540" stroke-width="5" fill="none"/>
+  <use href="#leafL" transform="translate(79 75) rotate(-48) scale(1.22)"/>
+  <use href="#leafR" transform="translate(82 66) rotate(36) scale(1.24)"/>
+  <use href="#leafL" transform="translate(80 49) rotate(-8) scale(.95)"/>
+  <use href="#leafR" transform="translate(82 45) rotate(16) scale(.84)"/>
+  <path d="M78 79Q59 91 65 112Q76 127 89 111Q94 92 78 79Z" fill="url(#orange)" stroke="#a9562b" stroke-width="2"/>
+  <path d="M75 92 83 105M74 105l8 7" stroke="#ffd88c" stroke-width="1.5" opacity=".8"/>
  </g>
 </g>
 <g transform="translate(160 320)">
  <use href="#bed"/>
- <g stroke="#587f3d" stroke-width="4" fill="none">
-  <path d="M39 109Q37 65 33 19M63 109Q62 59 63 9M88 109Q91 61 93 17M113 108Q119 69 124 32"/>
-  <path d="M47 79Q23 69 20 81M70 67Q91 52 98 65M96 85Q119 70 129 84"/>
- </g>
- <g fill="url(#grain)" stroke="#ae813b" stroke-width="1.4">
-  <path d="M33 24Q17 22 22 9Q34 5 33 24M33 34Q47 21 54 30Q48 40 33 34Z"/>
-  <path d="M63 14Q47 9 53-4Q65-5 63 14M63 25Q78 10 85 19Q78 30 63 25Z"/>
-  <path d="M93 22Q79 17 84 5Q96 3 93 22M94 33Q109 20 116 29Q109 40 94 33Z"/>
-  <path d="M124 36Q110 28 116 17Q127 16 124 36"/>
+ <g filter="url(#shadow)">
+  <path d="M80 108Q77 71 80 22" stroke="#387742" stroke-width="5" fill="none"/>
+  <path d="M80 78Q38 41 26 62Q30 96 78 98M82 78Q122 40 135 63Q129 96 83 99" fill="url(#leaf)" stroke="#2d6b3b" stroke-width="2.8"/>
+  <path d="M80 56Q51 17 66 6Q87 9 86 59" fill="#9fd165" stroke="#37763f" stroke-width="2"/>
+  <g fill="url(#red)" stroke="#92382f" stroke-width="2">
+   <path d="M51 99Q42 87 49 77Q66 71 74 88Q72 107 51 99Z"/>
+   <path d="M82 107Q71 92 81 80Q100 77 105 94Q102 112 82 107Z"/>
+   <path d="M110 95Q101 82 108 73Q124 73 130 88Q126 103 110 95Z"/>
+  </g>
+  <g fill="#fff1d1" opacity=".8"><circle cx="56" cy="86" r="2"/><circle cx="88" cy="90" r="2"/><circle cx="116" cy="84" r="2"/></g>
+  <g fill="#76af4f"><path d="M50 81l6-7 3 8M81 85l7-8 4 8M108 78l7-7 4 7"/></g>
  </g>
 </g>
 <g transform="translate(320 320)">
  <use href="#bed"/>
- <g stroke="#54813e" stroke-width="4.2" fill="none">
-  <path d="M48 109Q43 62 40 17M80 110Q80 58 81 3M111 108Q118 66 124 22"/>
+ <g stroke="#53823d" stroke-width="4" fill="none">
+  <path d="M43 109Q39 65 34 15M80 109Q80 62 80 5M118 109Q124 70 131 22"/>
  </g>
- <g fill="#659b4c" stroke="#326a3c" stroke-width="2">
-  <path d="M49 74Q20 55 15 71Q22 91 49 86M81 65Q54 39 47 56Q58 77 81 78M112 78Q137 55 144 72Q134 91 112 89"/>
+ <g fill="url(#gold)" stroke="#a97935" stroke-width="1.4">
+  <path d="M34 17Q17 9 24-5Q38-5 34 17M34 29Q50 15 57 26Q51 36 34 29Z"/>
+  <path d="M80 7Q62-3 70-17Q84-18 80 7M80 20Q96 5 105 17Q97 28 80 20Z"/>
+  <path d="M131 24Q115 13 122 0Q136-1 131 24"/>
+  <path d="M43 42Q27 31 34 20Q47 20 43 42M118 46Q104 34 111 23Q124 23 118 46"/>
  </g>
- <g fill="url(#grain)" stroke="#a87934" stroke-width="1.5">
-  <path d="M40 22Q25 14 30 3Q41 1 40 22M40 31Q53 17 60 26Q54 36 40 31Z"/>
-  <path d="M81 8Q66 0 72-11Q84-12 81 8M81 20Q95 6 102 15Q96 25 81 20Z"/>
-  <path d="M124 27Q110 18 116 7Q128 5 124 27"/>
+ <g fill="url(#leaf2)" stroke="#2f6c3c" stroke-width="1.8">
+  <path d="M49 83Q20 59 16 77Q27 99 50 95M84 77Q110 55 120 72Q111 94 85 95"/>
  </g>
- </g>
-
-<!-- PUMPKIN VINES -->
+</g>
 <g transform="translate(480 320)">
  <use href="#bed"/>
- <path d="M80 105Q79 92 80 78" stroke="#4b843e" stroke-width="4" fill="none"/>
- <use href="#leafA" transform="translate(79 92) rotate(-32) scale(.62)"/>
- <use href="#leafB" transform="translate(82 91) rotate(30) scale(.64)"/>
-</g>
-<g transform="translate(0 0)">
- <!-- stage-one pumpkin vine in last column is drawn separately below the root frame -->
-</g>
-<g transform="translate(160 0)">
- <!-- young pumpkin foliage -->
- <path d="M560 98Q555 71 559 52" stroke="#478140" stroke-width="4" fill="none"/>
- <path d="M559 70Q533 52 525 66Q528 85 559 86M561 69Q583 49 593 65Q585 84 561 86" fill="url(#leaf)" stroke="#38743c" stroke-width="2"/>
-</g>
-<g transform="translate(320 0)">
- <!-- mature pumpkin leaves and fruit are rendered in the final frame below -->
+ <g filter="url(#shadow)">
+  <path d="M80 106Q79 81 82 54" stroke="#44783c" stroke-width="5" fill="none"/>
+  <path d="M80 77Q39 48 27 68Q34 99 79 98M83 78Q121 43 134 65Q128 98 84 100" fill="url(#leaf)" stroke="#2f6c3e" stroke-width="2.8"/>
+  <path d="M80 96Q56 76 51 92Q53 111 78 111M83 95Q111 75 118 91Q113 110 84 111" fill="url(#leaf2)" stroke="#306d3f" stroke-width="2"/>
+  <path d="M81 76Q54 62 57 81Q62 97 80 98Z" fill="url(#pumpkin)" stroke="#a4572a" stroke-width="2"/>
+  <path d="M91 77Q116 63 113 82Q109 99 90 99Z" fill="url(#pumpkin)" stroke="#a4572a" stroke-width="2"/>
+  <path d="M75 78Q79 70 85 73" stroke="#397242" stroke-width="3" fill="none"/>
+ </g>
 </g>
 </svg>
