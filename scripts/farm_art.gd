@@ -292,7 +292,7 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 	draw_texture_rect_region(OBJECTS_ATLAS, destination, source, tint, false, true)
 	if bool(buildings[building_id].get("running", false)):
 		var puff := 0.45 + sin(animation_time * 3.5) * 0.12
-		draw_circle(center + Vector2(34, -draw_height - 10), 5, Color(0.91, 0.96, 0.88, puff))
+		draw_circle(center + Vector2(34, -draw_size.y - 10), 5, Color(0.91, 0.96, 0.88, puff))
 	if building_id == selected_building_id:
 		draw_polyline(_closed_diamond(center + Vector2(0, 2), 140, 72), Color("#ffe3a0"), 3.0, true)
 
