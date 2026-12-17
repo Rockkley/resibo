@@ -878,14 +878,13 @@ func _refresh_clock() -> void:
 	if not app_started or ui.is_empty():
 		return
 	if ui.has("farm_art"):
-		ui["farm_art"].set_farm_state(plots, selected_plot, _built_building_names())
 		ui["farm_art"].set_clock_now(int(Time.get_unix_time_from_system()))
 	_refresh_header()
 	var popup_kind := str(ui.get("popup_kind", ""))
 	if popup_kind == "Plot":
 		_refresh_plot_panel()
-	elif popup_kind == "Workshops":
-		_refresh_workshops()
+	elif popup_kind == "Building" and selected_building_id != "":
+		_refresh_building_panel()
 
 func _refresh() -> void:
 	if ui.is_empty():
@@ -893,137 +892,225 @@ func _refresh() -> void:
 	_refresh_header()
 	_refresh_farm()
 	ui["status"].text = status_text
+	if ui.has("cancel_placement"):
+		ui["cancel_placement"].visible = placement_mode != ""
 	var kind := str(ui.get("popup_kind", ""))
 	match kind:
 		"Land":
 			_refresh_land()
+		"Build":
+			_refresh_build_menu()
 		"Workshops":
 			_refresh_workshops()
+		"Building":
+			_refresh_building_panel()
 		"Storage":
 			_refresh_storage()
 		"Market":
 			_refresh_market()
+		"Plot":
+			_refresh_plot_panel()
 
 func _refresh_header() -> void:
 	var threshold := _xp_to_next()
-	ui["stats"].text = "LEVEL " + str(level) + "   XP " + str(xp) + "/" + str(threshold) + "   COINS " + str(coins)
+	ui["stats"].text = "LEVEL " + str(level) + "    XP " + str(xp) + "/" + str(threshold) + "    COINS " + str(coins) + "    LAND POINTS " + str(estate_points)
 	if ui.has("profile_button"):
-		ui["profile_button"].text = profile_name if profile_name != "" else "Farmer profile"
+		ui["profile_button"].text = profile_name + "  ▾" if profile_name != "" else "Farmer profile"
 
 func _refresh_farm() -> void:
 	if ui.has("farm_art"):
-		ui["farm_art"].set_farm_state(plots, selected_plot, _built_building_names())
-	if str(ui.get("popup_kind", "")) == "Plot":
-		_refresh_plot_panel()
+		ui["farm_art"].set_farm_state(plots, buildings, unlocked_areas, selected_plot, selected_building_id, placement_mode, placement_area)
+	if ui.has("cancel_placement"):
+		ui["cancel_placement"].visible = placement_mode != ""
 
-func _refresh_plot_panel() -> void:
-	if not ui.has("farm_plot_info") or plots.is_empty():
-		return
+func _build_plot_details(content: VBoxContainer) -> void:
 	if selected_plot < 0 or selected_plot >= plots.size():
-		selected_plot = 0
+		_label(content, "Select a garden bed first.", 12)
+		return
 	var plot: Dictionary = plots[selected_plot]
 	var crop_id := str(plot.get("crop", ""))
 	if crop_id == "":
-		ui["farm_plot_title"].text = "BED " + str(selected_plot + 1) + " · EMPTY"
-		ui["farm_plot_info"].text = "Ready for planting. Selected seed: " + selected_crop + ". Seed cost: " + str(CROPS[selected_crop]["seed"]) + " coins."
-		ui["farm_action"].text = "Plant " + selected_crop
-		ui["farm_action"].disabled = false
-	else:
-		var remaining := maxi(0, int(plot.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))
-		ui["farm_plot_title"].text = "BED " + str(selected_plot + 1) + " · " + crop_id.to_upper()
-		if remaining == 0:
-			ui["farm_plot_info"].text = "Harvest ready. Collect it to storage, then sell it or process it."
-			ui["farm_action"].text = "Harvest " + crop_id
-			ui["farm_action"].disabled = false
-		else:
-			ui["farm_plot_info"].text = "Growing: " + _format_time(remaining) + " remaining. The plant changes appearance as it grows."
-			ui["farm_action"].text = "Growing · " + _format_time(remaining)
-			ui["farm_action"].disabled = true
+		_label(content, "This bed is empty. Choose seeds from the crop menu.", 12)
+		_button(content, "Choose seeds", _open_popup.bind("Seeds"))
+		return
+	var title := _label(content, "BED " + str(selected_plot + 1) + " · " + crop_id.to_upper(), 14)
+	title.add_theme_color_override("font_color", Color("#e9c17b"))
+	ui["plot_detail_info"] = _label(content, "", 12)
+	ui["plot_detail_action"] = _button(content, "", _act_on_selected_plot)
+	ui["plot_detail_action"].custom_minimum_size.y = 42
+	_refresh_plot_panel()
 
+func _refresh_plot_panel() -> void:
+	if not ui.has("plot_detail_info") or selected_plot < 0 or selected_plot >= plots.size():
+		return
+	var plot: Dictionary = plots[selected_plot]
+	var crop_id := str(plot.get("crop", ""))
+	if crop_id == "":
+		ui["plot_detail_info"].text = "Empty bed. Choose a seed to plant here."
+		ui["plot_detail_action"].text = "Choose seeds"
+		ui["plot_detail_action"].disabled = false
+		return
+	var remaining := maxi(0, int(plot.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))
+	if remaining == 0:
+		ui["plot_detail_info"].text = crop_id + " is fully grown and ready to harvest. Harvested crops are stored in your barn."
+		ui["plot_detail_action"].text = "HARVEST " + crop_id.to_upper()
+		ui["plot_detail_action"].disabled = false
+	else:
+		var stage := "Seedling" if remaining > int(CROPS[crop_id]["seconds"]) * 0.66 else ("Growing" if remaining > 0 else "Mature")
+		ui["plot_detail_info"].text = stage + " · " + _format_time(remaining) + " until harvest. Growth continues while the game is closed."
+		ui["plot_detail_action"].text = "GROWING · " + _format_time(remaining)
+		ui["plot_detail_action"].disabled = true
+
+func _build_seed_list(content: VBoxContainer) -> void:
+	if selected_plot < 0 or selected_plot >= plots.size():
+		_label(content, "Choose a garden bed first.", 12)
+		return
+	_label(content, "Choose a crop for bed " + str(selected_plot + 1) + ". Plants change as they grow.", 11)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	content.add_child(grid)
+	for crop_key in CROPS.keys():
+		var crop_id: String = str(crop_key)
+		var crop: Dictionary = CROPS[crop_id]
+		var required := int(crop["level"])
+		var unlocked := required <= level
+		var affordable := coins >= int(crop["seed"])
+		var caption := crop_id + "\n" + _format_time(int(crop["seconds"])) + "  ·  " + str(crop["seed"]) + " coins"
+		if not unlocked:
+			caption += "\nUnlock at level " + str(required)
+		var seed_button := _button(grid, caption, _select_crop.bind(crop_id))
+		seed_button.custom_minimum_size = Vector2(154, 61)
+		seed_button.add_theme_font_size_override("font_size", 10)
+		seed_button.disabled = not unlocked or not affordable
+		if crop_id == selected_crop and unlocked:
+			seed_button.text = "✓ " + seed_button.text
+	_button(content, "Cancel", _close_popup)
 
 func _refresh_land() -> void:
 	var list: VBoxContainer = ui["land_list"]
 	_clear_children(list)
-	var heading := _label(list, "EXPAND THE FARM", 20)
-	heading.add_theme_color_override("font_color", Color("#e9c17b"))
-	_label(list, "Unlock new parts of the estate, then build individual garden beds there. Each area has a limited number of beds.", 12)
+	_label(list, "Unlock new parcels with LAND POINTS earned by levelling up. Build beds and workshops on any free highlighted tile.", 11)
 	for area in AREAS:
 		var area_id := str(area["id"])
 		var unlocked := bool(unlocked_areas.get(area_id, false))
-		var built := _beds_in_area(area_id)
-		var capacity := int(area["capacity"])
+		var beds := _beds_in_area(area_id)
 		var card := PanelContainer.new()
+		_skin_panel(card, Color("#385540"), Color("#97784b"))
 		list.add_child(card)
 		var body := VBoxContainer.new()
 		body.add_theme_constant_override("separation", 5)
 		card.add_child(body)
-		var line := HBoxContainer.new()
-		body.add_child(line)
-		var title := _label(line, str(area["name"]), 17)
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var state := "OPEN" if unlocked else "LOCKED · LEVEL " + str(area["level"])
-		_label(line, state, 11)
-		_label(body, str(area["description"]), 11)
-		_label(body, "Garden beds: " + str(built) + " / " + str(capacity), 12)
-		var actions := HBoxContainer.new()
-		body.add_child(actions)
+		var title := _label(body, str(area["name"]) + ("  ·  OPEN" if unlocked else "  ·  LOCKED"), 14)
+		title.add_theme_color_override("font_color", Color("#f0d294"))
+		_label(body, str(area["description"]), 10)
+		_label(body, "Beds: " + str(beds) + " / " + str(area["capacity"]), 10)
 		if not unlocked:
-			var unlock := _button(actions, "Unlock · " + str(area["cost"]) + " coins", _unlock_area.bind(area_id))
-			unlock.disabled = level < int(area["level"]) or coins < int(area["cost"])
-		elif built < capacity:
+			var unlock := _button(body, "UNLOCK · " + str(area["points"]) + " LAND POINTS", _unlock_area.bind(area_id))
+			unlock.disabled = level < int(area["level"]) or estate_points < int(area["points"])
+		elif beds < int(area["capacity"]):
 			var price := _bed_cost(area_id)
-			var build := _button(actions, "Build garden bed · " + str(price) + " coins", _build_bed.bind(area_id))
-			build.disabled = coins < price
+			var build := _button(body, "PLACE GARDEN BED · " + str(price) + " COINS", _build_bed.bind(area_id))
+			build.disabled = coins < price or _find_free_cell_in_area(area_id) == Vector2i(-1, -1)
 		else:
-			_label(actions, "All beds built", 11)
+			_label(body, "Parcel is fully planted.", 10)
+
+func _refresh_build_menu() -> void:
+	var list: VBoxContainer = ui["build_list"]
+	_clear_children(list)
+	_label(list, "Buy with coins earned from sales, then choose a free tile on any unlocked parcel.", 11)
+	_label(list, "GARDEN BEDS", 13)
+	for area in AREAS:
+		var area_id := str(area["id"])
+		if not bool(unlocked_areas.get(area_id, false)) or _beds_in_area(area_id) >= int(area["capacity"]):
+			continue
+		var price := _bed_cost(area_id)
+		var bed_button := _button(list, str(area["name"]) + " · Place garden bed · " + str(price) + " coins", _build_bed.bind(area_id))
+		bed_button.disabled = coins < price or _find_free_cell_in_area(area_id) == Vector2i(-1, -1)
+	_label(list, "PRODUCTION BUILDINGS", 13)
+	for building_id in RECIPES.keys():
+		var recipe: Dictionary = RECIPES[building_id]
+		var built := buildings.has(building_id)
+		var button_text := str(recipe["name"]) + " · " + ("OPEN" if built else "BUY & PLACE · " + str(recipe["cost"]) + " coins")
+		var building_button := _button(list, button_text, _open_building_popup.bind(str(building_id)) if built else _begin_building_placement.bind(str(building_id)))
+		building_button.disabled = not built and (level < int(recipe["level"]) or coins < int(recipe["cost"]))
 
 func _refresh_workshops() -> void:
 	var list: VBoxContainer = ui["workshop_list"]
 	_clear_children(list)
-	ui["building_status_labels"] = {}
-	var heading := _label(list, "PRODUCTION BUILDINGS", 20)
-	heading.add_theme_color_override("font_color", Color("#e9c17b"))
-	_label(list, "Turn harvested crops into goods. Production takes time; collect the finished goods and sell them at the market. Upgrades shorten production time and increase output.", 12)
+	_label(list, "Every workshop has its own recipes. Tap a built workshop on the farm to choose what it produces.", 11)
+	if buildings.is_empty():
+		_label(list, "No workshops yet. Buy one in Build and place it on an unlocked parcel.", 12)
+	for building_id in buildings.keys():
+		var recipe: Dictionary = RECIPES[str(building_id)]
+		var button := _button(list, str(recipe["name"]) + " · " + _building_status(str(building_id)), _open_building_popup.bind(str(building_id)))
+		button.custom_minimum_size.y = 44
 	for building_id in RECIPES.keys():
+		if buildings.has(building_id):
+			continue
 		var recipe: Dictionary = RECIPES[building_id]
-		var card := PanelContainer.new()
-		list.add_child(card)
-		var body := VBoxContainer.new()
-		body.add_theme_constant_override("separation", 5)
-		card.add_child(body)
-		var header := HBoxContainer.new()
-		body.add_child(header)
-		var title := _label(header, str(recipe["name"]), 17)
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var required := int(recipe["level"])
-		var built: bool = buildings.has(building_id)
-		var state := "BUILT" if built else ("LOCKED · LEVEL " + str(required) if level < required else "AVAILABLE")
-		_label(header, state, 11)
-		_label(body, str(recipe["description"]), 11)
-		var ingredients := _format_inputs(recipe["inputs"])
-		_label(body, "Recipe: " + ingredients + "  →  " + str(recipe["product_name"]) + "  ·  Sale price " + str(recipe["value"]) + " coins", 12)
-		var status := _label(body, _building_status(building_id), 12)
-		ui["building_status_labels"][building_id] = status
-		var actions := HBoxContainer.new()
-		body.add_child(actions)
-		if not built:
-			var build_button := _button(actions, "Build · " + str(recipe["cost"]) + " coins", _build_building.bind(building_id))
-			build_button.disabled = level < required or coins < int(recipe["cost"])
+		var button := _button(list, "BUY & PLACE " + str(recipe["name"]) + " · " + str(recipe["cost"]) + " coins", _begin_building_placement.bind(str(building_id)))
+		button.disabled = level < int(recipe["level"]) or coins < int(recipe["cost"])
+
+func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
+	if not buildings.has(building_id):
+		_label(content, "This workshop has not been built yet.", 11)
+		return
+	var building: Dictionary = buildings[building_id]
+	var base: Dictionary = RECIPES[building_id]
+	var building_level := int(building.get("level", 1))
+	_label(content, "LEVEL " + str(building_level) + " · " + _building_status(building_id), 11)
+	var active_id := str(building.get("active_recipe_id", ""))
+	if bool(building.get("running", false)):
+		var active_recipe := _get_building_recipe(building_id, active_id)
+		if active_recipe.is_empty():
+			active_recipe = BUILDING_RECIPES[building_id][0]
+		_label(content, "CURRENT BATCH: " + str(active_recipe["name"]) + " · " + _format_time(maxi(0, int(building.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))), 12)
+		if int(building.get("ready_at", 0)) <= int(Time.get_unix_time_from_system()):
+			_button(content, "COLLECT " + str(active_recipe["product_name"]), _claim_product.bind(building_id))
 		else:
-			var building: Dictionary = buildings[building_id]
-			var running := bool(building.get("running", false))
-			if running and int(building.get("ready_at", 0)) <= int(Time.get_unix_time_from_system()):
-				_button(actions, "Collect product", _claim_product.bind(building_id))
-			elif running:
-				var wait := _button(actions, "In production", _claim_product.bind(building_id))
-				wait.disabled = true
-			else:
-				var start := _button(actions, "Start production", _start_production.bind(building_id))
-				start.disabled = not _has_inputs(recipe["inputs"])
-			var building_level := int(building.get("level", 1))
-			var upgrade_cost := int(recipe["upgrade"]) * building_level
-			var upgrade := _button(actions, "Upgrade to L" + str(building_level + 1) + " · " + str(upgrade_cost), _upgrade_building.bind(building_id))
-			upgrade.disabled = building_level >= 3 or coins < upgrade_cost
+			var wait := _button(content, "PRODUCTION IN PROGRESS", func(): _open_building_popup(building_id))
+			wait.disabled = true
+	else:
+		_label(content, "Choose what this building should produce. Only recipes supported by this workshop are shown.", 11)
+		for recipe_data in BUILDING_RECIPES[building_id]:
+			var recipe: Dictionary = recipe_data
+			var can_make := _has_inputs(recipe["inputs"])
+			var card := PanelContainer.new()
+			_skin_panel(card, Color("#405f49"), Color("#997b50"))
+			content.add_child(card)
+			var body := VBoxContainer.new()
+			body.add_theme_constant_override("separation", 4)
+			card.add_child(body)
+			var heading := _label(body, str(recipe["name"]), 13)
+			heading.add_theme_color_override("font_color", Color("#f0d294"))
+			_label(body, _format_inputs(recipe["inputs"]) + "  →  " + str(recipe["product_name"]), 10)
+			_label(body, _format_time(int(recipe["seconds"])) + "  ·  Sale value " + str(recipe["value"]) + " coins", 10)
+			var start := _button(body, "START THIS RECIPE" if can_make else "NEED " + _format_inputs(recipe["inputs"]), _start_production.bind(building_id, str(recipe["id"])))
+			start.disabled = not can_make
+			start.custom_minimum_size.y = 36
+	var upgrade_cost := int(base["upgrade"]) * building_level
+	var upgrade := _button(content, "UPGRADE TO LEVEL " + str(building_level + 1) + " · " + str(upgrade_cost) + " COINS", _upgrade_building.bind(building_id))
+	upgrade.disabled = building_level >= 3 or coins < upgrade_cost or bool(building.get("running", false))
+
+func _refresh_building_panel() -> void:
+	if str(ui.get("popup_kind", "")) != "Building" or not ui.has("popup_body"):
+		return
+	var content: VBoxContainer = ui["popup_body"].get_child(1).get_child(0) as VBoxContainer
+	if content != null:
+		_clear_children(content)
+		_build_building_menu(content, selected_building_id)
+
+func _get_building_recipe(building_id: String, recipe_id: String) -> Dictionary:
+	var choices: Array = BUILDING_RECIPES.get(building_id, [])
+	for recipe in choices:
+		if str(recipe["id"]) == recipe_id:
+			return recipe
+	if not choices.is_empty():
+		return choices[0]
+	return {}
+
 
 func _refresh_storage() -> void:
 	var list: VBoxContainer = ui["storage_list"]
