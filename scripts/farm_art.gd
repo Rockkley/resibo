@@ -252,7 +252,7 @@ func _draw_empty_bed(center: Vector2) -> void:
 func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) -> void:
 	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
-	var source := Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
+	var source := Rect2(archetype * 160.0, stage * 160.0, 160.0, 160.0)
 	var bob := sin(animation_time * 2.1 + float(index) * 0.7) * 1.1
 	# Sprite atlas frame includes the wooden bed and soil, so the plant grows from
 	# the same ground plane as the bed rather than hovering above it.
