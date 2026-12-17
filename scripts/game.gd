@@ -1050,7 +1050,12 @@ func _refresh_build_menu() -> void:
 		var recipe: Dictionary = RECIPES[building_id]
 		var built := buildings.has(building_id)
 		var button_text := str(recipe["name"]) + " · " + ("OPEN" if built else "BUY & PLACE · " + str(recipe["cost"]) + " coins")
-		var building_button := _button(list, button_text, _open_building_popup.bind(str(building_id)) if built else _begin_building_placement.bind(str(building_id)))
+		var action: Callable
+		if built:
+			action = _open_building_popup.bind(str(building_id))
+		else:
+			action = _begin_building_placement.bind(str(building_id))
+		var building_button: Button = _button(list, button_text, action)
 		building_button.disabled = not built and (level < int(recipe["level"]) or coins < int(recipe["cost"]))
 
 func _refresh_workshops() -> void:
@@ -1512,6 +1517,10 @@ func _reset_game_state() -> void:
 	level = 1
 	selected_crop = "Turnip"
 	selected_plot = 0
+	selected_building_id = ""
+	placement_mode = ""
+	placement_area = ""
+	pending_building_id = ""
 	plots.clear()
 	inventory.clear()
 	buildings.clear()
