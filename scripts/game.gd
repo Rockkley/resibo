@@ -789,11 +789,16 @@ func _select_crop(crop_id: String) -> void:
 		status_text = "This seed unlocks at level " + str(CROPS[crop_id]["level"]) + "."
 		_refresh()
 		return
+	if selected_plot < 0 or selected_plot >= plots.size():
+		return
+	if str(plots[selected_plot].get("crop", "")) != "":
+		status_text = "Harvest the current crop before planting a new one."
+		_refresh()
+		return
 	selected_crop = crop_id
-	status_text = str(CROPS[crop_id]["name"]) + " selected."
-	_save_game()
-	_open_popup("Plot")
-	_refresh()
+	_plant(selected_plot)
+	if ui.has("popup_panel"):
+		_close_popup()
 
 func _on_plot_pressed(index: int) -> void:
 	if index < 0 or index >= plots.size():
@@ -802,12 +807,19 @@ func _on_plot_pressed(index: int) -> void:
 	_save_game()
 	var plot: Dictionary = plots[index]
 	if str(plot.get("crop", "")) == "":
-		status_text = "Empty bed selected. Choose a seed and plant it."
-	elif _plot_ready(plot):
-		status_text = "The crop is ready to harvest."
+		status_text = "Choose a seed for this empty bed."
+		_open_popup("Seeds")
 	else:
-		status_text = "The crop is growing. You can return later."
-	_open_popup("Plot")
+		status_text = "Selected " + str(plot.get("crop", "")) + " bed."
+		_open_popup("Plot")
+	_refresh()
+
+func _on_building_pressed(building_id: String) -> void:
+	if not buildings.has(building_id):
+		return
+	selected_building_id = building_id
+	status_text = "Choose a recipe for the " + _building_title(building_id) + "."
+	_open_building_popup(building_id)
 	_refresh()
 
 
@@ -1169,37 +1181,20 @@ func _refresh_market() -> void:
 
 func _unlock_area(area_id: String) -> void:
 	var area := _get_area(area_id)
-	if area.is_empty() or unlocked_areas.get(area_id, false):
+	if area.is_empty() or bool(unlocked_areas.get(area_id, false)):
 		return
-	if level < int(area["level"]) or coins < int(area["cost"]):
-		status_text = "You do not meet the level or coin requirement."
+	if level < int(area["level"]) or estate_points < int(area["points"]):
+		status_text = "You need level " + str(area["level"]) + " and " + str(area["points"]) + " land points to unlock this parcel."
 		_refresh()
 		return
-	coins -= int(area["cost"])
+	estate_points -= int(area["points"])
 	unlocked_areas[area_id] = true
-	status_text = str(area["name"]) + " has been unlocked. You can now build garden beds there."
+	status_text = str(area["name"]) + " unlocked. You can now choose where to place beds and workshops."
 	_save_game()
 	_refresh()
 
 func _build_bed(area_id: String) -> void:
-	var area := _get_area(area_id)
-	if area.is_empty() or not bool(unlocked_areas.get(area_id, false)):
-		return
-	if _beds_in_area(area_id) >= int(area["capacity"]):
-		status_text = "There is no room for another bed in this area."
-		_refresh()
-		return
-	var price := _bed_cost(area_id)
-	if coins < price:
-		status_text = "Not enough coins to build this garden bed."
-		_refresh()
-		return
-	coins -= price
-	plots.append(_new_plot(area_id))
-	selected_plot = plots.size() - 1
-	status_text = "A new garden bed has been built in " + str(area["name"]) + "."
-	_save_game()
-	_refresh()
+	_begin_bed_placement(area_id)
 
 func _bed_cost(area_id: String) -> int:
 	return 120 + _beds_in_area(area_id) * 80
@@ -1212,23 +1207,14 @@ func _beds_in_area(area_id: String) -> int:
 	return count
 
 func _build_building(building_id: String) -> void:
-	var recipe: Dictionary = RECIPES[building_id]
-	if buildings.has(building_id):
-		return
-	if level < int(recipe["level"]) or coins < int(recipe["cost"]):
-		status_text = "This building is not available yet or costs more than you have."
-		_refresh()
-		return
-	coins -= int(recipe["cost"])
-	buildings[building_id] = {"level": 1, "running": false, "ready_at": 0}
-	status_text = str(recipe["name"]) + " built. You can now process crops here."
-	_save_game()
-	_refresh()
+	_begin_building_placement(building_id)
 
-func _start_production(building_id: String) -> void:
+func _start_production(building_id: String, recipe_id: String = "") -> void:
 	if not buildings.has(building_id):
 		return
-	var recipe: Dictionary = RECIPES[building_id]
+	var recipe := _get_building_recipe(building_id, recipe_id)
+	if recipe.is_empty():
+		return
 	var building: Dictionary = buildings[building_id]
 	if bool(building.get("running", false)):
 		status_text = "This building is already producing."
@@ -1244,8 +1230,9 @@ func _start_production(building_id: String) -> void:
 	var duration := int(float(recipe["seconds"]) * pow(0.85, building_level - 1))
 	building["running"] = true
 	building["ready_at"] = int(Time.get_unix_time_from_system()) + duration
+	building["active_recipe_id"] = str(recipe["id"])
 	buildings[building_id] = building
-	status_text = str(recipe["name"]) + " started. It will finish in " + _format_time(duration) + "."
+	status_text = str(recipe["name"]) + " started in the " + _building_title(building_id) + ". It will finish in " + _format_time(duration) + "."
 	_save_game()
 	_refresh()
 
@@ -1259,42 +1246,20 @@ func _claim_product(building_id: String) -> void:
 		status_text = "Production is not finished yet."
 		_refresh()
 		return
-	var recipe: Dictionary = RECIPES[building_id]
+	var recipe := _get_building_recipe(building_id, str(building.get("active_recipe_id", "")))
+	if recipe.is_empty():
+		return
 	var amount := 2 if int(building.get("level", 1)) >= 3 else 1
 	var product_id := str(recipe["product"])
 	inventory[product_id] = int(inventory.get(product_id, 0)) + amount
 	building["running"] = false
 	building["ready_at"] = 0
+	building["active_recipe_id"] = str(recipe["id"])
 	buildings[building_id] = building
-	status_text = "Collected " + str(amount) + " " + str(recipe["product_name"]) + ". It is ready to sell."
+	status_text = "Collected " + str(amount) + " " + str(recipe["product_name"]) + ". It is now in storage."
 	_save_game()
 	_refresh()
 
-func _upgrade_building(building_id: String) -> void:
-	if not buildings.has(building_id):
-		return
-	var recipe: Dictionary = RECIPES[building_id]
-	var building: Dictionary = buildings[building_id]
-	var old_level := int(building.get("level", 1))
-	if old_level >= 3:
-		status_text = "This building is already fully upgraded."
-		_refresh()
-		return
-	if bool(building.get("running", false)):
-		status_text = "Wait until production is finished before upgrading."
-		_refresh()
-		return
-	var price := int(recipe["upgrade"]) * old_level
-	if coins < price:
-		status_text = "Not enough coins for this upgrade."
-		_refresh()
-		return
-	coins -= price
-	building["level"] = old_level + 1
-	buildings[building_id] = building
-	status_text = str(recipe["name"]) + " upgraded to level " + str(old_level + 1) + ". Production is faster."
-	_save_game()
-	_refresh()
 
 func _has_inputs(inputs: Dictionary) -> bool:
 	for item_id in inputs.keys():
@@ -1313,12 +1278,15 @@ func _building_status(building_id: String) -> String:
 		return "Not built"
 	var building: Dictionary = buildings[building_id]
 	var building_level := int(building.get("level", 1))
+	var active_recipe := _get_building_recipe(building_id, str(building.get("active_recipe_id", "")))
+	var product_name := str(active_recipe.get("product_name", "product"))
 	if bool(building.get("running", false)):
 		var remaining := maxi(0, int(building.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))
 		if remaining <= 0:
-			return "Production complete · ready to collect · Level " + str(building_level)
-		return "In production · " + _format_time(remaining) + " remaining · Level " + str(building_level)
-	return "Idle · Level " + str(building_level) + " · Next upgrade improves output and speed"
+			return "Finished · collect " + product_name + " · Level " + str(building_level)
+		return "Making " + product_name + " · " + _format_time(remaining) + " left"
+	return "Idle · Level " + str(building_level) + " · choose a recipe"
+
 
 func _built_building_names() -> Array[String]:
 	var result: Array[String] = []
@@ -1355,13 +1323,15 @@ func _complete_sale(earned: int, count: int, item_name: String) -> void:
 		levels_gained += 1
 	status_text = "Sold " + str(count) + " " + item_name + " for " + str(earned) + " coins. +" + str(gained_xp) + " XP."
 	if levels_gained > 0:
-		status_text += " Level up! New level: " + str(level) + "."
+		estate_points += levels_gained
+		status_text += " Level up! New level: " + str(level) + ". +" + str(levels_gained) + " land points."
 	_save_game()
 
 func _product_price(product_id: String) -> int:
-	for recipe in RECIPES.values():
-		if str(recipe["product"]) == product_id:
-			return int(recipe["value"])
+	for building_recipes in BUILDING_RECIPES.values():
+		for recipe in building_recipes:
+			if str(recipe["product"]) == product_id:
+				return int(recipe["value"])
 	return 0
 
 func _inventory_is_empty() -> bool:
