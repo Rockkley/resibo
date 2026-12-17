@@ -315,14 +315,14 @@ func _cell_is_free(cell: Vector2i) -> bool:
 	if area_id == "" or not bool(unlocked_areas.get(area_id, false)):
 		return false
 	for plot in plots:
-		var dx := abs(int(plot.get("cell_x", -99)) - cell.x)
-		var dy := abs(int(plot.get("cell_y", -99)) - cell.y)
+		var dx: int = abs(int(plot.get("cell_x", -99)) - cell.x)
+		var dy: int = abs(int(plot.get("cell_y", -99)) - cell.y)
 		if dx <= 1 and dy <= 1:
 			return false
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
-		var dx := abs(int(building.get("cell_x", -99)) - cell.x)
-		var dy := abs(int(building.get("cell_y", -99)) - cell.y)
+		var dx: int = abs(int(building.get("cell_x", -99)) - cell.x)
+		var dy: int = abs(int(building.get("cell_y", -99)) - cell.y)
 		if dx <= 1 and dy <= 1:
 			return false
 	return true
@@ -387,8 +387,8 @@ func _gui_input(event: InputEvent) -> void:
 					var other_position: Vector2 = touch_positions[other_key]
 					var old_mid: Vector2 = (previous + other_position) * 0.5
 					var new_mid: Vector2 = (event.position + other_position) * 0.5
-					var old_distance := previous.distance_to(other_position)
-					var new_distance := event.position.distance_to(other_position)
+					var old_distance: float = previous.distance_to(other_position)
+					var new_distance: float = event.position.distance_to(other_position)
 					if old_distance > 1.0:
 						_zoom_at(old_mid, new_distance / old_distance)
 					camera_offset += new_mid - old_mid
