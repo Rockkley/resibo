@@ -1273,6 +1273,23 @@ func _format_inputs(inputs: Dictionary) -> String:
 		parts.append(str(inputs[item_id]) + " " + str(item_id))
 	return ", ".join(PackedStringArray(parts))
 
+func _upgrade_building(building_id: String) -> void:
+	if not buildings.has(building_id):
+		return
+	var building: Dictionary = buildings[building_id]
+	var building_level := int(building.get("level", 1))
+	var cost := int(RECIPES[building_id]["upgrade"]) * building_level
+	if building_level >= 3 or coins < cost or bool(building.get("running", false)):
+		status_text = "This workshop cannot be upgraded right now."
+		_refresh()
+		return
+	coins -= cost
+	building["level"] = building_level + 1
+	buildings[building_id] = building
+	status_text = _building_title(building_id) + " upgraded to level " + str(building_level + 1) + "."
+	_save_game()
+	_refresh()
+
 func _building_status(building_id: String) -> String:
 	if not buildings.has(building_id):
 		return "Not built"
