@@ -795,9 +795,14 @@ func _select_crop(crop_id: String) -> void:
 		status_text = "Harvest the current crop before planting a new one."
 		_refresh()
 		return
+	if coins < int(CROPS[crop_id]["seed"]):
+		status_text = "Not enough coins for " + crop_id + " seeds."
+		_refresh()
+		return
 	selected_crop = crop_id
+	var before_crop := str(plots[selected_plot].get("crop", ""))
 	_plant(selected_plot)
-	if ui.has("popup_panel"):
+	if str(plots[selected_plot].get("crop", "")) != before_crop and ui.has("popup_panel"):
 		_close_popup()
 
 func _on_plot_pressed(index: int) -> void:
