@@ -329,6 +329,13 @@ func _cell_is_free(cell: Vector2i) -> bool:
 			return false
 	return true
 
+func _draw_ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
+	var points := PackedVector2Array()
+	for i in range(24):
+		var angle := float(i) * TAU / 24.0
+		points.append(center + Vector2(cos(angle) * radii.x, sin(angle) * radii.y))
+	draw_colored_polygon(points, color)
+
 func _diamond(center: Vector2, width: float, height: float) -> PackedVector2Array:
 	return PackedVector2Array([
 		center + Vector2(0, -height * 0.5),
