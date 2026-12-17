@@ -114,14 +114,20 @@ func _rebuild_valid_cells() -> void:
 	placement_valid_cells.clear()
 	if placement_mode == "":
 		return
-	var bounds: Rect2i = AREA_BOUNDS.get(placement_area, Rect2i())
-	if bounds.size == Vector2i.ZERO:
-		return
-	for row in range(bounds.position.y, bounds.position.y + bounds.size.y):
-		for col in range(bounds.position.x, bounds.position.x + bounds.size.x):
-			var cell := Vector2i(col, row)
-			if _cell_is_free(cell):
-				placement_valid_cells.append(cell)
+	var areas_to_show: Array[String] = []
+	if placement_mode == "building" and placement_area == "":
+		for area_id in AREA_BOUNDS.keys():
+			if bool(unlocked_areas.get(area_id, false)):
+				areas_to_show.append(str(area_id))
+	else:
+		areas_to_show.append(placement_area)
+	for area_id in areas_to_show:
+		var bounds: Rect2i = AREA_BOUNDS.get(area_id, Rect2i())
+		for row in range(bounds.position.y, bounds.position.y + bounds.size.y):
+			for col in range(bounds.position.x, bounds.position.x + bounds.size.x):
+				var cell := Vector2i(col, row)
+				if _cell_is_free(cell):
+					placement_valid_cells.append(cell)
 
 func center_camera() -> void:
 	zoom = clampf(minf(size.x / WORLD_SIZE.x, size.y / WORLD_SIZE.y) * 1.03, MIN_ZOOM, MAX_ZOOM)
@@ -176,11 +182,19 @@ func _draw_placement_grid() -> void:
 		var center := _grid_to_world(cell)
 		draw_colored_polygon(_diamond(center, TILE_WIDTH - 5.0, TILE_HEIGHT - 5.0), Color(0.35, 0.85, 0.45, 0.13))
 		draw_polyline(_closed_diamond(center, TILE_WIDTH - 5.0, TILE_HEIGHT - 5.0), Color(0.73, 0.94, 0.61, 0.7), 1.8, true)
-	for cell in _all_cells_in_area(placement_area):
-		if _cell_is_free(cell):
-			continue
-		var center := _grid_to_world(cell)
-		draw_polyline(_closed_diamond(center, TILE_WIDTH - 5.0, TILE_HEIGHT - 5.0), Color(0.95, 0.54, 0.38, 0.35), 1.5, true)
+	var blocked_areas: Array[String] = []
+	if placement_mode == "building" and placement_area == "":
+		for area_id in AREA_BOUNDS.keys():
+			if bool(unlocked_areas.get(area_id, false)):
+				blocked_areas.append(str(area_id))
+	else:
+		blocked_areas.append(placement_area)
+	for area_id in blocked_areas:
+		for cell in _all_cells_in_area(area_id):
+			if _cell_is_free(cell):
+				continue
+			var center := _grid_to_world(cell)
+			draw_polyline(_closed_diamond(center, TILE_WIDTH - 5.0, TILE_HEIGHT - 5.0), Color(0.95, 0.54, 0.38, 0.35), 1.5, true)
 
 func _draw_world_objects() -> void:
 	var draw_items: Array[Dictionary] = []
@@ -301,11 +315,15 @@ func _cell_is_free(cell: Vector2i) -> bool:
 	if area_id == "" or not bool(unlocked_areas.get(area_id, false)):
 		return false
 	for plot in plots:
-		if int(plot.get("cell_x", -99)) == cell.x and int(plot.get("cell_y", -99)) == cell.y:
+		var dx := abs(int(plot.get("cell_x", -99)) - cell.x)
+		var dy := abs(int(plot.get("cell_y", -99)) - cell.y)
+		if dx <= 1 and dy <= 1:
 			return false
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
-		if int(building.get("cell_x", -99)) == cell.x and int(building.get("cell_y", -99)) == cell.y:
+		var dx := abs(int(building.get("cell_x", -99)) - cell.x)
+		var dy := abs(int(building.get("cell_y", -99)) - cell.y)
+		if dx <= 1 and dy <= 1:
 			return false
 	return true
 
