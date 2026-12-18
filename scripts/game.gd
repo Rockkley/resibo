@@ -540,10 +540,33 @@ func _build_ui() -> void:
 	profile.add_theme_font_size_override("font_size", 10)
 	ui["profile_button"] = profile
 
-	ui["stats"] = _label(header_row, "", 12)
-	ui["stats"].vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ui["stats"].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	ui["stats"].custom_minimum_size.x = 440
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 7)
+	header_row.add_child(stats)
+	ui["stat_labels"] = {}
+	for stat in [
+		{"key": "level", "caption": "LEVEL " + str(level)},
+		{"key": "xp", "caption": "XP " + str(xp) + "/" + str(_xp_to_next())},
+		{"key": "coins", "caption": "COINS " + str(coins)},
+		{"key": "land", "caption": "LAND " + str(estate_points)}
+	]:
+		var chip := PanelContainer.new()
+		var chip_style := StyleBoxFlat.new()
+		chip_style.bg_color = Color("#3b5144")
+		chip_style.border_color = Color("#a98a58")
+		chip_style.set_border_width_all(1)
+		chip_style.set_corner_radius_all(8)
+		chip_style.content_margin_left = 9
+		chip_style.content_margin_right = 9
+		chip_style.content_margin_top = 3
+		chip_style.content_margin_bottom = 3
+		chip.add_theme_stylebox_override("panel", chip_style)
+		stats.add_child(chip)
+		var chip_label := _label(chip, str(stat["caption"]), 10)
+		chip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		chip_label.add_theme_color_override("font_color", Color("#f1dfb6"))
+		ui["stat_labels"][str(stat["key"])] = chip_label
 
 	var toolbar := PanelContainer.new()
 	toolbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -606,12 +629,12 @@ func _build_ui() -> void:
 	ui["status"].add_theme_color_override("font_color", Color("#fff0bf"))
 
 	var popup := PanelContainer.new()
-	popup.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	popup.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	popup.offset_left = -424
 	popup.offset_right = -12
-	popup.offset_top = -256
-	popup.offset_bottom = 10
-	popup.custom_minimum_size = Vector2(412, 516)
+	popup.offset_top = -228
+	popup.offset_bottom = 228
+	popup.custom_minimum_size = Vector2(412, 456)
 	popup.z_index = 30
 	_skin_panel(popup, Color("#304a3d"), Color("#e3bd78"))
 	popup.visible = false
@@ -654,7 +677,7 @@ func _open_popup(kind: String) -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size.y = 235
+	scroll.custom_minimum_size.y = 282
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	var content := VBoxContainer.new()
@@ -912,7 +935,12 @@ func _refresh() -> void:
 
 func _refresh_header() -> void:
 	var threshold := _xp_to_next()
-	ui["stats"].text = "LEVEL " + str(level) + "    XP " + str(xp) + "/" + str(threshold) + "    COINS " + str(coins) + "    LAND POINTS " + str(estate_points)
+	if ui.has("stat_labels"):
+		var labels: Dictionary = ui["stat_labels"]
+		labels["level"].text = "LEVEL " + str(level)
+		labels["xp"].text = "XP " + str(xp) + "/" + str(threshold)
+		labels["coins"].text = "COINS " + str(coins)
+		labels["land"].text = "LAND " + str(estate_points)
 	if ui.has("profile_button"):
 		ui["profile_button"].text = profile_name + "  ▾" if profile_name != "" else "Farmer profile"
 
@@ -978,6 +1006,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 
 	ui["seed_card_buttons"] = {}
 	ui["seed_card_captions"] = {}
+	ui["seed_card_panels"] = {}
 	for crop_key in CROPS.keys():
 		var crop_id := str(crop_key)
 		var crop: Dictionary = CROPS[crop_id]
@@ -1001,7 +1030,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		card_style.content_margin_top = 6
 		card_style.content_margin_bottom = 6
 		card.add_theme_stylebox_override("panel", card_style)
-		card.custom_minimum_size = Vector2(106, 126)
+		card.custom_minimum_size = Vector2(106, 112)
 		grid.add_child(card)
 
 		var card_body := VBoxContainer.new()
@@ -1012,7 +1041,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		atlas_texture.region = Rect2(float(archetype) * 96.0, 2.0 * 96.0, 96.0, 96.0)
 		var image := TextureRect.new()
 		image.texture = atlas_texture
-		image.custom_minimum_size = Vector2(70, 70)
+		image.custom_minimum_size = Vector2(64, 58)
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1025,11 +1054,12 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		if not unlocked:
 			details.text = "LEVEL " + str(crop["level"])
 		var choose := _button(card_body, "SELECT" if crop_id != selected_crop else "SELECTED", _preview_seed.bind(crop_id))
-		choose.custom_minimum_size.y = 27
+		choose.custom_minimum_size.y = 24
 		choose.add_theme_font_size_override("font_size", 9)
 		choose.disabled = not unlocked or not affordable
 		ui["seed_card_buttons"][crop_id] = choose
 		ui["seed_card_captions"][crop_id] = details
+		ui["seed_card_panels"][crop_id] = card
 
 	ui["seed_preview_info"] = _label(content, "", 11)
 	ui["seed_plant_button"] = _button(content, "PLANT " + selected_crop.to_upper(), _plant_selected_seed)
@@ -1046,9 +1076,17 @@ func _refresh_seed_selection() -> void:
 	ui["seed_plant_button"].text = "PLANT " + str(crop["name"]).to_upper()
 	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
 	var cards: Dictionary = ui.get("seed_card_buttons", {})
+	var panels: Dictionary = ui.get("seed_card_panels", {})
 	for crop_id in cards.keys():
 		var card_button: Button = cards[crop_id]
-		card_button.text = "SELECTED" if str(crop_id) == selected_crop else "SELECT"
+		var selected := str(crop_id) == selected_crop
+		card_button.text = "SELECTED" if selected else "SELECT"
+		var panel: PanelContainer = panels[crop_id]
+		var style := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		style.bg_color = Color("#5a704b") if selected else Color("#3b5144")
+		style.border_color = Color("#f5d17f") if selected else Color("#a98a58")
+		style.set_border_width_all(3 if selected else 1)
+		panel.add_theme_stylebox_override("panel", style)
 
 func _preview_seed(crop_id: String) -> void:
 	if not CROPS.has(crop_id):
