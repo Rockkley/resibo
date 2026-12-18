@@ -285,18 +285,18 @@ func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
 	var source := Rect2(float(sprite_col % 3) * 256.0, float(floori(float(sprite_col) / 3.0)) * 256.0, 256.0, 256.0)
-	var draw_size := Vector2(224, 224)
+	var draw_size := Vector2(180, 180)
 	var bob := 0.0
 	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + 32 + bob), draw_size)
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
 	draw_texture_rect_region(OBJECTS_ATLAS, destination, source, tint, false, true)
 	if building_id == "Mill":
-		_draw_windmill_blades(center + Vector2(0, -133))
+		_draw_windmill_blades(center + Vector2(0, -101))
 	if bool(buildings[building_id].get("running", false)):
 		var puff := 0.45 + sin(animation_time * 3.5) * 0.12
 		draw_circle(center + Vector2(34, -draw_size.y - 10), 5, Color(0.91, 0.96, 0.88, puff))
 	if building_id == selected_building_id:
-		draw_polyline(_closed_diamond(center + Vector2(0, 2), 176, 92), Color("#ffe3a0"), 3.0, true)
+		draw_polyline(_closed_diamond(center + Vector2(0, 28), 134, 68), Color("#ffe3a0"), 3.0, true)
 
 func _draw_world_ambience() -> void:
 	# Small ambient details are kept separate from the cached background texture.
@@ -313,7 +313,7 @@ func _draw_world_ambience() -> void:
 		if not bool(building.get("running", false)):
 			continue
 		var cell := Vector2i(int(building.get("cell_x", 0)), int(building.get("cell_y", 0)))
-		var origin := _grid_to_world(cell) + Vector2(42, -166)
+		var origin := _grid_to_world(cell) + Vector2(28, -112)
 		for puff_index in range(3):
 			var phase := fposmod(animation_time * 0.38 + float(puff_index) * 0.33, 1.0)
 			var smoke := origin + Vector2(sin(animation_time * 1.4 + puff_index) * 4.0, -phase * 38.0)
@@ -473,7 +473,7 @@ func _handle_tap(screen_point: Vector2) -> void:
 		var building: Dictionary = buildings[building_id]
 		var cell := Vector2i(int(building.get("cell_x", -99)), int(building.get("cell_y", -99)))
 		var center := _grid_to_world(cell)
-		var bounds := Rect2(center + Vector2(-116, -198), Vector2(232, 238))
+		var bounds := Rect2(center + Vector2(-78, -158), Vector2(156, 196))
 		if bounds.has_point(world_point):
 			building_pressed.emit(str(building_id))
 			return
