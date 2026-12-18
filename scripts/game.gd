@@ -5,11 +5,11 @@ const SAVE_PATH := "user://savegame.json"
 const PROFILE_INDEX_PATH := "user://profiles.json"
 const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const AREA_GRID_BOUNDS := {
-	"Orchard": Rect2i(2, 4, 4, 4),
+	"Orchard": Rect2i(0, 2, 4, 4),
 	"Home": Rect2i(6, 4, 4, 4),
-	"Meadow": Rect2i(10, 4, 4, 4),
-	"Riverside": Rect2i(2, 8, 4, 4),
-	"Highlands": Rect2i(10, 8, 4, 4)
+	"Meadow": Rect2i(2, 8, 4, 4),
+	"Riverside": Rect2i(14, 5, 4, 4),
+	"Highlands": Rect2i(7, 0, 4, 4)
 }
 const HOME_START_CELLS := [Vector2i(6, 4), Vector2i(9, 4), Vector2i(6, 7), Vector2i(9, 7)]
 
