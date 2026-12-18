@@ -78,8 +78,15 @@ func _run_smoke() -> void:
 	relaunched.call("_select_crop", "Carrot")
 	var plots: Array = relaunched.get("plots")
 	var first_plot: Dictionary = plots[0]
+	if str(first_plot.get("crop", "")) != "":
+		push_error("SMOKE: choosing a seed planted it before confirmation.")
+		quit(1)
+		return
+	relaunched.call("_plant_selected_seed")
+	plots = relaunched.get("plots")
+	first_plot = plots[0]
 	if str(first_plot.get("crop", "")) != "Carrot":
-		push_error("SMOKE: seed choice did not plant the selected crop.")
+		push_error("SMOKE: confirming the seed choice did not plant the crop.")
 		quit(1)
 		return
 
