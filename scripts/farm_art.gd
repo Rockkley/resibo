@@ -5,7 +5,7 @@ signal building_pressed(building_id: String)
 signal cell_pressed(cell: Vector2i, area_id: String)
 
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_background.svg")
-const CROP_ATLAS: Texture2D = preload("res://assets/crop_bed_atlas.webp")
+const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 
 const WORLD_SIZE := Vector2(1600.0, 900.0)
@@ -252,8 +252,8 @@ func _draw_empty_bed(center: Vector2) -> void:
 func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) -> void:
 	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
-	var source := Rect2(archetype * 128.0, stage * 128.0, 128.0, 128.0)
-	var bob := sin(animation_time * 2.1 + float(index) * 0.7) * 1.1
+	var source := Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
+	var bob := 0.0
 	# Sprite atlas frame includes the wooden bed and soil, so the plant grows from
 	# the same ground plane as the bed rather than hovering above it.
 	var destination := Rect2(center + Vector2(-66, -132 + bob), Vector2(132, 132))
@@ -285,7 +285,7 @@ func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
 	var source := Rect2(float(sprite_col % 3) * 256.0, float(sprite_col / 3) * 256.0, 256.0, 256.0)
-	var draw_size := Vector2(196, 196)
+	var draw_size := Vector2(224, 224)
 	var bob := sin(animation_time * 1.6 + center.x * 0.01) * 0.8
 	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + bob), draw_size)
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
@@ -294,7 +294,7 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 		var puff := 0.45 + sin(animation_time * 3.5) * 0.12
 		draw_circle(center + Vector2(34, -draw_size.y - 10), 5, Color(0.91, 0.96, 0.88, puff))
 	if building_id == selected_building_id:
-		draw_polyline(_closed_diamond(center + Vector2(0, 2), 140, 72), Color("#ffe3a0"), 3.0, true)
+		draw_polyline(_closed_diamond(center + Vector2(0, 2), 176, 92), Color("#ffe3a0"), 3.0, true)
 
 func _draw_world_ambience() -> void:
 	# Small ambient details are kept separate from the cached background texture.
@@ -448,7 +448,7 @@ func _handle_tap(screen_point: Vector2) -> void:
 		var building: Dictionary = buildings[building_id]
 		var cell := Vector2i(int(building.get("cell_x", -99)), int(building.get("cell_y", -99)))
 		var center := _grid_to_world(cell)
-		var bounds := Rect2(center + Vector2(-104, -196), Vector2(208, 204))
+		var bounds := Rect2(center + Vector2(-116, -230), Vector2(232, 245))
 		if bounds.has_point(world_point):
 			building_pressed.emit(str(building_id))
 			return
