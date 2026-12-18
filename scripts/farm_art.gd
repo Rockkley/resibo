@@ -257,7 +257,7 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 	# Sprite atlas frame includes the wooden bed and soil, so the plant grows from
 	# the same ground plane as the bed rather than hovering above it.
 	var destination := Rect2(center + Vector2(-66, -132 + bob), Vector2(132, 132))
-	draw_texture_rect_region(CROP_ATLAS, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
+	draw_texture_rect_region(CROP_ATLAS, destination, source, Color.WHITE, false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	if remaining > 0:
 		var ratio := _growth_progress(plot, crop_id)
@@ -284,7 +284,7 @@ func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
-	var source := Rect2(float(sprite_col % 3) * 256.0, float(sprite_col / 3) * 256.0, 256.0, 256.0)
+	var source := Rect2(float(sprite_col % 3) * 256.0, float(floori(float(sprite_col) / 3.0)) * 256.0, 256.0, 256.0)
 	var draw_size := Vector2(224, 224)
 	var bob := 0.0
 	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + bob), draw_size)
