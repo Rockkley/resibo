@@ -75,8 +75,8 @@
 <!-- lower river bank and rocks -->
 <path d="M1280 730q80-96 178-59 71 25 142-10v239h-320Z" fill="#466b51"/>
 <g fill="#8e907b" stroke="#596c60" stroke-width="5">
- <path d="M1285 728l30-40 40 14 22 40-27 32-57-6Z"/><path d="M1390 738l31-49 48 10 17 48-37 36-52-8Z"/><path d="M1496 705l33-42 48 13 20 43-28 36-58-5Z"/>
- <path d="M1335 823l29-36 44 8 14 41-33 26-43-9Z"/><path d="M1462 828l27-43 48 6 23 38-31 31-50-5Z"/>
+ <path d="M1435 728l30-40 40 14 22 40-27 32-57-6Z"/><path d="M1510 755l31-49 35 9 14 48-32 32-42-8Z"/>
+ <path d="M1440 833l29-36 44 8 14 41-33 26-43-9Z"/><path d="M1540 850l27-43 30 6 20 38-31 31-35-5Z"/>
 </g>
 <!-- narrow paths leave the construction parcels as open grass -->
 <path d="M0 356 C130 324 230 332 330 359 S505 396 660 355 S790 329 905 356" fill="none" stroke="#8b7a5a" stroke-width="34" stroke-linecap="round" opacity=".9"/>
