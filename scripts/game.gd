@@ -3,6 +3,7 @@ extends Control
 const FarmArt = preload("res://scripts/farm_art.gd")
 const SAVE_PATH := "user://savegame.json"
 const PROFILE_INDEX_PATH := "user://profiles.json"
+const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crop_bed_atlas.webp")
 const AREA_GRID_BOUNDS := {
 	"Orchard": Rect2i(2, 4, 4, 4),
 	"Home": Rect2i(6, 4, 4, 4),
@@ -606,11 +607,11 @@ func _build_ui() -> void:
 
 	var popup := PanelContainer.new()
 	popup.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	popup.offset_left = -366
+	popup.offset_left = -424
 	popup.offset_right = -12
-	popup.offset_top = -382
-	popup.offset_bottom = -78
-	popup.custom_minimum_size = Vector2(354, 304)
+	popup.offset_top = -256
+	popup.offset_bottom = 10
+	popup.custom_minimum_size = Vector2(412, 516)
 	popup.z_index = 30
 	_skin_panel(popup, Color("#304a3d"), Color("#e3bd78"))
 	popup.visible = false
@@ -1007,7 +1008,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		card_body.add_theme_constant_override("separation", 3)
 		card.add_child(card_body)
 		var atlas_texture := AtlasTexture.new()
-		atlas_texture.atlas = load("res://assets/crop_bed_atlas.webp")
+		atlas_texture.atlas = CROP_PREVIEW_ATLAS
 		atlas_texture.region = Rect2(float(archetype) * 128.0, 2.0 * 128.0, 128.0, 128.0)
 		var image := TextureRect.new()
 		image.texture = atlas_texture
