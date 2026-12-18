@@ -1031,11 +1031,11 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		ui["seed_card_buttons"][crop_id] = choose
 		ui["seed_card_captions"][crop_id] = details
 
-		ui["seed_preview_info"] = _label(content, "", 11)
-		ui["seed_plant_button"] = _button(content, "PLANT " + selected_crop.to_upper(), _plant_selected_seed)
-		ui["seed_plant_button"].custom_minimum_size.y = 44
-		ui["seed_plant_button"].disabled = not CROPS.has(selected_crop) or coins < int(CROPS.get(selected_crop, {"seed": 0})["seed"]) or int(CROPS.get(selected_crop, {"level": 99})["level"]) > level
-		_button(content, "Cancel", _close_popup)
+	ui["seed_preview_info"] = _label(content, "", 11)
+	ui["seed_plant_button"] = _button(content, "PLANT " + selected_crop.to_upper(), _plant_selected_seed)
+	ui["seed_plant_button"].custom_minimum_size.y = 44
+	ui["seed_plant_button"].disabled = not CROPS.has(selected_crop) or coins < int(CROPS.get(selected_crop, {"seed": 0})["seed"]) or int(CROPS.get(selected_crop, {"level": 99})["level"]) > level
+	_button(content, "Cancel", _close_popup)
 	_refresh_seed_selection()
 
 func _refresh_seed_selection() -> void:
