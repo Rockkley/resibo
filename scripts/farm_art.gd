@@ -26,7 +26,7 @@ const AREA_BOUNDS := {
 	"Orchard": Rect2i(0, 2, 4, 4),
 	"Home": Rect2i(6, 4, 4, 4),
 	"Meadow": Rect2i(2, 8, 4, 4),
-	"Riverside": Rect2i(14, 5, 4, 4),
+	"Riverside": Rect2i(12, 6, 4, 4),
 	"Highlands": Rect2i(7, 0, 4, 4)
 }
 
