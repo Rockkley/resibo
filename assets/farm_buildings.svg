@@ -96,7 +96,7 @@
   <path d="M121 82h15" stroke="#f5d9a6" stroke-width="4"/>
   <path d="M42 166L128 215L214 166" stroke="#412f28" stroke-width="5" fill="none"/>
   <g fill="#e8bd77" stroke="#543a2b" stroke-width="1.5"><circle cx="50" cy="111" r="3"/><circle cx="128" cy="160" r="3"/><circle cx="214" cy="111" r="3"/></g>
-  <g><path d="M128 60v-24h12v24" fill="#876547" stroke="#4a3829" stroke-width="4"/><path d="M127 67L213 18M127 67L43 18M127 67L127 160M127 67L127 0" stroke="#e7d3a6" stroke-width="11" stroke-linecap="round"/><path d="M127 67L213 18M127 67L43 18M127 67L127 160M127 67L127 0" stroke="#886344" stroke-width="3" stroke-linecap="round"/><circle cx="127" cy="67" r="11" fill="#ddb874" stroke="#755238" stroke-width="4"/><circle cx="127" cy="67" r="4" fill="#6c4b32"/></g>
+  <g><path d="M128 62v-20h12v20" fill="#876547" stroke="#4a3829" stroke-width="4"/><circle cx="127" cy="67" r="11" fill="#ddb874" stroke="#755238" stroke-width="4"/><circle cx="127" cy="67" r="4" fill="#6c4b32"/></g>
  </g>
 <g transform="translate(0 256)" filter="url(#drop)">
   <ellipse cx="128" cy="210" rx="99" ry="24" fill="#263b30" opacity=".26"/>
