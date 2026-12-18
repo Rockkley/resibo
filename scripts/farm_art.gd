@@ -5,7 +5,7 @@ signal building_pressed(building_id: String)
 signal cell_pressed(cell: Vector2i, area_id: String)
 
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_background.svg")
-const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
+const CROP_ATLAS: Texture2D = preload("res://assets/crop_bed_atlas.webp")
 const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 
 const WORLD_SIZE := Vector2(1600.0, 900.0)
@@ -36,10 +36,10 @@ const CROP_SECONDS := {
 	"Sunflower": 3000, "Grape": 4200, "Moonberry": 5400, "Crystalroot": 7200
 }
 const CROP_ARCHETYPE := {
-	"Turnip": 0, "Carrot": 0, "Potato": 0,
-	"Tomato": 1, "Strawberry": 1, "Moonberry": 1,
-	"Wheat": 2, "Corn": 2, "Sunflower": 2, "Grape": 2, "Crystalroot": 2,
-	"Pumpkin": 3
+	"Turnip": 0, "Potato": 0, "Crystalroot": 0,
+	"Carrot": 1,
+	"Wheat": 2, "Corn": 2, "Sunflower": 2,
+	"Tomato": 3, "Strawberry": 3, "Moonberry": 3, "Grape": 3, "Pumpkin": 3
 }
 const CROP_TINTS := {
 	"Turnip": Color("#fff4e2"), "Carrot": Color("#ffd0a0"), "Potato": Color("#ddc39d"),
@@ -252,11 +252,11 @@ func _draw_empty_bed(center: Vector2) -> void:
 func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) -> void:
 	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
-	var source := Rect2(archetype * 160.0, stage * 160.0, 160.0, 160.0)
+	var source := Rect2(archetype * 128.0, stage * 128.0, 128.0, 128.0)
 	var bob := sin(animation_time * 2.1 + float(index) * 0.7) * 1.1
 	# Sprite atlas frame includes the wooden bed and soil, so the plant grows from
 	# the same ground plane as the bed rather than hovering above it.
-	var destination := Rect2(center + Vector2(-72, -146 + bob), Vector2(144, 144))
+	var destination := Rect2(center + Vector2(-66, -132 + bob), Vector2(132, 132))
 	draw_texture_rect_region(CROP_ATLAS, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	if remaining > 0:
