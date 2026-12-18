@@ -114,6 +114,7 @@ var placement_mode := ""
 var placement_area := ""
 var pending_building_id := ""
 var selected_building_id := ""
+var selected_seed_preview := "Turnip"
 
 func _ready() -> void:
 	Engine.max_fps = 60
@@ -783,27 +784,7 @@ func _skin_panel(panel: PanelContainer, fill: Color, edge: Color) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 func _select_crop(crop_id: String) -> void:
-	if not CROPS.has(crop_id):
-		return
-	if int(CROPS[crop_id]["level"]) > level:
-		status_text = "This seed unlocks at level " + str(CROPS[crop_id]["level"]) + "."
-		_refresh()
-		return
-	if selected_plot < 0 or selected_plot >= plots.size():
-		return
-	if str(plots[selected_plot].get("crop", "")) != "":
-		status_text = "Harvest the current crop before planting a new one."
-		_refresh()
-		return
-	if coins < int(CROPS[crop_id]["seed"]):
-		status_text = "Not enough coins for " + crop_id + " seeds."
-		_refresh()
-		return
-	selected_crop = crop_id
-	var before_crop := str(plots[selected_plot].get("crop", ""))
-	_plant(selected_plot)
-	if str(plots[selected_plot].get("crop", "")) != before_crop and ui.has("popup_panel"):
-		_close_popup()
+	_preview_seed(crop_id)
 
 func _on_plot_pressed(index: int) -> void:
 	if index < 0 or index >= plots.size():
@@ -982,28 +963,108 @@ func _build_seed_list(content: VBoxContainer) -> void:
 	if selected_plot < 0 or selected_plot >= plots.size():
 		_label(content, "Choose a garden bed first.", 12)
 		return
-	_label(content, "Choose a crop for bed " + str(selected_plot + 1) + ". Plants change as they grow.", 11)
+	var plot: Dictionary = plots[selected_plot]
+	if str(plot.get("crop", "")) != "":
+		_label(content, "This bed already has a crop. Harvest it before planting again.", 11)
+		return
+	_label(content, "Choose a seed. Every crop has its own growth time and harvest value.", 11)
 	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 9)
+	grid.add_theme_constant_override("v_separation", 9)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(grid)
+
+	ui["seed_card_buttons"] = {}
+	ui["seed_card_captions"] = {}
 	for crop_key in CROPS.keys():
-		var crop_id: String = str(crop_key)
+		var crop_id := str(crop_key)
 		var crop: Dictionary = CROPS[crop_id]
-		var required := int(crop["level"])
-		var unlocked := required <= level
+		var unlocked := int(crop["level"]) <= level
 		var affordable := coins >= int(crop["seed"])
-		var caption := crop_id + "\n" + _format_time(int(crop["seconds"])) + "  ·  " + str(crop["seed"]) + " coins"
+		var archetype := int({
+			"Turnip": 0, "Potato": 0, "Crystalroot": 0,
+			"Carrot": 1, "Tomato": 3, "Strawberry": 3, "Moonberry": 3,
+			"Wheat": 2, "Corn": 2, "Sunflower": 2,
+			"Pumpkin": 3, "Grape": 3
+		}.get(crop_id, 0))
+
+		var card := PanelContainer.new()
+		var card_style := StyleBoxFlat.new()
+		card_style.bg_color = Color("#3b5144") if crop_id != selected_crop else Color("#6a7447")
+		card_style.border_color = Color("#d2ad6b") if crop_id != selected_crop else Color("#f7d77e")
+		card_style.set_border_width_all(2 if crop_id != selected_crop else 3)
+		card_style.set_corner_radius_all(12)
+		card_style.content_margin_left = 6
+		card_style.content_margin_right = 6
+		card_style.content_margin_top = 6
+		card_style.content_margin_bottom = 6
+		card.add_theme_stylebox_override("panel", card_style)
+		card.custom_minimum_size = Vector2(106, 126)
+		grid.add_child(card)
+
+		var card_body := VBoxContainer.new()
+		card_body.add_theme_constant_override("separation", 3)
+		card.add_child(card_body)
+		var atlas_texture := AtlasTexture.new()
+		atlas_texture.atlas = load("res://assets/crop_bed_atlas.webp")
+		atlas_texture.region = Rect2(float(archetype) * 128.0, 2.0 * 128.0, 128.0, 128.0)
+		var image := TextureRect.new()
+		image.texture = atlas_texture
+		image.custom_minimum_size = Vector2(70, 70)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card_body.add_child(image)
+
+		var crop_name := _label(card_body, str(crop["name"]), 11)
+		crop_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var details := _label(card_body, _format_time(int(crop["seconds"])) + "  ·  " + str(crop["seed"]) + " coins", 9)
+		details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if not unlocked:
-			caption += "\nUnlock at level " + str(required)
-		var seed_button := _button(grid, caption, _select_crop.bind(crop_id))
-		seed_button.custom_minimum_size = Vector2(154, 61)
-		seed_button.add_theme_font_size_override("font_size", 10)
-		seed_button.disabled = not unlocked or not affordable
-		if crop_id == selected_crop and unlocked:
-			seed_button.text = "✓ " + seed_button.text
-	_button(content, "Cancel", _close_popup)
+			details.text = "LEVEL " + str(crop["level"])
+		var choose := _button(card_body, "SELECT" if crop_id != selected_crop else "SELECTED", _preview_seed.bind(crop_id))
+		choose.custom_minimum_size.y = 27
+		choose.add_theme_font_size_override("font_size", 9)
+		choose.disabled = not unlocked or not affordable
+		ui["seed_card_buttons"][crop_id] = choose
+		ui["seed_card_captions"][crop_id] = details
+
+		ui["seed_preview_info"] = _label(content, "", 11)
+		ui["seed_plant_button"] = _button(content, "PLANT " + selected_crop.to_upper(), _plant_selected_seed)
+		ui["seed_plant_button"].custom_minimum_size.y = 44
+		ui["seed_plant_button"].disabled = not CROPS.has(selected_crop) or coins < int(CROPS.get(selected_crop, {"seed": 0})["seed"]) or int(CROPS.get(selected_crop, {"level": 99})["level"]) > level
+		_button(content, "Cancel", _close_popup)
+	_refresh_seed_selection()
+
+func _refresh_seed_selection() -> void:
+	if not ui.has("seed_preview_info"):
+		return
+	var crop: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
+	ui["seed_preview_info"].text = str(crop["name"]) + "  ·  " + _format_time(int(crop["seconds"])) + " growth  ·  harvest value " + str(crop["sell"]) + " coins. Seed cost: " + str(crop["seed"]) + " coins."
+	ui["seed_plant_button"].text = "PLANT " + str(crop["name"]).to_upper()
+	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
+	var cards: Dictionary = ui.get("seed_card_buttons", {})
+	for crop_id in cards.keys():
+		var card_button: Button = cards[crop_id]
+		card_button.text = "SELECTED" if str(crop_id) == selected_crop else "SELECT"
+
+func _preview_seed(crop_id: String) -> void:
+	if not CROPS.has(crop_id):
+		return
+	selected_seed_preview = crop_id
+	selected_crop = crop_id
+	_refresh_seed_selection()
+
+func _plant_selected_seed() -> void:
+	if selected_plot < 0 or selected_plot >= plots.size():
+		return
+	var before := str(plots[selected_plot].get("crop", ""))
+	_plant(selected_plot)
+	var after := str(plots[selected_plot].get("crop", ""))
+	if after != before and after == selected_crop:
+		_close_popup()
+
 
 func _refresh_land() -> void:
 	var list: VBoxContainer = ui["land_list"]
