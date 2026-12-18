@@ -3,7 +3,7 @@ extends Control
 const FarmArt = preload("res://scripts/farm_art.gd")
 const SAVE_PATH := "user://savegame.json"
 const PROFILE_INDEX_PATH := "user://profiles.json"
-const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crop_bed_atlas.webp")
+const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const AREA_GRID_BOUNDS := {
 	"Orchard": Rect2i(2, 4, 4, 4),
 	"Home": Rect2i(6, 4, 4, 4),
@@ -1009,7 +1009,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		card.add_child(card_body)
 		var atlas_texture := AtlasTexture.new()
 		atlas_texture.atlas = CROP_PREVIEW_ATLAS
-		atlas_texture.region = Rect2(float(archetype) * 128.0, 2.0 * 128.0, 128.0, 128.0)
+		atlas_texture.region = Rect2(float(archetype) * 96.0, 2.0 * 96.0, 96.0, 96.0)
 		var image := TextureRect.new()
 		image.texture = atlas_texture
 		image.custom_minimum_size = Vector2(70, 70)
