@@ -761,32 +761,47 @@ func _label(parent: Node, value: String, font_size: int) -> Label:
 func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size.y = 34
+	button.custom_minimum_size.y = 38
 	button.add_theme_font_size_override("font_size", 12)
 	button.add_theme_color_override("font_color", Color("#f7efd9"))
+	button.add_theme_color_override("font_hover_color", Color("#fff7df"))
+	button.add_theme_color_override("font_pressed_color", Color("#f4d59a"))
+	button.add_theme_color_override("font_disabled_color", Color("#a4a28f"))
+	button.add_theme_color_override("font_shadow_color", Color(0.05, 0.08, 0.06, 0.55))
+	button.add_theme_constant_override("shadow_offset_x", 0)
+	button.add_theme_constant_override("shadow_offset_y", 1)
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#536f4c")
-	normal.border_color = Color("#bd9b62")
+	normal.bg_color = Color("#425c49")
+	normal.border_color = Color("#b99258")
 	normal.set_border_width_all(2)
-	normal.set_corner_radius_all(9)
-	normal.content_margin_left = 10
-	normal.content_margin_right = 10
-	normal.content_margin_top = 4
-	normal.content_margin_bottom = 4
-	normal.shadow_color = Color(0.08, 0.12, 0.08, 0.32)
-	normal.shadow_size = 3
+	normal.set_corner_radius_all(10)
+	normal.content_margin_left = 12
+	normal.content_margin_right = 12
+	normal.content_margin_top = 5
+	normal.content_margin_bottom = 5
+	normal.shadow_color = Color(0.04, 0.07, 0.05, 0.35)
+	normal.shadow_size = 4
 	normal.shadow_offset = Vector2(0, 2)
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate()
-	hover.bg_color = Color("#6d8e5d")
-	hover.shadow_size = 5
+	hover.bg_color = Color("#5c7957")
+	hover.border_color = Color("#e7c580")
+	hover.shadow_size = 6
 	button.add_theme_stylebox_override("hover", hover)
 	var pressed := normal.duplicate()
-	pressed.bg_color = Color("#405a3b")
+	pressed.bg_color = Color("#2d4438")
+	pressed.border_color = Color("#9b7849")
+	pressed.shadow_size = 1
+	pressed.shadow_offset = Vector2(0, 1)
 	button.add_theme_stylebox_override("pressed", pressed)
+	var focus := normal.duplicate()
+	focus.border_color = Color("#f4d48c")
+	focus.set_border_width_all(3)
+	button.add_theme_stylebox_override("focus", focus)
 	var disabled := normal.duplicate()
-	disabled.bg_color = Color("#424a3e")
-	disabled.border_color = Color("#6c725d")
+	disabled.bg_color = Color("#39483e")
+	disabled.border_color = Color("#6b725e")
+	disabled.shadow_size = 0
 	button.add_theme_stylebox_override("disabled", disabled)
 	button.pressed.connect(callback)
 	parent.add_child(button)
