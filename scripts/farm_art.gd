@@ -286,10 +286,12 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
 	var source := Rect2(float(sprite_col % 3) * 256.0, float(sprite_col / 3) * 256.0, 256.0, 256.0)
 	var draw_size := Vector2(224, 224)
-	var bob := sin(animation_time * 1.6 + center.x * 0.01) * 0.8
+	var bob := 0.0
 	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + bob), draw_size)
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
 	draw_texture_rect_region(OBJECTS_ATLAS, destination, source, tint, false, true)
+	if building_id == "Mill":
+		_draw_windmill_blades(center + Vector2(0, -165))
 	if bool(buildings[building_id].get("running", false)):
 		var puff := 0.45 + sin(animation_time * 3.5) * 0.12
 		draw_circle(center + Vector2(34, -draw_size.y - 10), 5, Color(0.91, 0.96, 0.88, puff))
@@ -316,6 +318,29 @@ func _draw_world_ambience() -> void:
 			var phase := fposmod(animation_time * 0.38 + float(puff_index) * 0.33, 1.0)
 			var smoke := origin + Vector2(sin(animation_time * 1.4 + puff_index) * 4.0, -phase * 38.0)
 			draw_circle(smoke, 4.0 + phase * 6.0, Color(0.95, 0.96, 0.89, 0.18 * (1.0 - phase)))
+
+func _draw_windmill_blades(hub: Vector2) -> void:
+	for blade_index in range(4):
+		var angle := animation_time * 0.72 + float(blade_index) * TAU / 4.0
+		var direction := Vector2(cos(angle), sin(angle))
+		var side := Vector2(-direction.y, direction.x)
+		var root := hub + direction * 7.0
+		var tip := hub + direction * 76.0
+		var blade := PackedVector2Array([
+			root - side * 5.0,
+			hub + direction * 23.0 - side * 8.0,
+			tip - side * 11.0,
+			tip + side * 11.0,
+			hub + direction * 23.0 + side * 8.0,
+			root + side * 5.0
+		])
+		draw_colored_polygon(blade, Color("#e7d5ac"))
+		var outline := blade.duplicate()
+		outline.append(outline[0])
+		draw_polyline(outline, Color("#765237"), 2.5, true)
+		draw_line(root, tip, Color("#9b7147"), 3.0, true)
+	draw_circle(hub, 10.0, Color("#d6ad6c"))
+	draw_circle(hub, 5.0, Color("#694b32"))
 
 func _grid_to_world(cell: Vector2i) -> Vector2:
 	return Vector2(
