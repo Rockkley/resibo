@@ -2,20 +2,20 @@
 
 An original isometric 2D farming and production game for Android, built with Godot 4.3.
 
-## Controls
-Drag the farm with one finger. Pinch with two fingers to zoom. On-screen plus/minus/centre controls provide an alternative. Tap an empty garden bed to choose seeds; tap a crop to inspect growth or harvest it; tap a workshop to choose one of its recipes.
+## Farm controls
+Drag to pan and pinch to zoom. Tap an empty bed to open the illustrated crop picker. Selecting a seed previews its price and growing time; planting happens only after pressing the confirmation button. Tap growing crops for their timer and mature crops to harvest. Tap a placed workshop to choose from its own recipe list.
 
 ## Land and construction
-Unlock estate parcels with land points earned through levelling up. Buy garden beds and workshops with coins earned by selling crops and products. During placement, tap a highlighted free tile to choose the exact position. Occupied and adjacent tiles are blocked to prevent overlapping objects.
-
-## Production
-Each workshop has its own recipe list and can make multiple different products. Choose a recipe by tapping a built workshop, supply its ingredients, wait for production to finish, collect the product and sell it.
+Unlock additional parcels with land points earned by levelling up. Buy beds and production buildings using coins earned from sales. Choose the placement tile manually from highlighted free cells. The game blocks occupied and adjacent cells to prevent objects overlapping.
 
 ## Profiles and saves
-Each farmer has an independent save. The last active profile opens automatically on launch; logging out returns to profile selection. The game saves after meaningful actions and when the app is paused or closed. Crop and workshop timers use absolute timestamps, so they continue while the app is not running.
+Every farmer has an independent save. The last active profile resumes automatically unless the player explicitly logs out. Progress saves after meaningful actions and when the app pauses or closes. Crop and workshop timers continue while the game is not running.
 
-## Performance
-The static illustrated world is cached as a texture. Crops and buildings are separate sprites drawn in depth order; ambient animation updates at 30 Hz, with a 60 FPS engine cap.
+## Production
+Six workshops offer different recipes. Start a recipe with the required ingredients, wait for processing, collect the finished product and sell it. Buildings can be upgraded to improve production.
+
+## Visuals and performance
+An original isometric landscape is rendered as a cached texture. Beds and workshops are separate illustrated sprites, and crops use three illustrated growth stages. The windmill rotates; water, smoke and crop-ready effects animate in the scene.
 
 ## Build
-GitHub Actions starts the scene, runs profile and gameplay integration tests, exports and signs the Android debug APK, then uploads it as an artifact.
+GitHub Actions starts the scene, runs profile and gameplay integration tests, exports and signs the Android APK, and uploads the artifact.
