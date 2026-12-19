@@ -3,6 +3,15 @@ extends Control
 const FarmArt = preload("res://scripts/farm_art.gd")
 const SAVE_PATH := "user://savegame.json"
 const BACKDROP_BUILDINGS := ["Mill", "Bakery", "ArcaneStill"]
+const CROP_DISPLAY_NAMES := {
+	"Turnip": "Репа", "Carrot": "Морковь", "Potato": "Картофель", "Wheat": "Пшеница",
+	"Tomato": "Помидор", "Corn": "Кукуруза", "Pumpkin": "Тыква", "Strawberry": "Клубника",
+	"Sunflower": "Подсолнечник", "Grape": "Виноград", "Moonberry": "Лунная ягода", "Crystalroot": "Кристаллокорень"
+}
+const BUILDING_DISPLAY_NAMES := {
+	"Mill": "Мельница", "Bakery": "Пекарня", "JamKitchen": "Варочная мастерская",
+	"OilPress": "Маслобойня", "Preserves": "Консервная мастерская", "ArcaneStill": "Алхимическая башня"
+}
 const CROP_XP := {
 	"Turnip": 3, "Carrot": 6, "Potato": 8, "Wheat": 10,
 	"Tomato": 12, "Corn": 14, "Pumpkin": 18, "Strawberry": 20,
@@ -709,11 +718,11 @@ func _build_ui() -> void:
 	toolbar_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	toolbar.add_child(toolbar_row)
 	for item in [
-		{"caption": "⚒  BUILD", "popup": "Build"},
-		{"caption": "▣  INVENTORY", "popup": "Storage"},
-		{"caption": "▧  RECIPES", "popup": "Recipes"},
-		{"caption": "▤  MARKET", "popup": "Market"},
-		{"caption": "♟  PROFILE", "popup": "Profile"}
+		{"caption": "⚒  СТРОИТЬ", "popup": "Build"},
+		{"caption": "▣  ИНВЕНТАРЬ", "popup": "Storage"},
+		{"caption": "▧  РЕЦЕПТЫ", "popup": "Recipes"},
+		{"caption": "▤  РЫНОК", "popup": "Market"},
+		{"caption": "♟  ПРОФИЛЬ", "popup": "Profile"}
 	]:
 		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
 		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -788,27 +797,27 @@ func _open_popup(kind: String) -> void:
 	var heading := HBoxContainer.new()
 	body.add_child(heading)
 	var title_text: String = str({
-		"Plot": "Garden bed",
-		"Seeds": "Choose seeds",
-		"Land": "Estate map",
-		"Map": "Estate map",
-		"Build": "Construction",
-		"Workshops": "Workshops",
+		"Plot": "Грядка",
+		"Seeds": "Выбор семян",
+		"Land": "Карта участков",
+		"Map": "Карта участков",
+		"Build": "Строительство",
+		"Workshops": "Мастерские",
 		"Building": _building_title(selected_building_id),
 		"RestoreBuilding": "Restore " + _building_title(selected_building_id),
-		"Storage": "Farm inventory",
-		"Market": "Village market",
-		"Profile": "Farmer profile",
-		"Recipes": "Recipe book",
-		"Quests": "Farm tasks",
-		"Achievements": "Achievements",
-		"Mail": "Letters",
-		"Neighbors": "Village neighbours",
-		"Settings": "Game settings",
+		"Storage": "Инвентарь фермы",
+		"Market": "Рынок",
+		"Profile": "Профиль игрока",
+		"Recipes": "Книга рецептов",
+		"Quests": "Задания",
+		"Achievements": "Достижения",
+		"Mail": "Почта",
+		"Neighbors": "Соседи",
+		"Settings": "Настройки",
 		"Animal": selected_animal_id,
-		"Waterwheel": "Waterwheel",
-		"Orchard": "Orchard",
-		"ResourceShop": "Farm resource exchange"
+		"Waterwheel": "Водяное колесо",
+		"Orchard": "Сад",
+		"ResourceShop": "Обмен ресурсов"
 	}.get(kind, kind))
 	var title := _label(heading, title_text, 16)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1133,9 +1142,10 @@ func _open_building_popup(building_id: String) -> void:
 	_open_popup("Building")
 
 func _building_title(building_id: String) -> String:
-	if RECIPES.has(building_id):
-		return str(RECIPES[building_id]["name"])
-	return "Workshop"
+	return str(BUILDING_DISPLAY_NAMES.get(building_id, RECIPES.get(building_id, {}).get("name", "Мастерская")))
+
+func _crop_name(crop_id: String) -> String:
+	return str(CROP_DISPLAY_NAMES.get(crop_id, crop_id))
 
 func _close_popup() -> void:
 	if ui.has("popup_panel"):
@@ -1621,9 +1631,9 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		return
 	var plot: Dictionary = plots[selected_plot]
 	if str(plot.get("crop", "")) != "":
-		_label(content, "This bed already has a crop. Harvest it before planting again.", 11)
+		_label(content, "На этой грядке уже растёт культура. Сначала собери урожай.", 11)
 		return
-	_label(content, "Choose a seed. The crop card shows its growth time, XP and sale value.", 10)
+	_label(content, "Выбери семена. На карточке указаны время роста, опыт и стоимость продажи.", 10)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 7)
@@ -1677,7 +1687,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card_body.add_child(image)
 
-		var crop_name := _label(card_body, str(crop["name"]), 10)
+		var crop_name := _label(card_body, _crop_name(crop_id), 10)
 		crop_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var details := _label(card_body, _format_time(int(crop["seconds"])) + " · XP " + str(CROP_XP.get(crop_id, 1)) + " · " + str(crop["seed"]) + "c", 8)
 		details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1699,7 +1709,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 	preview_body.add_theme_constant_override("separation", 4)
 	preview.add_child(preview_body)
 	ui["seed_preview_info"] = _label(preview_body, "", 10)
-	ui["seed_plant_button"] = _button(preview_body, "PLANT " + selected_crop.to_upper(), _plant_selected_seed)
+	ui["seed_plant_button"] = _button(preview_body, "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper(), _plant_selected_seed)
 	ui["seed_plant_button"].custom_minimum_size.y = 40
 
 	if crop_keys.size() > 6:
@@ -1718,8 +1728,8 @@ func _refresh_seed_selection() -> void:
 	if not ui.has("seed_preview_info"):
 		return
 	var crop: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
-	ui["seed_preview_info"].text = str(crop["name"]) + "  ·  " + _format_time(int(crop["seconds"])) + " growth  ·  XP +" + str(CROP_XP.get(selected_crop, 1)) + "  ·  sale " + str(crop["sell"]) + " coins  ·  seed " + str(crop["seed"]) + " coins.
-	ui["seed_plant_button"].text = "PLANT " + str(crop["name"]).to_upper()
+	ui["seed_preview_info"].text = _crop_name(selected_crop) + "  ·  рост " + _format_time(int(crop["seconds"])) + "  ·  XP +" + str(CROP_XP.get(selected_crop, 1)) + "  ·  sale " + str(crop["sell"]) + " coins  ·  seed " + str(crop["seed"]) + " coins.
+	ui["seed_plant_button"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
 	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
 	var cards: Dictionary = ui.get("seed_card_buttons", {})
 	var panels: Dictionary = ui.get("seed_card_panels", {})
