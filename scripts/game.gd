@@ -934,6 +934,7 @@ func _restore_static_building(building_id: String) -> void:
 	_refresh()
 
 func _care_for_animal(action: String) -> void:
+	var now := int(Time.get_unix_time_from_system())
 	match selected_animal_id:
 		"Dog":
 			if action == "feed":
@@ -949,7 +950,6 @@ func _care_for_animal(action: String) -> void:
 				animal_state["dog_happiness"] = mini(100, int(animal_state.get("dog_happiness", 70)) + 5)
 				status_text = "You spent a moment with the dog. Happiness increased."
 		"Cow":
-			var now := int(Time.get_unix_time_from_system())
 			var ready_at := int(animal_state.get("cow_ready_at", 0))
 			if ready_at > now:
 				status_text = "The cow will have fresh milk in " + _format_time(ready_at - now) + "."
@@ -959,7 +959,6 @@ func _care_for_animal(action: String) -> void:
 			animal_state["cow_ready_at"] = now + 900
 			status_text = "Collected a bottle of fresh milk. It is now in storage."
 		"Chicken":
-			var now := int(Time.get_unix_time_from_system())
 			var ready_at := int(animal_state.get("hen_ready_at", 0))
 			if ready_at > now:
 				status_text = "The hens will lay another egg in " + _format_time(ready_at - now) + "."
@@ -1692,6 +1691,7 @@ func _sell_product(product_id: String) -> void:
 
 func _complete_sale(earned: int, count: int, item_name: String) -> void:
 	coins += earned
+	_progress_task("sold", count)
 	var gained_xp := maxi(1, int(earned / 5))
 	xp += gained_xp
 	var levels_gained := 0
