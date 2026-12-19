@@ -224,6 +224,23 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
+
+	# The waterwheel shortens every active crop timer.
+	plots = relaunched.get("plots")
+	first_plot = plots[0]
+	first_plot["crop"] = "Carrot"
+	first_plot["ready_at"] = now + 240
+	plots[0] = first_plot
+	relaunched.set("plots", plots)
+	relaunched.call("_on_farm_entity_pressed", "Waterwheel")
+	relaunched.call("_use_waterwheel")
+	plots = relaunched.get("plots")
+	first_plot = plots[0]
+	if int(first_plot["ready_at"]) > now + 151:
+		push_error("SMOKE: the waterwheel did not accelerate crop growth.")
+		quit(1)
+		return
+
 	# The stone well uses a limited bucket and has its own refill cooldown.
 	var farm_animals: Dictionary = relaunched.get("animal_state")
 	farm_animals["well_water"] = 1
@@ -243,21 +260,6 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
-	# The waterwheel shortens every active crop timer.
-	plots = relaunched.get("plots")
-	first_plot = plots[0]
-	first_plot["crop"] = "Carrot"
-	first_plot["ready_at"] = now + 240
-	plots[0] = first_plot
-	relaunched.set("plots", plots)
-	relaunched.call("_on_farm_entity_pressed", "Waterwheel")
-	relaunched.call("_use_waterwheel")
-	plots = relaunched.get("plots")
-	first_plot = plots[0]
-	if int(first_plot["ready_at"]) > now + 151:
-		push_error("SMOKE: the waterwheel did not accelerate crop growth.")
-		quit(1)
-		return
 	relaunched.call("_claim_mail_reward")
 	relaunched.call("_claim_neighbor_gift")
 	if not bool(relaunched.get("mail_claimed")) or int(relaunched.get("wood")) <= 0:
