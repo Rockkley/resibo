@@ -1765,10 +1765,9 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		var unlocked := int(crop["level"]) <= level
 		var affordable := coins >= int(crop["seed"])
 		var archetype := int({
-			"Turnip": 0, "Potato": 0, "Crystalroot": 0,
-			"Carrot": 1,
-			"Wheat": 2, "Corn": 2, "Sunflower": 2,
-			"Tomato": 3, "Strawberry": 3, "Moonberry": 3, "Grape": 3, "Pumpkin": 3
+			"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
+			"Tomato": 4, "Corn": 5, "Pumpkin": 6, "Strawberry": 7,
+			"Sunflower": 8, "Grape": 9, "Moonberry": 10, "Crystalroot": 11
 		}.get(crop_id, 0))
 
 		var card := PanelContainer.new()
