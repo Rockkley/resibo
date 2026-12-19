@@ -26,6 +26,12 @@ const TASKS := [
 ]
 const PROFILE_INDEX_PATH := "user://profiles.json"
 const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
+const FARMER_AVATAR: Texture2D = preload("res://assets/farmer_portrait.svg")
+const CROP_SPRITE_INDEX := {
+	"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
+	"Tomato": 4, "Corn": 5, "Pumpkin": 6, "Strawberry": 7,
+	"Sunflower": 8, "Grape": 9, "Moonberry": 10, "Crystalroot": 11
+}
 const AREA_GRID_BOUNDS := {
 	"Orchard": Rect2i(7, 9, 3, 3),
 	"Home": Rect2i(10, 8, 3, 3),
@@ -612,11 +618,25 @@ func _build_ui() -> void:
 	identity.add_theme_constant_override("separation", 7)
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(identity)
-	var avatar := _label(identity, str(level), 17)
-	avatar.custom_minimum_size = Vector2(38, 38)
-	avatar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	avatar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	avatar.add_theme_color_override("font_color", Color("#f1d39d"))
+	var avatar_frame := PanelContainer.new()
+	avatar_frame.custom_minimum_size = Vector2(48, 48)
+	var avatar_style := StyleBoxFlat.new()
+	avatar_style.bg_color = Color("#4b3427")
+	avatar_style.border_color = Color("#e5bf78")
+	avatar_style.set_border_width_all(2)
+	avatar_style.set_corner_radius_all(24)
+	avatar_style.content_margin_left = 2
+	avatar_style.content_margin_right = 2
+	avatar_style.content_margin_top = 2
+	avatar_style.content_margin_bottom = 2
+	avatar_frame.add_theme_stylebox_override("panel", avatar_style)
+	identity.add_child(avatar_frame)
+	var avatar := TextureRect.new()
+	avatar.texture = FARMER_AVATAR
+	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	avatar.custom_minimum_size = Vector2(42, 42)
+	avatar_frame.add_child(avatar)
 	var profile_stack := VBoxContainer.new()
 	profile_stack.add_theme_constant_override("separation", 0)
 	identity.add_child(profile_stack)
@@ -1738,6 +1758,9 @@ func _refresh_plot_panel() -> void:
 	if ui.get("plot_detail_seed_button") != null:
 		ui["plot_detail_seed_button"].visible = false
 
+func _crop_sprite_index(crop_id: String) -> int:
+	return int(CROP_SPRITE_INDEX.get(crop_id, 0))
+
 func _build_seed_list(content: VBoxContainer) -> void:
 	if selected_plot < 0 or selected_plot >= plots.size():
 		_label(content, "Choose a garden bed first.", 12)
@@ -1764,11 +1787,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		var crop: Dictionary = CROPS[crop_id]
 		var unlocked := int(crop["level"]) <= level
 		var affordable := coins >= int(crop["seed"])
-		var archetype := int({
-			"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
-			"Tomato": 4, "Corn": 5, "Pumpkin": 6, "Strawberry": 7,
-			"Sunflower": 8, "Grape": 9, "Moonberry": 10, "Crystalroot": 11
-		}.get(crop_id, 0))
+		var archetype := _crop_sprite_index(crop_id)
 
 		var card := PanelContainer.new()
 		var card_style := StyleBoxFlat.new()
