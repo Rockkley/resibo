@@ -283,7 +283,7 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 	var slot := int(plot.get("slot", index))
 	var sprite_size := 220.0 if slot >= 0 and slot < STATIC_BED_GROUND_POINTS.size() else 116.0
 	var destination := Rect2(center + Vector2(-sprite_size * 0.5, -sprite_size + 3.0), Vector2(sprite_size, sprite_size))
-	draw_texture_rect_region(CROP_ATLAS, destination, source, Color.WHITE, false, true)
+	draw_texture_rect_region(CROP_ATLAS, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	var factor := sprite_size / 220.0
 	if remaining > 0:
