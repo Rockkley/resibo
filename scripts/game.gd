@@ -273,7 +273,7 @@ func _default_profile_data(new_name: String) -> Dictionary:
 		"unlocked_areas": {"Home": true},
 		"wood": 142,
 		"gems": 12,
-		"animal_state": {"dog_happiness": 70, "cow_ready_at": 0, "hen_ready_at": 0, "waterwheel_last_used": 0},
+		"animal_state": {"dog_happiness": 70, "cow_ready_at": 0, "hen_ready_at": 0, "waterwheel_last_used": 0, "well_water": 3},
 		"quest_progress": {"planted": 0, "harvested": 0, "restored": 0, "produced": 0, "sold": 0},
 		"claimed_tasks": [],
 		"settings": {"reduce_animations": false, "show_build_grid": true},
@@ -815,7 +815,7 @@ func _open_popup(kind: String) -> void:
 		"Neighbors": "Соседи",
 		"Settings": "Настройки",
 		"Animal": selected_animal_id,
-		"Waterwheel": "Водяное колесо",
+		"Waterwheel": "Водяное колесо", "Well": "Колодец",
 		"Orchard": "Сад",
 		"ResourceShop": "Обмен ресурсов"
 	}.get(kind, kind))
@@ -875,6 +875,8 @@ func _open_popup(kind: String) -> void:
 			_build_animal_panel(content)
 		"Waterwheel":
 			_build_waterwheel_panel(content)
+		"Well":
+			_build_well_panel(content)
 		"Orchard":
 			_build_orchard_panel(content)
 		"ResourceShop":
@@ -1109,6 +1111,51 @@ func _build_waterwheel_panel(content: VBoxContainer) -> void:
 	var button := _button(content, "IRRIGATE ALL GROWING BEDS" if remaining == 0 else "WATERWHEEL RECHARGES IN " + _format_time(remaining), _use_waterwheel)
 	button.disabled = remaining > 0
 
+func _build_well_panel(content: VBoxContainer) -> void:
+	_label(content, "Колодец хранит небольшой запас чистой воды. Полей выбранную грядку, чтобы ускорить её рост на одну минуту.", 11)
+	var charges := int(animal_state.get("well_water", 3))
+	_label(content, "Запас воды: " + str(charges) + " / 3", 12)
+	var ready := false
+	if selected_plot >= 0 and selected_plot < plots.size():
+		var plot: Dictionary = plots[selected_plot]
+		ready = str(plot.get("crop", "")) != "" and int(plot.get("ready_at", 0)) > int(Time.get_unix_time_from_system())
+	var water_button := _button(content, "ПОЛИТЬ ВЫБРАННУЮ ГРЯДКУ", _use_well_water)
+	water_button.disabled = charges <= 0 or not ready
+	var refill := _button(content, "НАПОЛНИТЬ ВЕДРО · 1 МИНУТА", _refill_well)
+	refill.disabled = charges >= 3
+
+func _use_well_water() -> void:
+	if selected_plot < 0 or selected_plot >= plots.size():
+		return
+	var plot: Dictionary = plots[selected_plot]
+	if int(animal_state.get("well_water", 3)) <= 0 or str(plot.get("crop", "")) == "":
+		status_text = "В колодце нет воды или грядка пуста."
+		_refresh()
+		return
+	var now := int(Time.get_unix_time_from_system())
+	var remaining := int(plot.get("ready_at", 0))
+	if remaining <= now:
+		status_text = "Урожай уже созрел — собери его."
+		_refresh()
+		return
+	plot["ready_at"] = maxi(now + 1, remaining - 60)
+	plots[selected_plot] = plot
+	animal_state["well_water"] = int(animal_state.get("well_water", 3)) - 1
+	status_text = "Грядка полита. До урожая осталось на одну минуту меньше."
+	_save_game()
+	_refresh()
+
+func _refill_well() -> void:
+	var charges := int(animal_state.get("well_water", 3))
+	if charges >= 3:
+		status_text = "Ведро уже наполнено."
+		_refresh()
+		return
+	animal_state["well_water"] = 3
+	status_text = "Колодец наполнен. В запасе три порции воды."
+	_save_game()
+	_refresh()
+
 func _build_orchard_panel(content: VBoxContainer) -> void:
 	_label(content, "Fruit trees grow independently of the garden beds. Return after the harvest cycle to collect apples.", 11)
 	var remaining := maxi(0, 900 - (int(Time.get_unix_time_from_system()) - last_tree_harvest_at))
@@ -1281,6 +1328,8 @@ func _on_farm_entity_pressed(entity_id: String) -> void:
 			_open_popup("Animal")
 		"Waterwheel":
 			_open_popup("Waterwheel")
+		"Well":
+			_open_popup("Well")
 		"Tree":
 			_open_popup("Orchard")
 	_refresh()
@@ -1571,7 +1620,7 @@ func _refresh() -> void:
 			_refresh_market()
 		"Plot":
 			_refresh_plot_panel()
-		"Quests", "Achievements", "Mail", "Neighbors", "Settings", "Animal", "Waterwheel", "Orchard", "RestoreBuilding", "Recipes", "ResourceShop":
+		"Quests", "Achievements", "Mail", "Neighbors", "Settings", "Animal", "Waterwheel", "Well", "Orchard", "RestoreBuilding", "Recipes", "ResourceShop":
 			_open_popup(kind)
 
 func _refresh_header() -> void:
