@@ -414,15 +414,15 @@ func _cell_conflicts(cell: Vector2i, ignore_plot_index: int = -1) -> bool:
 		if i == ignore_plot_index:
 			continue
 		var plot: Dictionary = plots[i]
+		if int(plot.get("cell_x", -99)) < 0 or int(plot.get("cell_y", -99)) < 0:
+			continue
 		var dx: int = abs(int(plot.get("cell_x", -99)) - cell.x)
 		var dy: int = abs(int(plot.get("cell_y", -99)) - cell.y)
 		if dx <= 1 and dy <= 1:
 			return true
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
-		if bool(building.get("backdrop", false)):
-			continue
-		if int(building.get("cell_x", -99)) < 0 or int(building.get("cell_y", -99)) < 0:
+		if bool(building.get("backdrop", false)) or int(building.get("cell_x", -99)) < 0 or int(building.get("cell_y", -99)) < 0:
 			continue
 		var dx: int = abs(int(building.get("cell_x", -99)) - cell.x)
 		var dy: int = abs(int(building.get("cell_y", -99)) - cell.y)
@@ -2114,8 +2114,9 @@ func _load_game() -> void:
 	unlocked_areas = parsed.get("unlocked_areas", {"Home": true})
 	unlocked_areas["Home"] = true
 	if plots.is_empty():
-		for i in range(4):
-			plots.append(_new_plot("Home"))
+		for i in range(HOME_START_CELLS.size()):
+			var start_cell: Vector2i = HOME_START_CELLS[i]
+			plots.append(_new_plot("Home", start_cell.x, start_cell.y, i))
 	for i in range(plots.size()):
 		var plot: Dictionary = plots[i]
 		if not plot.has("area"):
