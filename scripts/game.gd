@@ -2232,10 +2232,15 @@ func _load_game() -> void:
 		var plot: Dictionary = plots[i]
 		if not plot.has("area"):
 			plot["area"] = "Home"
+		var plot_area := str(plot.get("area", "Home"))
 		if not plot.has("slot"):
+			plot["slot"] = i if (i < HOME_START_CELLS.size() and plot_area == "Home") else -1
+		if i < HOME_START_CELLS.size() and plot_area == "Home" and int(plot.get("slot", -1)) >= 0:
 			plot["slot"] = i
-		if not plot.has("cell_x") or not plot.has("cell_y") or int(plot.get("cell_x", -1)) < 0 or int(plot.get("cell_y", -1)) < 0:
-			var migration_cell := _find_free_cell_in_area(str(plot.get("area", "Home")), i)
+			plot["cell_x"] = HOME_START_CELLS[i].x
+			plot["cell_y"] = HOME_START_CELLS[i].y
+		elif not plot.has("cell_x") or not plot.has("cell_y") or int(plot.get("cell_x", -1)) < 0 or int(plot.get("cell_y", -1)) < 0:
+			var migration_cell := _find_free_cell_in_area(plot_area, i)
 			if migration_cell == Vector2i(-1, -1):
 				migration_cell = HOME_START_CELLS[i % HOME_START_CELLS.size()]
 			plot["cell_x"] = migration_cell.x
@@ -2247,6 +2252,17 @@ func _load_game() -> void:
 			var old_duration := int(CROPS.get(old_crop, {"seconds": 120})["seconds"])
 			plot["planted_at"] = maxi(0, int(plot.get("ready_at", 0)) - old_duration)
 		plots[i] = plot
+	# Older saves had only four starter beds. Add the two illustrated empty
+	# beds without touching any already planted crops or player inventory.
+	for slot in range(HOME_START_CELLS.size()):
+		var slot_exists := false
+		for existing_plot in plots:
+			if str(existing_plot.get("area", "Home")) == "Home" and int(existing_plot.get("slot", -1)) == slot:
+				slot_exists = true
+				break
+		if not slot_exists:
+			var cell: Vector2i = HOME_START_CELLS[slot]
+			plots.append(_new_plot("Home", cell.x, cell.y, slot))
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
 		if bool(building.get("backdrop", false)):
