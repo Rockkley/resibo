@@ -269,11 +269,13 @@ func _run_smoke() -> void:
 	farm_animals["well_water"] = 1
 	farm_animals["well_refill_ready_at"] = 0
 	relaunched.set("animal_state", farm_animals)
+	var well_now := int(Time.get_unix_time_from_system())
+	relaunched.set("selected_plot", 0)
 	relaunched.call("_on_farm_entity_pressed", "Well")
 	relaunched.call("_use_well_water")
 	plots = relaunched.get("plots")
 	first_plot = plots[0]
-	if int(first_plot["ready_at"]) > now + 91 or int(relaunched.get("animal_state").get("well_water", 0)) != 0:
+	if int(first_plot["ready_at"]) > well_now + 91 or int(relaunched.get("animal_state").get("well_water", 0)) != 0:
 		push_error("SMOKE: the well did not water the selected bed or spend a charge.")
 		quit(1)
 		return
