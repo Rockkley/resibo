@@ -88,6 +88,20 @@ func _run_smoke() -> void:
 		push_error("SMOKE: the four-row illustrated character atlas did not load.")
 		quit(1)
 		return
+	var portrait_texture := load("res://assets/farmer_portrait.svg") as Texture2D
+	if portrait_texture == null or portrait_texture.get_width() < 128 or portrait_texture.get_height() < 128:
+		push_error("SMOKE: the profile farmer portrait did not load.")
+		quit(1)
+		return
+	var crop_sprite_indexes: Array[int] = []
+	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot"]:
+		crop_sprite_indexes.append(int(relaunched.call("_crop_sprite_index", crop_id)))
+	crop_sprite_indexes.sort()
+	for sprite_index in range(12):
+		if crop_sprite_indexes[sprite_index] != sprite_index:
+			push_error("SMOKE: seed catalog does not map each crop to a unique illustration.")
+			quit(1)
+			return
 	if int(farm.call("character_frame_at", 0.0, 1.2)) != 0 or int(farm.call("character_frame_at", 1.0, 1.2)) != 1 or int(farm.call("character_frame_at", 3.0, 1.2)) != 3:
 		push_error("SMOKE: the farmer/animal sprite animation cycle is not advancing through its frames.")
 		quit(1)
