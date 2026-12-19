@@ -26,8 +26,6 @@ const TASKS := [
 ]
 const PROFILE_INDEX_PATH := "user://profiles.json"
 const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
-const CROP_PREVIEW_BED_ATLAS: Texture2D = preload("res://assets/crop_bed_atlas_96.webp")
-const CROP_BED_SPRITE_INDEX := {"Turnip": 4, "Carrot": 0, "Potato": 6, "Wheat": 2, "Tomato": 1, "Corn": 5, "Pumpkin": 3, "Strawberry": 7}
 const FARMER_AVATAR: Texture2D = preload("res://assets/farmer_portrait.svg")
 const CROP_SPRITE_INDEX := {
 	"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
@@ -1761,8 +1759,6 @@ func _refresh_plot_panel() -> void:
 		ui["plot_detail_seed_button"].visible = false
 
 func _crop_sprite_index(crop_id: String) -> int:
-	if CROP_BED_SPRITE_INDEX.has(crop_id):
-		return int(CROP_BED_SPRITE_INDEX[crop_id])
 	return int(CROP_SPRITE_INDEX.get(crop_id, 0))
 
 func _build_seed_list(content: VBoxContainer) -> void:
@@ -1812,7 +1808,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		card_body.add_theme_constant_override("separation", 2)
 		card.add_child(card_body)
 		var atlas_texture := AtlasTexture.new()
-		atlas_texture.atlas = CROP_PREVIEW_BED_ATLAS if CROP_BED_SPRITE_INDEX.has(crop_id) else CROP_PREVIEW_ATLAS
+		atlas_texture.atlas = CROP_PREVIEW_ATLAS
 		atlas_texture.region = Rect2(float(archetype) * 96.0, 2.0 * 96.0, 96.0, 96.0)
 		var image := TextureRect.new()
 		image.texture = atlas_texture
