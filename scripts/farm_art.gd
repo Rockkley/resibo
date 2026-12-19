@@ -319,7 +319,7 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
 	draw_texture_rect_region(OBJECTS_ATLAS, destination, source, tint, false, true)
 	if building_id == "Mill":
-		_draw_windmill_blades(center + Vector2(0, -101))
+		_draw_rotor(center + Vector2(0, -101), 76.0, animation_time * 0.72, 8.0, 6.0, Color("#e7d5ac"), Color("#765237"))
 	if bool(buildings[building_id].get("running", false)):
 		var puff := 0.45 + sin(animation_time * 3.5) * 0.12
 		draw_circle(center + Vector2(34, -draw_size.y - 10), 5, Color(0.91, 0.96, 0.88, puff))
@@ -448,7 +448,7 @@ func _draw_waterwheel(hub: Vector2, radius: float, rotation: float) -> void:
 
 func _draw_farm_characters() -> void:
 	var farmer := Vector2(950, 655) + Vector2(0, sin(animation_time * 1.8) * 1.7)
-	draw_ellipse(farmer + Vector2(0, 12), Vector2(23, 8), Color(0.11, 0.18, 0.13, 0.23))
+	_draw_ellipse(farmer + Vector2(0, 12), Vector2(23, 8), Color(0.11, 0.18, 0.13, 0.23))
 	draw_line(farmer + Vector2(-7, -4), farmer + Vector2(-12, 24), Color("#51392d"), 8.0, true)
 	draw_line(farmer + Vector2(7, -4), farmer + Vector2(12, 24), Color("#51392d"), 8.0, true)
 	draw_line(farmer + Vector2(-12, 24), farmer + Vector2(-20, 28), Color("#40342d"), 6.0, true)
@@ -464,14 +464,14 @@ func _draw_farm_characters() -> void:
 	draw_circle(farmer + Vector2(-5, -41), 4, Color("#4a3028"))
 	draw_circle(farmer + Vector2(6, -41), 4, Color("#4a3028"))
 	draw_colored_polygon(PackedVector2Array([farmer + Vector2(-18, -45), farmer + Vector2(-11, -62), farmer + Vector2(8, -65), farmer + Vector2(20, -48)]), Color("#39404a"))
-	draw_ellipse(farmer + Vector2(1, -60), Vector2(22, 6), Color("#39404a"))
+	_draw_ellipse(farmer + Vector2(1, -60), Vector2(22, 6), Color("#39404a"))
 	var dog := Vector2(1032, 681) + Vector2(sin(animation_time * 1.1) * 4.0, sin(animation_time * 2.4) * 1.5)
-	draw_ellipse(dog + Vector2(0, 10), Vector2(27, 8), Color(0.1, 0.17, 0.12, 0.22))
-	draw_ellipse(dog + Vector2(0, -5), Vector2(28, 16), Color("#d7bd96"))
-	draw_ellipse(dog + Vector2(20, -16), Vector2(15, 13), Color("#ead9b9"))
-	draw_ellipse(dog + Vector2(18, -27), Vector2(11, 15), Color("#a57b53"))
-	draw_ellipse(dog + Vector2(25, -25), Vector2(10, 9), Color("#e5d5b6"))
-	draw_ellipse(dog + Vector2(31, -18), Vector2(5, 4), Color("#342923"))
+	_draw_ellipse(dog + Vector2(0, 10), Vector2(27, 8), Color(0.1, 0.17, 0.12, 0.22))
+	_draw_ellipse(dog + Vector2(0, -5), Vector2(28, 16), Color("#d7bd96"))
+	_draw_ellipse(dog + Vector2(20, -16), Vector2(15, 13), Color("#ead9b9"))
+	_draw_ellipse(dog + Vector2(18, -27), Vector2(11, 15), Color("#a57b53"))
+	_draw_ellipse(dog + Vector2(25, -25), Vector2(10, 9), Color("#e5d5b6"))
+	_draw_ellipse(dog + Vector2(31, -18), Vector2(5, 4), Color("#342923"))
 	draw_circle(dog + Vector2(29, -28), 2.0, Color("#302622"))
 	draw_line(dog + Vector2(-21, -6), dog + Vector2(-34, -18 + sin(animation_time * 5.0) * 5.0), Color("#d7bd96"), 5.0, true)
 	for leg in [-16.0, 4.0, 17.0]:
@@ -482,14 +482,14 @@ func _draw_farm_characters() -> void:
 
 func _draw_cow(center: Vector2, time: float) -> void:
 	var nod := sin(time * 1.5) * 2.0
-	draw_ellipse(center + Vector2(0, 14), Vector2(62, 14), Color(0.10, 0.17, 0.12, 0.22))
-	draw_ellipse(center + Vector2(0, -4), Vector2(51, 28), Color("#e8dfc7"))
-	draw_ellipse(center + Vector2(-18, -12), Vector2(17, 17), Color("#725846"))
-	draw_ellipse(center + Vector2(22, 3), Vector2(14, 18), Color("#78604a"))
-	draw_ellipse(center + Vector2(43, -19 + nod), Vector2(20, 17), Color("#dfd3b9"))
-	draw_ellipse(center + Vector2(58, -11 + nod), Vector2(13, 10), Color("#d6b4a0"))
-	draw_ellipse(center + Vector2(66, -13 + nod), Vector2(4, 3), Color("#40302a"))
-	draw_ellipse(center + Vector2(37, -34 + nod), Vector2(7, 10), Color("#e8d9bc"))
+	_draw_ellipse(center + Vector2(0, 14), Vector2(62, 14), Color(0.10, 0.17, 0.12, 0.22))
+	_draw_ellipse(center + Vector2(0, -4), Vector2(51, 28), Color("#e8dfc7"))
+	_draw_ellipse(center + Vector2(-18, -12), Vector2(17, 17), Color("#725846"))
+	_draw_ellipse(center + Vector2(22, 3), Vector2(14, 18), Color("#78604a"))
+	_draw_ellipse(center + Vector2(43, -19 + nod), Vector2(20, 17), Color("#dfd3b9"))
+	_draw_ellipse(center + Vector2(58, -11 + nod), Vector2(13, 10), Color("#d6b4a0"))
+	_draw_ellipse(center + Vector2(66, -13 + nod), Vector2(4, 3), Color("#40302a"))
+	_draw_ellipse(center + Vector2(37, -34 + nod), Vector2(7, 10), Color("#e8d9bc"))
 	draw_line(center + Vector2(-30, 8), center + Vector2(-34, 42), Color("#e2d4b8"), 7.0, true)
 	draw_line(center + Vector2(-4, 13), center + Vector2(-3, 44), Color("#e2d4b8"), 7.0, true)
 	draw_line(center + Vector2(25, 9), center + Vector2(25, 42), Color("#e2d4b8"), 7.0, true)
@@ -498,12 +498,12 @@ func _draw_cow(center: Vector2, time: float) -> void:
 
 func _draw_chicken(center: Vector2, time: float) -> void:
 	var peck := maxf(0.0, sin(time * 3.5)) * 5.0
-	draw_ellipse(center + Vector2(0, 9), Vector2(19, 6), Color(0.1, 0.17, 0.12, 0.2))
-	draw_ellipse(center + Vector2(0, -2), Vector2(16, 12), Color("#eee4ca"))
-	draw_ellipse(center + Vector2(10, -13 + peck), Vector2(9, 8), Color("#f0e4ce"))
+	_draw_ellipse(center + Vector2(0, 9), Vector2(19, 6), Color(0.1, 0.17, 0.12, 0.2))
+	_draw_ellipse(center + Vector2(0, -2), Vector2(16, 12), Color("#eee4ca"))
+	_draw_ellipse(center + Vector2(10, -13 + peck), Vector2(9, 8), Color("#f0e4ce"))
 	draw_colored_polygon(PackedVector2Array([center + Vector2(17, -13 + peck), center + Vector2(26, -10 + peck), center + Vector2(17, -7 + peck)]), Color("#d88d42"))
 	draw_circle(center + Vector2(12, -16 + peck), 1.7, Color("#3a2e28"))
-	draw_ellipse(center + Vector2(8, -23 + peck), Vector2(4, 6), Color("#c64c39"))
+	_draw_ellipse(center + Vector2(8, -23 + peck), Vector2(4, 6), Color("#c64c39"))
 	draw_line(center + Vector2(-6, 7), center + Vector2(-8, 16), Color("#b97a3e"), 2.5, true)
 	draw_line(center + Vector2(4, 7), center + Vector2(4, 16), Color("#b97a3e"), 2.5, true)
 
