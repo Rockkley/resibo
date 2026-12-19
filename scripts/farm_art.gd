@@ -311,7 +311,7 @@ func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
 	var source := Rect2(float(sprite_col % 3) * 256.0, float(floori(float(sprite_col) / 3.0)) * 256.0, 256.0, 256.0)
-	var draw_size := Vector2(132, 142)
+	var draw_size := Vector2(128, 132)
 	var bob := 0.0
 	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + 32 + bob), draw_size)
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
