@@ -1863,6 +1863,8 @@ func _preview_seed(crop_id: String) -> void:
 	selected_seed_preview = crop_id
 	selected_crop = crop_id
 	_refresh_seed_selection()
+	if str(ui.get("popup_kind", "")) == "Plot":
+		_refresh_plot_panel()
 
 func _plant_selected_seed() -> void:
 	if selected_plot < 0 or selected_plot >= plots.size():
