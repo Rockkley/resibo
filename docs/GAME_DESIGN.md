@@ -18,8 +18,10 @@ Six production buildings have their own multi-recipe lists. The player buys a wo
 ## Profiles and saving
 Each farmer has an independent JSON save file. The last active profile loads automatically unless the player logs out. Saves happen after state-changing actions and on app pause, focus loss and exit. Writes are atomic with a backup copy. Production and crop deadlines use absolute time.
 
-## Animation and performance
-The static landscape is a single texture. Interactive beds and buildings are drawn separately. Windmill blades rotate independently, water glints move, steam drifts from active production buildings and crop stages change with time. Ambient layers update at 30 Hz; the engine is capped at 60 FPS.
+## Interactive landmarks and animation
+The farmhouse opens the player profile; the barn opens storage; the windmill opens mill recipes; the bakery and arcane still open their own production menus. The orchard tree can be harvested on a cooldown. The dog can be petted or fed, the cow yields milk, and the hens yield eggs. The well has a limited water supply and shortens the selected crop timer; the waterwheel irrigates all growing beds on a longer cooldown. The waterwheel has a dedicated tap target separate from the nearby workshop.
+
+The farm illustration is a single cached landscape layer. Interactive beds and workshops are drawn from saved game state above it. The orchard fruit and stone well are layered as visible objects rather than invisible UI actions. Windmill blades and the waterwheel rotate, well water ripples, lanterns and bakery firelight flicker, smoke drifts from the chimney, and pollen floats through the scene. The farmer idles; the dog wags its tail; the cow moves its head; chickens peck. Crop growth stages update from absolute timestamps. Ambient layers update at 30 Hz; the engine is capped at 60 FPS. The reduced-animation setting does not hide interactive landmarks.
 
 ## Validation
-CI starts the main scene and tests profile isolation/resume, explicit logout, offline crop time, popup windows, zoom, land-point unlocking, manual bed/building placement, seed preview/confirmation, crop harvest, multiple recipes per workshop, production, storage and sales before exporting Android.
+CI starts the main scene and tests profile isolation/resume, explicit logout, offline crop time, popup windows, zoom, land-point unlocking, manual bed/building placement, seed preview/confirmation, crop harvest, multiple recipes per workshop, production, storage and sales. It also verifies that the orchard tree, stone well and waterwheel receive taps at their visible world positions before exporting Android.
