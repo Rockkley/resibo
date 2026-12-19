@@ -60,7 +60,7 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
-	for popup_name in ["Seeds", "Land", "Build", "Workshops", "Storage", "Market", "Profile"]:
+	for popup_name in ["Seeds", "Land", "Build", "Workshops", "Склад", "Рынок", "Profile"]:
 		relaunched.call("_open_popup", popup_name)
 		await process_frame
 		ui = relaunched.get("ui")
