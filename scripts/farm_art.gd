@@ -489,12 +489,16 @@ func _cell_is_free(cell: Vector2i) -> bool:
 		if blocker.has_point(point):
 			return false
 	for plot in plots:
+		if int(plot.get("cell_x", -99)) < 0 or int(plot.get("cell_y", -99)) < 0:
+			continue
 		var dx: int = abs(int(plot.get("cell_x", -99)) - cell.x)
 		var dy: int = abs(int(plot.get("cell_y", -99)) - cell.y)
 		if dx <= 1 and dy <= 1:
 			return false
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
+		if bool(building.get("backdrop", false)) or int(building.get("cell_x", -99)) < 0 or int(building.get("cell_y", -99)) < 0:
+			continue
 		var dx: int = abs(int(building.get("cell_x", -99)) - cell.x)
 		var dy: int = abs(int(building.get("cell_y", -99)) - cell.y)
 		if dx <= 1 and dy <= 1:
