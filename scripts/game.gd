@@ -60,11 +60,11 @@ const CROPS := {
 }
 
 const AREAS := [
-	{"id": "Home", "name": "Homestead", "level": 1, "points": 0, "capacity": 6, "description": "Your first parcel. Place garden beds and production buildings on the open tiles."},
-	{"id": "Orchard", "name": "Old Orchard", "level": 3, "points": 2, "capacity": 4, "description": "A quiet parcel beside the old trees. Unlock it with estate points."},
-	{"id": "Meadow", "name": "Meadow", "level": 3, "points": 2, "capacity": 4, "description": "A sunny field with space for new beds and workshops."},
-	{"id": "Riverside", "name": "Riverside", "level": 6, "points": 4, "capacity": 4, "description": "Rich soil beside the water, ready for more ambitious production."},
-	{"id": "Highlands", "name": "Highlands", "level": 9, "points": 6, "capacity": 4, "description": "The highest terrace. A place for rare crops and advanced workshops."}
+	{"id": "Home", "name": "Усадьба", "level": 1, "points": 0, "capacity": 6, "description": "Первый участок. Здесь можно размещать грядки и производственные здания."},
+	{"id": "Orchard", "name": "Старый сад", "level": 3, "points": 2, "capacity": 4, "description": "Тихий участок среди старых деревьев. Открывается за очки земли."},
+	{"id": "Meadow", "name": "Луг", "level": 3, "points": 2, "capacity": 4, "description": "Солнечный участок для новых грядок и мастерских."},
+	{"id": "Riverside", "name": "У реки", "level": 6, "points": 4, "capacity": 4, "description": "Плодородная земля у воды для более сложного производства."},
+	{"id": "Highlands", "name": "Высокогорье", "level": 9, "points": 6, "capacity": 4, "description": "Высокая терраса для редких культур и продвинутых мастерских."}
 ]
 
 const RECIPES := {
@@ -119,11 +119,11 @@ const BUILDING_RECIPES := {
 }
 
 const CHAPTERS := [
-	{"level": 1, "title": "A New Beginning", "text": "The old farm is yours. Start with the homestead, grow a few crops and rebuild what time has taken."},
-	{"level": 3, "title": "Beyond the Fence", "text": "The meadow is open. There is finally enough room to expand the farm and grow something more ambitious."},
-	{"level": 5, "title": "The Village Returns", "text": "The first workshops are running. The villagers have started visiting again, looking for flour and fresh bread."},
-	{"level": 9, "title": "A Working Estate", "text": "The riverside has been reclaimed. Your farm is becoming a small production estate."},
-	{"level": 13, "title": "The Old Highlands", "text": "The high terraces are yours. Strange roots grow here, and the old machines beneath the land are stirring."}
+	{"level": 1, "title": "Новое начало", "text": "Старая ферма теперь твоя. Начни с усадьбы, вырасти первые культуры и восстанови старые постройки."},
+	{"level": 3, "title": "За старым забором", "text": "Луг открыт. Теперь на ферме достаточно места для расширения и новых культур."},
+	{"level": 5, "title": "Возвращение деревни", "text": "Первые мастерские заработали. Жители снова приходят за мукой и свежим хлебом."},
+	{"level": 9, "title": "Большое хозяйство", "text": "Ты освоил берег реки. Ферма превращается в небольшое производственное хозяйство."},
+	{"level": 13, "title": "Старое высокогорье", "text": "Теперь тебе принадлежат высокие террасы. Здесь растут странные корни и пробуждаются древние механизмы."}
 ]
 
 var profile_name := ""
@@ -236,7 +236,7 @@ func _show_profile_lobby() -> void:
 	body.add_child(separator)
 	_label(body, "NEW PLAYER", 13)
 	var editor := LineEdit.new()
-	editor.placeholder_text = "Farmer name"
+	editor.placeholder_text = "Имя фермера"
 	editor.custom_minimum_size.y = 42
 	body.add_child(editor)
 	ui["new_profile_edit"] = editor
@@ -929,16 +929,16 @@ func _build_profile_panel(content: VBoxContainer) -> void:
 	editor.text = profile_name
 	content.add_child(editor)
 	ui["profile_edit"] = editor
-	_button(content, "Save profile name", _set_profile_name)
-	_button(content, "Daily farm gift", _claim_daily_reward)
-	_button(content, "Create another player", _show_new_profile_form.bind(content))
-	_button(content, "Log out to profile selection", _logout_to_profiles)
-	_label(content, "OTHER PROFILES", 12)
+	_button(content, "СОХРАНИТЬ ИМЯ", _set_profile_name)
+	_button(content, "ЕЖЕДНЕВНЫЙ ПОДАРОК", _claim_daily_reward)
+	_button(content, "СОЗДАТЬ ЕЩЁ ПРОФИЛЬ", _show_new_profile_form.bind(content))
+	_button(content, "ВЫЙТИ К ВЫБОРУ ПРОФИЛЯ", _logout_to_profiles)
+	_label(content, "ДРУГИЕ ПРОФИЛИ", 12)
 	for entry in profiles:
 		var profile_id := str(entry.get("id", ""))
 		if profile_id == active_profile_id:
 			continue
-		var profile_button := _button(content, str(entry.get("name", "Farmer")) + " · Level " + str(entry.get("level", 1)), _start_profile.bind(profile_id))
+		var profile_button := _button(content, str(entry.get("name", "Farmer")) + " · уровень " + str(entry.get("level", 1)), _start_profile.bind(profile_id))
 		profile_button.custom_minimum_size.y = 38
 
 func _build_restore_building_panel(content: VBoxContainer, building_id: String) -> void:
@@ -1029,7 +1029,7 @@ func _exchange_wood_for_coins() -> void:
 	_refresh()
 
 func _build_quests_panel(content: VBoxContainer) -> void:
-	_label(content, "Complete farm work to earn coins, building materials and XP.", 11)
+	_label(content, "Выполняй фермерские задания, чтобы получать монеты, материалы и опыт.", 11)
 	for task in TASKS:
 		var task_id := str(task["id"])
 		var key := str(task["key"])
@@ -1043,7 +1043,7 @@ func _build_quests_panel(content: VBoxContainer) -> void:
 		var heading := _label(body, str(task["title"]), 13)
 		heading.add_theme_color_override("font_color", Color("#f6d59a"))
 		_label(body, str(task["description"]), 10)
-		_label(body, str(progress) + " / " + str(task["target"]) + "  ·  Reward: " + str(task["coins"]) + " coins, " + str(task["wood"]) + " wood, " + str(task["xp"]) + " XP", 10)
+		_label(body, str(progress) + " / " + str(task["target"]) + "  ·  Награда: " + str(task["coins"]) + " монет, " + str(task["wood"]) + " дерева, " + str(task["xp"]) + " XP", 10)
 		var progress_bar := ProgressBar.new()
 		progress_bar.min_value = 0
 		progress_bar.max_value = int(task["target"])
@@ -1055,14 +1055,14 @@ func _build_quests_panel(content: VBoxContainer) -> void:
 		claim.disabled = claimed_tasks.has(task_id) or progress < int(task["target"])
 
 func _build_achievements_panel(content: VBoxContainer) -> void:
-	_label(content, "Milestones earned by playing your farm. Progress updates automatically.", 11)
+	_label(content, "Достижения открываются по мере развития фермы. Прогресс обновляется автоматически.", 11)
 	var milestones := [
-		{"title": "Первый урожай", "key": "harvested", "target": 1, "reward": "The first crop has been gathered."},
-		{"title": "Experienced grower", "key": "harvested", "target": 10, "reward": "Ten crops harvested."},
-		{"title": "Master gardener", "key": "harvested", "target": 50, "reward": "Fifty crops harvested."},
-		{"title": "Restoration crew", "key": "restored", "target": 1, "reward": "A production building restored."},
-		{"title": "Artisan", "key": "produced", "target": 10, "reward": "Ten finished goods collected."},
-		{"title": "Market regular", "key": "sold", "target": 25, "reward": "Twenty-five items sold."}
+		{"title": "Первый урожай", "key": "harvested", "target": 1, "reward": "Собран первый урожай."},
+		{"title": "Опытный садовод", "key": "harvested", "target": 10, "reward": "Собрано десять культур."},
+		{"title": "Мастер огорода", "key": "harvested", "target": 50, "reward": "Собрано пятьдесят культур."},
+		{"title": "Реставратор", "key": "restored", "target": 1, "reward": "Восстановлено производственное здание."},
+		{"title": "Ремесленник", "key": "produced", "target": 10, "reward": "Забрано десять готовых товаров."},
+		{"title": "Постоянный покупатель рынка", "key": "sold", "target": 25, "reward": "Продано двадцать пять товаров."}
 	]
 	for item in milestones:
 		var progress := mini(int(item["target"]), int(quest_progress.get(str(item["key"]), 0)))
@@ -1076,23 +1076,23 @@ func _build_achievements_panel(content: VBoxContainer) -> void:
 		_label(content, str(item["reward"]), 9)
 
 func _build_mail_panel(content: VBoxContainer) -> void:
-	_label(content, "Letters from the village and farm notices appear here.", 11)
+	_label(content, "Здесь появляются письма жителей и новости фермы.", 11)
 	var card := PanelContainer.new()
 	_skin_panel(card, Color("#795538"), Color("#c49a60"))
 	content.add_child(card)
 	var body := VBoxContainer.new()
 	card.add_child(body)
-	_label(body, "A welcome from the old neighbours", 13)
-	_label(body, "The farm is glad to have a new keeper. Start with the garden beds and the old workshops will slowly come back to life.", 10)
-	var claim := _button(body, "COLLECT 35 COINS + 10 WOOD" if not mail_claimed else "LETTER REWARD COLLECTED", _claim_mail_reward)
+	_label(body, "Привет от старых соседей", 13)
+	_label(body, "Мы рады новому хозяину фермы. Начни с грядок — и старые мастерские постепенно оживут.", 10)
+	var claim := _button(body, "ПОЛУЧИТЬ 35 МОНЕТ + 10 ДЕРЕВА" if not mail_claimed else "НАГРАДА ЗА ПИСЬМО ПОЛУЧЕНА", _claim_mail_reward)
 	claim.disabled = mail_claimed
 
 func _build_neighbors_panel(content: VBoxContainer) -> void:
-	_label(content, "The villagers are local farm neighbours. They visit with small gifts; this panel works offline and does not pretend to be online multiplayer.", 10)
+	_label(content, "Соседи — жители окрестной деревни. Они приносят небольшие подарки. Игра работает офлайн и не имитирует сетевой мультиплеер.", 10)
 	for person in [
-		{"name": "Mara", "role": "Orchard keeper", "gift": "Fruit-growing advice"},
-		{"name": "Tomas", "role": "Millwright", "gift": "A few spare timber planks"},
-		{"name": "Lina", "role": "Market baker", "gift": "A village market tip"}
+		{"name": "Mara", "role": "Хранитель сада", "gift": "Совет по выращиванию фруктов"},
+		{"name": "Tomas", "role": "Мельник", "gift": "Несколько запасных досок"},
+		{"name": "Lina", "role": "Пекарь", "gift": "Совет о деревенском рынке"}
 	]:
 		var row := PanelContainer.new()
 		_skin_panel(row, Color("#795538"), Color("#c49a60"))
@@ -1101,21 +1101,21 @@ func _build_neighbors_panel(content: VBoxContainer) -> void:
 		row.add_child(stack)
 		_label(stack, str(person["name"]) + " · " + str(person["role"]), 12)
 		_label(stack, str(person["gift"]), 10)
-	_button(content, "ACCEPT NEIGHBOUR GIFT · 25 COINS + 5 WOOD", _claim_neighbor_gift).disabled = int(Time.get_unix_time_from_system()) - last_neighbor_gift_at < 86400
+	_button(content, "ПРИНЯТЬ ПОДАРОК · 25 МОНЕТ + 5 ДЕРЕВА", _claim_neighbor_gift).disabled = int(Time.get_unix_time_from_system()) - last_neighbor_gift_at < 86400
 
 func _build_settings_panel(content: VBoxContainer) -> void:
-	_label(content, "Farm display and comfort settings.", 11)
+	_label(content, "Настройки отображения и удобства игры.", 11)
 	var reduced := CheckButton.new()
-	reduced.text = "Reduce ambient animation"
+	reduced.text = "Уменьшить количество фоновых анимаций"
 	reduced.button_pressed = bool(settings.get("reduce_animations", false))
 	reduced.toggled.connect(func(value: bool): _set_setting("reduce_animations", value))
 	content.add_child(reduced)
 	var grid := CheckButton.new()
-	grid.text = "Show construction grid while placing"
+	grid.text = "Показывать сетку при строительстве"
 	grid.button_pressed = bool(settings.get("show_build_grid", true))
 	grid.toggled.connect(func(value: bool): _set_setting("show_build_grid", value))
 	content.add_child(grid)
-	_button(content, "Save farm now", _save_and_confirm)
+	_button(content, "СОХРАНИТЬ ФЕРМУ", _save_and_confirm)
 
 func _build_animal_panel(content: VBoxContainer) -> void:
 	var remaining: int = 0
@@ -1897,7 +1897,7 @@ func _plant_selected_seed() -> void:
 func _refresh_land() -> void:
 	var list: VBoxContainer = ui["land_list"]
 	_clear_children(list)
-	_label(list, "Unlock new parcels with LAND POINTS earned by levelling up. Build beds and workshops on any free highlighted tile.", 11)
+	_label(list, "Открывай новые участки за очки земли, полученные при повышении уровня. Строй грядки и мастерские на свободных подсвеченных клетках.", 11)
 	for area in AREAS:
 		var area_id := str(area["id"])
 		var unlocked := bool(unlocked_areas.get(area_id, false))
@@ -1908,24 +1908,24 @@ func _refresh_land() -> void:
 		var body := VBoxContainer.new()
 		body.add_theme_constant_override("separation", 5)
 		card.add_child(body)
-		var title := _label(body, str(area["name"]) + ("  ·  OPEN" if unlocked else "  ·  LOCKED"), 14)
+		var title := _label(body, str(area["name"]) + ("  ·  ОТКРЫТ" if unlocked else "  ·  ЗАКРЫТ"), 14)
 		title.add_theme_color_override("font_color", Color("#f0d294"))
 		_label(body, str(area["description"]), 10)
-		_label(body, "Beds: " + str(beds) + " / " + str(area["capacity"]), 10)
+		_label(body, "Грядки: " + str(beds) + " / " + str(area["capacity"]), 10)
 		if not unlocked:
-			var unlock := _button(body, "UNLOCK · " + str(area["points"]) + " LAND POINTS", _unlock_area.bind(area_id))
+			var unlock := _button(body, "ОТКРЫТЬ · " + str(area["points"]) + " ОЧК. ЗЕМЛИ", _unlock_area.bind(area_id))
 			unlock.disabled = level < int(area["level"]) or estate_points < int(area["points"])
 		elif beds < int(area["capacity"]):
 			var price := _bed_cost(area_id)
-			var build := _button(body, "PLACE GARDEN BED · " + str(price) + " COINS", _build_bed.bind(area_id))
+			var build := _button(body, "ПОСТАВИТЬ ГРЯДКУ · " + str(price) + " МОНЕТ", _build_bed.bind(area_id))
 			build.disabled = coins < price or _find_free_cell_in_area(area_id) == Vector2i(-1, -1)
 		else:
-			_label(body, "Parcel is fully planted.", 10)
+			_label(body, "На участке больше нет свободных мест для грядок.", 10)
 
 func _refresh_build_menu() -> void:
 	var list: VBoxContainer = ui["build_list"]
 	_clear_children(list)
-	_label(list, "Choose what to build, then tap a highlighted free tile on the farm. Existing landmark workshops can be restored in place.", 11)
+	_label(list, "Выбери постройку, затем нажми на подсвеченную свободную клетку. Старые мастерские можно восстановить на их прежнем месте.", 11)
 	_label(list, "ГРЯДКИ", 13)
 	for area in AREAS:
 		var area_id := str(area["id"])
@@ -1954,9 +1954,9 @@ func _refresh_build_menu() -> void:
 func _refresh_workshops() -> void:
 	var list: VBoxContainer = ui["workshop_list"]
 	_clear_children(list)
-	_label(list, "Tap a built workshop to select one of its own production recipes. Restore the windmill and bakery at their landmark locations.", 11)
+	_label(list, "Нажми на построенную мастерскую, чтобы выбрать её рецепты. Мельницу и пекарню можно восстановить на исторических местах.", 11)
 	if buildings.is_empty():
-		_label(list, "No workshops are operating yet.", 12)
+		_label(list, "Пока ни одна мастерская не работает.", 12)
 	for building_id in buildings.keys():
 		var recipe: Dictionary = RECIPES[str(building_id)]
 		var button := _button(list, str(recipe["name"]) + " · " + _building_status(str(building_id)), _open_building_popup.bind(str(building_id)))
@@ -1966,7 +1966,7 @@ func _refresh_workshops() -> void:
 			continue
 		var recipe: Dictionary = RECIPES[building_id]
 		var is_landmark := BACKDROP_BUILDINGS.has(str(building_id))
-		var label_text := ("ВОССТАНОВИТЬ " if is_landmark else "КУПИТЬ И РАЗМЕСТИТЬ ") + str(recipe["name"]) + " · " + str(recipe["cost"]) + " coins"
+		var label_text := ("ВОССТАНОВИТЬ " if is_landmark else "КУПИТЬ И РАЗМЕСТИТЬ ") + str(recipe["name"]) + " · " + str(recipe["cost"]) + " монет"
 		var action: Callable
 		if is_landmark:
 			action = _restore_static_building.bind(str(building_id))
@@ -2008,13 +2008,13 @@ func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 			card.add_child(body)
 			var heading := _label(body, _product_name(str(recipe["product"])), 13)
 			heading.add_theme_color_override("font_color", Color("#f0d294"))
-			_label(body, _format_inputs(recipe["inputs"]) + "  →  " + str(recipe["product_name"]), 10)
-			_label(body, _format_time(int(recipe["seconds"])) + "  ·  Sale value " + str(recipe["value"]) + " coins", 10)
-			var start := _button(body, "НАЧАТЬ ПРОИЗВОДСТВО" if can_make else "NEED " + _format_inputs(recipe["inputs"]), _start_production.bind(building_id, str(recipe["id"])))
+			_label(body, _format_inputs(recipe["inputs"]) + "  →  " + _product_name(str(recipe["product"])), 10)
+			_label(body, _format_time(int(recipe["seconds"])) + "  ·  Sale value " + str(recipe["value"]) + " монет", 10)
+			var start := _button(body, "НАЧАТЬ ПРОИЗВОДСТВО" if can_make else "НУЖНО: " + _format_inputs(recipe["inputs"]), _start_production.bind(building_id, str(recipe["id"])))
 			start.disabled = not can_make
 			start.custom_minimum_size.y = 36
 	var upgrade_cost := int(base["upgrade"]) * building_level
-	var upgrade := _button(content, "UPGRADE TO LEVEL " + str(building_level + 1) + " · " + str(upgrade_cost) + " COINS", _upgrade_building.bind(building_id))
+	var upgrade := _button(content, "УЛУЧШИТЬ ДО УР. " + str(building_level + 1) + " · " + str(upgrade_cost) + " МОНЕТ", _upgrade_building.bind(building_id))
 	upgrade.disabled = building_level >= 3 or coins < upgrade_cost or bool(building.get("running", false))
 
 func _refresh_building_panel() -> void:
@@ -2038,46 +2038,46 @@ func _get_building_recipe(building_id: String, recipe_id: String) -> Dictionary:
 func _refresh_storage() -> void:
 	var list: VBoxContainer = ui["storage_list"]
 	_clear_children(list)
-	var heading := _label(list, "STORAGE", 20)
+	var heading := _label(list, "СКЛАД", 20)
 	heading.add_theme_color_override("font_color", Color("#e9c17b"))
-	_label(list, "Raw crops and processed goods are stored separately. Raw crops can be sold directly or used as workshop ingredients.", 12)
-	_label(list, "HARVESTED CROPS", 14)
+	_label(list, "Сырьё и готовые товары хранятся отдельно. Урожай можно продать сразу или использовать в рецептах мастерских.", 12)
+	_label(list, "СОБРАННЫЙ УРОЖАЙ", 14)
 	var found := false
 	for crop_id in CROPS.keys():
 		var count := int(inventory.get(crop_id, 0))
 		if count > 0:
 			found = true
-			_label(list, crop_id + "   × " + str(count) + "   ·   Direct sale: " + str(int(CROPS[crop_id]["sell"]) * count) + " coins", 13)
+			_label(list, crop_id + "   × " + str(count) + "   ·   Direct sale: " + str(int(CROPS[crop_id]["sell"]) * count) + " монет", 13)
 	if not found:
-		_label(list, "No harvested crops stored.", 11)
-	_label(list, "PROCESSED GOODS", 14)
+		_label(list, "На складе пока нет собранного урожая.", 11)
+	_label(list, "ГОТОВЫЕ ТОВАРЫ", 14)
 	var goods_found := false
 	for product_id in PRODUCT_NAMES.keys():
 		var count := int(inventory.get(product_id, 0))
 		if count > 0:
 			goods_found = true
 			var price := _product_price(product_id)
-			_label(list, str(PRODUCT_NAMES[product_id]) + "   × " + str(count) + "   ·   " + str(price) + " coins each", 13)
+			_label(list, str(PRODUCT_NAMES[product_id]) + "   × " + str(count) + "   ·   " + str(price) + " монет за штуку", 13)
 	if not goods_found:
-		_label(list, "No finished goods yet. Build a workshop and start production.", 11)
+		_label(list, "Пока нет готовых товаров. Построй мастерскую и запусти производство.", 11)
 
 func _refresh_market() -> void:
 	var list: VBoxContainer = ui["market_list"]
 	_clear_children(list)
-	var heading := _label(list, "VILLAGE MARKET", 20)
+	var heading := _label(list, "ДЕРЕВЕНСКИЙ РЫНОК", 20)
 	heading.add_theme_color_override("font_color", Color("#e9c17b"))
-	_label(list, "Sell harvested crops for quick money, or sell finished products for a higher return.", 12)
-	_label(list, "RAW CROPS", 14)
+	_label(list, "Продавай урожай, чтобы быстро получить монеты, или готовые товары по более высокой цене.", 12)
+	_label(list, "СЫРЬЁ", 14)
 	for crop_id in CROPS.keys():
 		var count := int(inventory.get(crop_id, 0))
 		if count <= 0:
 			continue
 		var row := HBoxContainer.new()
 		list.add_child(row)
-		var info := _label(row, crop_id + " × " + str(count) + "   ·   " + str(int(CROPS[crop_id]["sell"]) * count) + " coins", 13)
+		var info := _label(row, crop_id + " × " + str(count) + "   ·   " + str(int(CROPS[crop_id]["sell"]) * count) + " монет", 13)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_button(row, "Sell all", _sell_crop.bind(crop_id))
-	_label(list, "FINISHED PRODUCTS", 14)
+		_button(row, "Продать всё", _sell_crop.bind(crop_id))
+	_label(list, "ГОТОВЫЕ ТОВАРЫ", 14)
 	for product_id in PRODUCT_NAMES.keys():
 		var count := int(inventory.get(product_id, 0))
 		if count <= 0:
@@ -2088,7 +2088,7 @@ func _refresh_market() -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_button(row, "Sell all", _sell_product.bind(product_id))
 	if _inventory_is_empty():
-		_label(list, "Nothing to sell yet. Harvest a crop or collect a finished product first.", 12)
+		_label(list, "Пока нечего продавать. Сначала собери урожай или забери готовый товар.", 12)
 
 func _unlock_area(area_id: String) -> void:
 	var area := _get_area(area_id)
