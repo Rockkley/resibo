@@ -417,6 +417,10 @@ func _cell_conflicts(cell: Vector2i, ignore_plot_index: int = -1) -> bool:
 			return true
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
+		if bool(building.get("backdrop", false)):
+			continue
+		if int(building.get("cell_x", -99)) < 0 or int(building.get("cell_y", -99)) < 0:
+			continue
 		var dx: int = abs(int(building.get("cell_x", -99)) - cell.x)
 		var dy: int = abs(int(building.get("cell_y", -99)) - cell.y)
 		if dx <= 1 and dy <= 1:
@@ -436,7 +440,7 @@ func _find_free_cell_in_area(area_id: String, ignore_plot_index: int = -1) -> Ve
 		return ((a.x + a.y) % 2) < ((b.x + b.y) % 2)
 	)
 	for cell in candidates:
-		if not _cell_conflicts(cell, ignore_plot_index):
+		if not _cell_conflicts(cell, ignore_plot_index) and not _cell_blocked_by_scenery(cell):
 			return cell
 	return Vector2i(-1, -1)
 
@@ -1453,7 +1457,7 @@ func _refresh_header() -> void:
 
 func _refresh_farm() -> void:
 	if ui.has("farm_art"):
-		ui["farm_art"].set_farm_state(plots, buildings, unlocked_areas, selected_plot, selected_building_id, placement_mode, placement_area, animal_state)
+		ui["farm_art"].set_farm_state(plots, buildings, unlocked_areas, selected_plot, selected_building_id, placement_mode, placement_area, animal_state, settings)
 	if ui.has("cancel_placement"):
 		ui["cancel_placement"].visible = placement_mode != ""
 
@@ -2130,6 +2134,8 @@ func _load_game() -> void:
 		plots[i] = plot
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
+		if bool(building.get("backdrop", false)):
+			continue
 		if not building.has("cell_x") or not building.has("cell_y") or int(building.get("cell_x", -1)) < 0:
 			var target_area := str(building.get("area", "Home"))
 			var target_cell := _find_free_cell_in_area(target_area)
