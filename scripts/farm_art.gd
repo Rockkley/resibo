@@ -23,7 +23,8 @@ const STATIC_ENTITY_HOTSPOTS := {
 	"Dog": Rect2(1000, 620, 120, 105),
 	"Cow": Rect2(1070, 710, 225, 150),
 	"Chicken": Rect2(335, 640, 180, 115),
-	"Waterwheel": Rect2(1360, 420, 230, 245)
+	"Waterwheel": Rect2(1360, 420, 230, 245),
+	"Tree": Rect2(65, 575, 235, 285)
 }
 const GRID_ORIGIN := Vector2(800.0, 58.0)
 const GRID_STEP_X := 65.0
@@ -464,10 +465,24 @@ func _area_for_cell(cell: Vector2i) -> String:
 			return str(area_id)
 	return ""
 
+func _scenery_blockers() -> Array[Rect2]:
+	return [
+		Rect2(70, 145, 560, 420), Rect2(0, 340, 255, 290),
+		Rect2(650, 160, 330, 410), Rect2(980, 165, 355, 405),
+		Rect2(1345, 300, 245, 330), Rect2(1350, 130, 250, 750),
+		Rect2(675, 350, 250, 180), Rect2(480, 450, 250, 180),
+		Rect2(870, 450, 250, 180), Rect2(290, 560, 250, 180),
+		Rect2(675, 590, 250, 180), Rect2(1060, 585, 250, 180)
+	]
+
 func _cell_is_free(cell: Vector2i) -> bool:
 	var area_id := _area_for_cell(cell)
 	if area_id == "" or not bool(unlocked_areas.get(area_id, false)):
 		return false
+	var point := _grid_to_world(cell)
+	for blocker in _scenery_blockers():
+		if blocker.has_point(point):
+			return false
 	for plot in plots:
 		var dx: int = abs(int(plot.get("cell_x", -99)) - cell.x)
 		var dy: int = abs(int(plot.get("cell_y", -99)) - cell.y)
