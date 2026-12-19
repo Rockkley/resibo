@@ -139,7 +139,7 @@ var plots: Array = []
 var inventory: Dictionary = {}
 var buildings: Dictionary = {}
 var unlocked_areas: Dictionary = {"Home": true}
-var status_text := "Welcome to the homestead. Choose a plot and plant your first crop."
+var status_text := "Добро пожаловать на ферму. Выбери грядку и посади первую культуру."
 var ui: Dictionary = {}
 var tick_elapsed := 0.0
 var profiles: Array = []
@@ -949,22 +949,22 @@ func _build_restore_building_panel(content: VBoxContainer, building_id: String) 
 	var wood_cost := maxi(8, int(ceil(float(recipe["cost"]) / 100.0)))
 	_label(content, "This old workshop is part of the farm, but its equipment needs repairing. Restore it to unlock its production recipes.", 11)
 	_label(content, "Required level: " + str(recipe["level"]), 12)
-	_label(content, "Restoration cost: " + str(recipe["cost"]) + " coins and " + str(wood_cost) + " wood.", 12)
+	_label(content, "Восстановление стоит " + str(recipe["cost"]) + " монет и " + str(wood_cost) + " дерева.", 12)
 	var restore := _button(content, "RESTORE " + str(recipe["name"]).to_upper(), _restore_static_building.bind(building_id))
 	restore.custom_minimum_size.y = 44
 	restore.disabled = level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost
 
 func _build_resource_shop_panel(content: VBoxContainer) -> void:
 	_label(content, "Exchange farm resources. These are in-game trades, not real-money purchases.", 10)
-	var coins_to_wood := _button(content, "100 COINS  →  10 WOOD", _exchange_coins_for_wood)
+	var coins_to_wood := _button(content, "100 МОНЕТ  →  10 ДЕРЕВА", _exchange_coins_for_wood)
 	coins_to_wood.disabled = coins < 100
-	var coins_to_gems := _button(content, "500 COINS  →  2 GEMS", _exchange_coins_for_gems)
+	var coins_to_gems := _button(content, "500 МОНЕТ  →  2 КРИСТАЛЛА", _exchange_coins_for_gems)
 	coins_to_gems.disabled = coins < 500
-	var wood_to_coins := _button(content, "20 WOOD  →  60 COINS", _exchange_wood_for_coins)
+	var wood_to_coins := _button(content, "20 ДЕРЕВА  →  60 МОНЕТ", _exchange_wood_for_coins)
 	wood_to_coins.disabled = wood < 20
 	var speed_up := _button(content, "2 GEMS  →  SPEED UP SELECTED CROP OR WORKSHOP", _gem_speed_up)
 	speed_up.disabled = gems < 2 or not _has_selected_timer_to_speed_up()
-	_label(content, "Current balance: " + str(coins) + " coins · " + str(wood) + " wood · " + str(gems) + " gems", 10)
+	_label(content, "Баланс: " + str(coins) + " монет · " + str(wood) + " дерева · " + str(gems) + " кристаллов", 10)
 
 func _exchange_coins_for_wood() -> void:
 	if coins < 100:
