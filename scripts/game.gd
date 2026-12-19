@@ -18,11 +18,11 @@ const CROP_XP := {
 	"Sunflower": 22, "Grape": 25, "Moonberry": 35, "Crystalroot": 45
 }
 const TASKS := [
-	{"id": "plant_three", "title": "First furrows", "description": "Plant three crops on your farm.", "key": "planted", "target": 3, "coins": 80, "wood": 12, "xp": 45},
-	{"id": "harvest_five", "title": "First harvest", "description": "Harvest five crops from your garden beds.", "key": "harvested", "target": 5, "coins": 140, "wood": 20, "xp": 90},
-	{"id": "restore_mill", "title": "Turn the sails", "description": "Restore the old windmill.", "key": "restored", "target": 1, "coins": 170, "wood": 25, "xp": 110},
-	{"id": "make_two", "title": "Made by hand", "description": "Collect two finished workshop products.", "key": "produced", "target": 2, "coins": 230, "wood": 30, "xp": 150},
-	{"id": "sell_goods", "title": "A good market day", "description": "Sell five crops or finished products.", "key": "sold", "target": 5, "coins": 300, "wood": 35, "xp": 180}
+	{"id": "plant_three", "title": "Первые борозды", "description": "Посади три культуры на ферме.", "key": "planted", "target": 3, "coins": 80, "wood": 12, "xp": 45},
+	{"id": "harvest_five", "title": "Первый урожай", "description": "Собери пять культур с грядок.", "key": "harvested", "target": 5, "coins": 140, "wood": 20, "xp": 90},
+	{"id": "restore_mill", "title": "Запусти мельницу", "description": "Восстанови старую мельницу.", "key": "restored", "target": 1, "coins": 170, "wood": 25, "xp": 110},
+	{"id": "make_two", "title": "Ремесленные товары", "description": "Забери два готовых товара из мастерской.", "key": "produced", "target": 2, "coins": 230, "wood": 30, "xp": 150},
+	{"id": "sell_goods", "title": "Удачный торговый день", "description": "Продай пять культур или готовых товаров.", "key": "sold", "target": 5, "coins": 300, "wood": 35, "xp": 180}
 ]
 const PROFILE_INDEX_PATH := "user://profiles.json"
 const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
@@ -71,13 +71,13 @@ const RECIPES := {
 }
 
 const PRODUCT_NAMES := {
-	"Flour": "Wheat Flour", "Cornmeal": "Cornmeal", "Starch": "Potato Starch",
-	"Bread": "Fresh Bread", "BerryPie": "Berry Pie", "PumpkinLoaf": "Pumpkin Loaf",
-	"Jam": "Strawberry Jam", "GrapeJam": "Grape Jam", "MoonJam": "Moonberry Preserve",
-	"Oil": "Sunflower Oil", "PumpkinOil": "Pumpkin Seed Oil",
-	"Preserves": "Vegetable Preserves", "RootPickles": "Root Pickles", "FruitPreserves": "Fruit Preserves",
-	"Essence": "Moon Essence", "CrystalEssence": "Crystal Essence", "Serum": "Starlight Serum",
-	"Milk": "Fresh Milk", "Egg": "Farm Eggs", "Apple": "Apples"
+	"Flour": "Пшеничная мука", "Cornmeal": "Кукурузная мука", "Starch": "Картофельный крахмал",
+	"Bread": "Свежий хлеб", "BerryPie": "Ягодный пирог", "PumpkinLoaf": "Тыквенный хлеб",
+	"Jam": "Клубничное варенье", "GrapeJam": "Виноградное варенье", "MoonJam": "Лунное варенье",
+	"Oil": "Подсолнечное масло", "PumpkinOil": "Тыквенное масло",
+	"Preserves": "Овощные консервы", "RootPickles": "Маринованные корнеплоды", "FruitPreserves": "Фруктовые консервы",
+	"Essence": "Лунная эссенция", "CrystalEssence": "Кристальная эссенция", "Serum": "Звёздная сыворотка",
+	"Milk": "Молоко", "Egg": "Яйца", "Apple": "Яблоки"
 }
 
 const BUILDING_RECIPES := {
@@ -1018,13 +1018,13 @@ func _build_quests_panel(content: VBoxContainer) -> void:
 		progress_bar.show_percentage = false
 		progress_bar.custom_minimum_size.y = 9
 		body.add_child(progress_bar)
-		var claim := _button(body, "COLLECT REWARD" if not claimed_tasks.has(task_id) else "REWARD COLLECTED", _claim_task.bind(task_id))
+		var claim := _button(body, "ЗАБРАТЬ НАГРАДУ" if not claimed_tasks.has(task_id) else "НАГРАДА ПОЛУЧЕНА", _claim_task.bind(task_id))
 		claim.disabled = claimed_tasks.has(task_id) or progress < int(task["target"])
 
 func _build_achievements_panel(content: VBoxContainer) -> void:
 	_label(content, "Milestones earned by playing your farm. Progress updates automatically.", 11)
 	var milestones := [
-		{"title": "First harvest", "key": "harvested", "target": 1, "reward": "The first crop has been gathered."},
+		{"title": "Первый урожай", "key": "harvested", "target": 1, "reward": "The first crop has been gathered."},
 		{"title": "Experienced grower", "key": "harvested", "target": 10, "reward": "Ten crops harvested."},
 		{"title": "Master gardener", "key": "harvested", "target": 50, "reward": "Fifty crops harvested."},
 		{"title": "Restoration crew", "key": "restored", "target": 1, "reward": "A production building restored."},
@@ -1597,7 +1597,7 @@ func _build_plot_details(content: VBoxContainer) -> void:
 		_label(content, "This bed is empty. Choose seeds from the crop menu.", 12)
 		_button(content, "Choose seeds", _open_popup.bind("Seeds"))
 		return
-	var title := _label(content, "BED " + str(selected_plot + 1) + " · " + crop_id.to_upper(), 14)
+	var title := _label(content, "ГРЯДКА " + str(selected_plot + 1) + " · " + _crop_name(crop_id).to_upper(), 14)
 	title.add_theme_color_override("font_color", Color("#e9c17b"))
 	ui["plot_detail_info"] = _label(content, "", 12)
 	ui["plot_detail_action"] = _button(content, "", _act_on_selected_plot)
@@ -1611,18 +1611,18 @@ func _refresh_plot_panel() -> void:
 	var crop_id := str(plot.get("crop", ""))
 	if crop_id == "":
 		ui["plot_detail_info"].text = "Empty bed. Choose a seed to plant here."
-		ui["plot_detail_action"].text = "Choose seeds"
+		ui["plot_detail_action"].text = "Выбрать семена"
 		ui["plot_detail_action"].disabled = false
 		return
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))
 	if remaining == 0:
 		ui["plot_detail_info"].text = crop_id + " is fully grown and ready to harvest. Harvested crops are stored in your barn."
-		ui["plot_detail_action"].text = "HARVEST " + crop_id.to_upper()
+		ui["plot_detail_action"].text = "СОБРАТЬ " + _crop_name(crop_id).to_upper()
 		ui["plot_detail_action"].disabled = false
 	else:
 		var stage := "Seedling" if remaining > int(CROPS[crop_id]["seconds"]) * 0.66 else ("Growing" if remaining > 0 else "Mature")
 		ui["plot_detail_info"].text = stage + " · " + _format_time(remaining) + " until harvest. Growth continues while the game is closed."
-		ui["plot_detail_action"].text = "GROWING · " + _format_time(remaining)
+		ui["plot_detail_action"].text = "РАСТЁТ · " + _format_time(remaining)
 		ui["plot_detail_action"].disabled = true
 
 func _build_seed_list(content: VBoxContainer) -> void:
@@ -1695,7 +1695,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 			details.text = "LEVEL " + str(crop["level"])
 		if not affordable and unlocked:
 			details.text = "NEED " + str(crop["seed"]) + " COINS"
-		var choose := _button(card_body, "SELECTED" if selected else "SELECT", _preview_seed.bind(crop_id))
+		var choose := _button(card_body, "ВЫБРАНО" if selected else "ВЫБРАТЬ", _preview_seed.bind(crop_id))
 		choose.custom_minimum_size.y = 22
 		choose.add_theme_font_size_override("font_size", 8)
 		choose.disabled = not unlocked or not affordable
@@ -1713,9 +1713,9 @@ func _build_seed_list(content: VBoxContainer) -> void:
 	ui["seed_plant_button"].custom_minimum_size.y = 40
 
 	if crop_keys.size() > 6:
-		var more_caption := "SHOW FEWER SEEDS" if expanded else "MORE SEEDS · " + str(crop_keys.size() - 6) + " MORE CROPS"
+		var more_caption := "СКРЫТЬ ДОПОЛНИТЕЛЬНЫЕ" if expanded else "ЕЩЁ СЕМЕНА · " + str(crop_keys.size() - 6)
 		_button(content, more_caption, _toggle_seed_expansion)
-	_button(content, "Cancel", _close_popup)
+	_button(content, "Отмена", _close_popup)
 	_refresh_seed_selection()
 
 func _toggle_seed_expansion() -> void:
