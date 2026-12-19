@@ -3,7 +3,7 @@
 An original isometric 2D farming and production game for Android, built with Godot 4.3.
 
 ## Farm controls
-Drag to pan and pinch to zoom. Tap an empty bed to open the illustrated crop picker. Selecting a seed previews its price and growing time; planting happens only after pressing the confirmation button. Tap growing crops for their timer and mature crops to harvest. Tap a placed workshop to choose from its own recipe list.
+Drag to pan and pinch to zoom. The selected bed opens a contextual panel on the right. Empty beds show the selected seed, growing time, XP, sale value and seed price, plus separate actions to plant or open the crop catalog. Choosing a seed only changes the preview; planting requires a separate confirmation. Growing beds show their timer, mature beds can be harvested, and every placed workshop opens its own recipe list. The bottom navigation provides Seeds, Land, Workshops, Storage, Market and Profile.
 
 ## Land and construction
 Unlock additional parcels with land points earned by levelling up. Buy beds and production buildings using coins earned from sales. Choose the placement tile manually from highlighted free cells. The game blocks occupied and adjacent cells to prevent objects overlapping.
