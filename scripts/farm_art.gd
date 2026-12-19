@@ -3,12 +3,28 @@ extends Control
 signal plot_pressed(index: int)
 signal building_pressed(building_id: String)
 signal cell_pressed(cell: Vector2i, area_id: String)
+signal entity_pressed(entity_id: String)
 
-const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_background.svg")
+const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
 const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 
 const WORLD_SIZE := Vector2(1600.0, 900.0)
+const STATIC_BED_GROUND_POINTS := [Vector2(800, 516), Vector2(605, 594), Vector2(995, 594), Vector2(415, 699), Vector2(800, 729), Vector2(1180, 724)]
+const STATIC_BUILDING_HOTSPOTS := {
+	"Mill": Rect2(665, 160, 315, 410),
+	"Bakery": Rect2(990, 170, 340, 400),
+	"ArcaneStill": Rect2(1345, 300, 245, 330)
+}
+const STATIC_ENTITY_HOTSPOTS := {
+	"Farmhouse": Rect2(90, 145, 520, 420),
+	"Barn": Rect2(5, 340, 250, 290),
+	"Farmer": Rect2(900, 555, 115, 155),
+	"Dog": Rect2(1000, 620, 120, 105),
+	"Cow": Rect2(1070, 710, 225, 150),
+	"Chicken": Rect2(335, 640, 180, 115),
+	"Waterwheel": Rect2(1360, 420, 230, 245)
+}
 const GRID_ORIGIN := Vector2(800.0, 58.0)
 const GRID_STEP_X := 65.0
 const GRID_STEP_Y := 32.0
@@ -77,6 +93,7 @@ var mouse_dragged := false
 var touch_positions: Dictionary = {}
 var touch_origins: Dictionary = {}
 var touch_dragged: Dictionary = {}
+var animal_state: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -94,10 +111,11 @@ func _process(delta: float) -> void:
 		current_time = int(Time.get_unix_time_from_system())
 		queue_redraw()
 
-func set_farm_state(next_plots: Array, next_buildings: Dictionary, next_unlocked: Dictionary, selected: int, selected_building: String, mode: String, area_id: String) -> void:
+func set_farm_state(next_plots: Array, next_buildings: Dictionary, next_unlocked: Dictionary, selected: int, selected_building: String, mode: String, area_id: String, next_animals: Dictionary = {}) -> void:
 	plots = next_plots.duplicate(true)
 	buildings = next_buildings.duplicate(true)
 	unlocked_areas = next_unlocked.duplicate(true)
+	animal_state = next_animals.duplicate(true)
 	selected_index = selected
 	selected_building_id = selected_building
 	placement_mode = mode
@@ -159,7 +177,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#263e36"))
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 	draw_texture_rect(WORLD_TEXTURE, Rect2(Vector2.ZERO, WORLD_SIZE), false)
-	_draw_locked_zones()
+	# Construction cells only appear during an active placement action.
 	if placement_mode != "":
 		_draw_placement_grid()
 	_draw_world_objects()
@@ -167,15 +185,9 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _draw_locked_zones() -> void:
-	for area_id in AREA_BOUNDS.keys():
-		if bool(unlocked_areas.get(area_id, false)):
-			continue
-		var bounds: Rect2i = AREA_BOUNDS[area_id]
-		for row in range(bounds.position.y, bounds.position.y + bounds.size.y):
-			for col in range(bounds.position.x, bounds.position.x + bounds.size.x):
-				var center := _grid_to_world(Vector2i(col, row))
-				draw_colored_polygon(_diamond(center, TILE_WIDTH, TILE_HEIGHT), Color(0.035, 0.08, 0.07, 0.46))
-				draw_polyline(_closed_diamond(center, TILE_WIDTH, TILE_HEIGHT), Color(0.82, 0.72, 0.48, 0.16), 1.2, true)
+	# The full world illustration already communicates each parcel boundary.
+	# Avoid the oversized black diamond masks that obscured the previous map.
+	pass
 
 func _draw_placement_grid() -> void:
 	for cell in placement_valid_cells:
@@ -200,12 +212,12 @@ func _draw_world_objects() -> void:
 	var draw_items: Array[Dictionary] = []
 	for i in range(plots.size()):
 		var plot: Dictionary = plots[i]
-		if not plot.has("cell_x") or not plot.has("cell_y"):
-			continue
-		var pos := _grid_to_world(Vector2i(int(plot["cell_x"]), int(plot["cell_y"])))
+		var pos := _plot_world_position(plot, i)
 		draw_items.append({"kind": "plot", "index": i, "position": pos, "sort_y": pos.y})
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
+		if bool(building.get("backdrop", false)):
+			continue
 		if not building.has("cell_x") or not building.has("cell_y"):
 			continue
 		var pos := _grid_to_world(Vector2i(int(building["cell_x"]), int(building["cell_y"])))
@@ -217,19 +229,30 @@ func _draw_world_objects() -> void:
 		else:
 			_draw_building(str(item["id"]), Vector2(item["position"]))
 
+func _plot_world_position(plot: Dictionary, index: int) -> Vector2:
+	var slot := int(plot.get("slot", index))
+	if slot >= 0 and slot < STATIC_BED_GROUND_POINTS.size():
+		return STATIC_BED_GROUND_POINTS[slot]
+	if plot.has("cell_x") and plot.has("cell_y"):
+		return _grid_to_world(Vector2i(int(plot["cell_x"]), int(plot["cell_y"])))
+	return STATIC_BED_GROUND_POINTS[index % STATIC_BED_GROUND_POINTS.size()]
+
 func _sort_draw_items(a: Dictionary, b: Dictionary) -> bool:
 	return float(a["sort_y"]) < float(b["sort_y"])
 
 func _draw_plot(index: int, center: Vector2) -> void:
 	var plot: Dictionary = plots[index]
 	var crop_id := str(plot.get("crop", ""))
+	var slot := int(plot.get("slot", index))
 	if crop_id == "":
-		_draw_empty_bed(center)
+		# The six starting beds are painted into the background illustration.
+		if slot >= STATIC_BED_GROUND_POINTS.size():
+			_draw_empty_bed(center)
 	else:
 		_draw_crop(center, crop_id, plot, index)
 	if index == selected_index:
-		draw_colored_polygon(_diamond(center + Vector2(0, 28), 124, 62), Color(1.0, 0.83, 0.37, 0.11))
-		draw_polyline(_closed_diamond(center + Vector2(0, 28), 126, 64), Color("#ffe6a0"), 3.0, true)
+		draw_colored_polygon(_diamond(center + Vector2(0, -70), 236, 126), Color(1.0, 0.83, 0.37, 0.10))
+		draw_polyline(_closed_diamond(center + Vector2(0, -70), 240, 130), Color("#ffe6a0"), 4.0, true)
 
 func _draw_empty_bed(center: Vector2) -> void:
 	# Raised bed with visible soil, wooden side faces and corner joints.
@@ -253,21 +276,20 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
 	var source := Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
-	var bob := 0.0
-	# Sprite atlas frame includes the wooden bed and soil, so the plant grows from
-	# the same ground plane as the bed rather than hovering above it.
-	var destination := Rect2(center + Vector2(-66, -100 + bob), Vector2(132, 132))
+	var sway := sin(animation_time * 2.0 + float(index) * 0.8) * 1.4
+	# The complete crop-and-bed sprite is aligned to the actual bed's lower edge.
+	var destination := Rect2(center + Vector2(-110, -216 + sway), Vector2(220, 220))
 	draw_texture_rect_region(CROP_ATLAS, destination, source, Color.WHITE, false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	if remaining > 0:
 		var ratio := _growth_progress(plot, crop_id)
-		var bar_rect := Rect2(center + Vector2(-24, 8), Vector2(48, 4))
+		var bar_rect := Rect2(center + Vector2(-32, -10), Vector2(64, 5))
 		draw_rect(bar_rect, Color("#45372b"))
-		draw_rect(Rect2(bar_rect.position, Vector2(48.0 * ratio, 4)), Color("#8fc96a"))
+		draw_rect(Rect2(bar_rect.position, Vector2(64.0 * ratio, 5)), Color("#8fc96a"))
 	else:
-		var glow := 0.42 + sin(animation_time * 3.0 + index) * 0.12
-		draw_circle(center + Vector2(44, -73), 8, Color(1.0, 0.83, 0.4, glow))
-		draw_circle(center + Vector2(44, -73), 4, Color("#fff0b5"))
+		var glow := 0.45 + sin(animation_time * 3.0 + index) * 0.16
+		draw_circle(center + Vector2(76, -112), 13, Color(1.0, 0.83, 0.4, glow))
+		draw_circle(center + Vector2(76, -112), 5, Color("#fff0b5"))
 
 func _growth_stage(plot: Dictionary, crop_id: String) -> int:
 	var ratio := _growth_progress(plot, crop_id)
@@ -299,48 +321,125 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 		draw_polyline(_closed_diamond(center + Vector2(0, 28), 134, 68), Color("#ffe3a0"), 3.0, true)
 
 func _draw_world_ambience() -> void:
-	# Small ambient details are kept separate from the cached background texture.
-	for i in range(6):
-		var phase := animation_time * 0.65 + float(i) * 1.08
-		var water_point := Vector2(1420.0 + sin(phase) * 38.0, 560.0 + float(i) * 34.0)
-		draw_arc(water_point, 5.5 + sin(phase * 1.4) * 1.5, 0.15, 2.95, 12, Color(0.78, 1.0, 0.94, 0.28), 1.8)
-	for i in range(4):
-		var drift := fposmod(animation_time * 0.18 + float(i) * 0.25, 1.0)
-		var mote := Vector2(330.0 + float(i) * 260.0 + sin(animation_time + i) * 10.0, 270.0 - drift * 110.0)
-		draw_circle(mote, 2.2 + drift * 1.4, Color(1.0, 0.91, 0.63, 0.48 * (1.0 - drift)))
-	for building_id in buildings.keys():
-		var building: Dictionary = buildings[building_id]
-		if not bool(building.get("running", false)):
-			continue
-		var cell := Vector2i(int(building.get("cell_x", 0)), int(building.get("cell_y", 0)))
-		var origin := _grid_to_world(cell) + Vector2(28, -112)
-		for puff_index in range(3):
-			var phase := fposmod(animation_time * 0.38 + float(puff_index) * 0.33, 1.0)
-			var smoke := origin + Vector2(sin(animation_time * 1.4 + puff_index) * 4.0, -phase * 38.0)
-			draw_circle(smoke, 4.0 + phase * 6.0, Color(0.95, 0.96, 0.89, 0.18 * (1.0 - phase)))
+	# Rotating sails on the windmill tower and a working waterwheel.
+	_draw_rotor(Vector2(823, 266), 104, animation_time * 0.42, 10.0, 8.0, Color("#e8d1a0"), Color("#785538"))
+	_draw_waterwheel(Vector2(1465, 522), 76, animation_time * 0.34)
+	for i in range(9):
+		var phase := animation_time * 0.7 + float(i) * 0.77
+		var water_point := Vector2(1440.0 + sin(phase) * 28.0, 420.0 + float(i) * 38.0)
+		draw_arc(water_point, 7.0 + sin(phase * 1.5) * 2.0, 0.1, 2.8, 16, Color(0.82, 1.0, 0.95, 0.34), 2.0)
+	for light in [Vector2(1210, 400), Vector2(500, 365), Vector2(325, 290)]:
+		var flicker := 0.11 + (sin(animation_time * 5.1 + light.x) + 1.0) * 0.055
+		draw_circle(light, 32.0, Color(1.0, 0.63, 0.25, flicker))
+	for puff_index in range(4):
+		var phase := fposmod(animation_time * 0.27 + float(puff_index) * 0.25, 1.0)
+		var smoke := Vector2(1262 + sin(animation_time + puff_index) * 5.0, 205 - phase * 68.0)
+		draw_circle(smoke, 5.0 + phase * 7.0, Color(0.95, 0.94, 0.85, 0.18 * (1.0 - phase)))
+	_draw_farm_characters()
 
-func _draw_windmill_blades(hub: Vector2) -> void:
+func _draw_rotor(hub: Vector2, radius: float, rotation: float, blade_width: float, hub_radius: float, blade_color: Color, outline_color: Color) -> void:
 	for blade_index in range(4):
-		var angle := animation_time * 0.72 + float(blade_index) * TAU / 4.0
+		var angle := rotation + float(blade_index) * TAU / 4.0
 		var direction := Vector2(cos(angle), sin(angle))
 		var side := Vector2(-direction.y, direction.x)
-		var root := hub + direction * 7.0
-		var tip := hub + direction * 76.0
+		var root := hub + direction * hub_radius
+		var tip := hub + direction * radius
 		var blade := PackedVector2Array([
-			root - side * 5.0,
-			hub + direction * 23.0 - side * 8.0,
-			tip - side * 11.0,
-			tip + side * 11.0,
-			hub + direction * 23.0 + side * 8.0,
-			root + side * 5.0
+			root - side * blade_width * 0.6,
+			hub + direction * (radius * 0.42) - side * blade_width,
+			tip - side * blade_width * 1.25,
+			tip + side * blade_width * 1.25,
+			hub + direction * (radius * 0.42) + side * blade_width,
+			root + side * blade_width * 0.6
 		])
-		draw_colored_polygon(blade, Color("#e7d5ac"))
+		draw_colored_polygon(blade, blade_color)
 		var outline := blade.duplicate()
 		outline.append(outline[0])
-		draw_polyline(outline, Color("#765237"), 2.5, true)
-		draw_line(root, tip, Color("#9b7147"), 3.0, true)
-	draw_circle(hub, 10.0, Color("#d6ad6c"))
-	draw_circle(hub, 5.0, Color("#694b32"))
+		draw_polyline(outline, outline_color, 3.0, true)
+		draw_line(root, tip, outline_color, 4.0, true)
+	draw_circle(hub, hub_radius + 3.0, outline_color)
+	draw_circle(hub, hub_radius * 0.58, Color("#e4c18a"))
+
+func _draw_waterwheel(hub: Vector2, radius: float, rotation: float) -> void:
+	draw_circle(hub + Vector2(0, 9), radius + 13.0, Color(0.18, 0.25, 0.20, 0.22))
+	draw_circle(hub, radius, Color("#65432e"))
+	draw_arc(hub, radius, 0.0, TAU, 64, Color("#d2a36c"), 8.0, true)
+	for i in range(12):
+		var angle := rotation + float(i) * TAU / 12.0
+		var direction := Vector2(cos(angle), sin(angle))
+		var tangent := Vector2(-direction.y, direction.x)
+		var inner := hub + direction * 9.0
+		var outer := hub + direction * (radius - 7.0)
+		var blade := PackedVector2Array([inner - tangent * 8.0, outer - tangent * 12.0, outer + tangent * 12.0, inner + tangent * 8.0])
+		draw_colored_polygon(blade, Color("#a87748"))
+		var edge := blade.duplicate()
+		edge.append(edge[0])
+		draw_polyline(edge, Color("#5b3b29"), 3.0, true)
+	draw_circle(hub, 16, Color("#dfbb7a"))
+	draw_circle(hub, 7, Color("#62432e"))
+
+func _draw_farm_characters() -> void:
+	var farmer := Vector2(950, 655) + Vector2(0, sin(animation_time * 1.8) * 1.7)
+	draw_ellipse(farmer + Vector2(0, 12), Vector2(23, 8), Color(0.11, 0.18, 0.13, 0.23))
+	draw_line(farmer + Vector2(-7, -4), farmer + Vector2(-12, 24), Color("#51392d"), 8.0, true)
+	draw_line(farmer + Vector2(7, -4), farmer + Vector2(12, 24), Color("#51392d"), 8.0, true)
+	draw_line(farmer + Vector2(-12, 24), farmer + Vector2(-20, 28), Color("#40342d"), 6.0, true)
+	draw_line(farmer + Vector2(12, 24), farmer + Vector2(20, 28), Color("#40342d"), 6.0, true)
+	var coat := PackedVector2Array([farmer + Vector2(-18, -24), farmer + Vector2(16, -24), farmer + Vector2(21, 3), farmer + Vector2(0, 12), farmer + Vector2(-22, 3)])
+	draw_colored_polygon(coat, Color("#71503a"))
+	var coat_edge := coat.duplicate()
+	coat_edge.append(coat_edge[0])
+	draw_polyline(coat_edge, Color("#382d28"), 3.0, true)
+	draw_line(farmer + Vector2(-17, -15), farmer + Vector2(-31, 8), Color("#c08c5b"), 7.0, true)
+	draw_line(farmer + Vector2(16, -16), farmer + Vector2(28, 5), Color("#c08c5b"), 7.0, true)
+	draw_circle(farmer + Vector2(0, -38), 14, Color("#d6a070"))
+	draw_circle(farmer + Vector2(-5, -41), 4, Color("#4a3028"))
+	draw_circle(farmer + Vector2(6, -41), 4, Color("#4a3028"))
+	draw_colored_polygon(PackedVector2Array([farmer + Vector2(-18, -45), farmer + Vector2(-11, -62), farmer + Vector2(8, -65), farmer + Vector2(20, -48)]), Color("#39404a"))
+	draw_ellipse(farmer + Vector2(1, -60), Vector2(22, 6), Color("#39404a"))
+	var dog := Vector2(1032, 681) + Vector2(sin(animation_time * 1.1) * 4.0, sin(animation_time * 2.4) * 1.5)
+	draw_ellipse(dog + Vector2(0, 10), Vector2(27, 8), Color(0.1, 0.17, 0.12, 0.22))
+	draw_ellipse(dog + Vector2(0, -5), Vector2(28, 16), Color("#d7bd96"))
+	draw_ellipse(dog + Vector2(20, -16), Vector2(15, 13), Color("#ead9b9"))
+	draw_ellipse(dog + Vector2(18, -27), Vector2(11, 15), Color("#a57b53"))
+	draw_ellipse(dog + Vector2(25, -25), Vector2(10, 9), Color("#e5d5b6"))
+	draw_ellipse(dog + Vector2(31, -18), Vector2(5, 4), Color("#342923"))
+	draw_circle(dog + Vector2(29, -28), 2.0, Color("#302622"))
+	draw_line(dog + Vector2(-21, -6), dog + Vector2(-34, -18 + sin(animation_time * 5.0) * 5.0), Color("#d7bd96"), 5.0, true)
+	for leg in [-16.0, 4.0, 17.0]:
+		draw_line(dog + Vector2(leg, 5), dog + Vector2(leg - 3, 17), Color("#a47c54"), 4.0, true)
+	_draw_cow(Vector2(1200, 778), animation_time)
+	_draw_chicken(Vector2(425, 704), animation_time)
+	_draw_chicken(Vector2(485, 692), animation_time + 1.7)
+
+func _draw_cow(center: Vector2, time: float) -> void:
+	var nod := sin(time * 1.5) * 2.0
+	draw_ellipse(center + Vector2(0, 14), Vector2(62, 14), Color(0.10, 0.17, 0.12, 0.22))
+	draw_ellipse(center + Vector2(0, -4), Vector2(51, 28), Color("#e8dfc7"))
+	draw_ellipse(center + Vector2(-18, -12), Vector2(17, 17), Color("#725846"))
+	draw_ellipse(center + Vector2(22, 3), Vector2(14, 18), Color("#78604a"))
+	draw_ellipse(center + Vector2(43, -19 + nod), Vector2(20, 17), Color("#dfd3b9"))
+	draw_ellipse(center + Vector2(58, -11 + nod), Vector2(13, 10), Color("#d6b4a0"))
+	draw_ellipse(center + Vector2(66, -13 + nod), Vector2(4, 3), Color("#40302a"))
+	draw_ellipse(center + Vector2(37, -34 + nod), Vector2(7, 10), Color("#e8d9bc"))
+	draw_line(center + Vector2(-30, 8), center + Vector2(-34, 42), Color("#e2d4b8"), 7.0, true)
+	draw_line(center + Vector2(-4, 13), center + Vector2(-3, 44), Color("#e2d4b8"), 7.0, true)
+	draw_line(center + Vector2(25, 9), center + Vector2(25, 42), Color("#e2d4b8"), 7.0, true)
+	draw_line(center + Vector2(42, -2), center + Vector2(47, 33), Color("#e2d4b8"), 7.0, true)
+	draw_line(center + Vector2(-44, -15), center + Vector2(-58, -32 + sin(time * 3.0) * 5), Color("#5b4233"), 4.0, true)
+
+func _draw_chicken(center: Vector2, time: float) -> void:
+	var peck := maxf(0.0, sin(time * 3.5)) * 5.0
+	draw_ellipse(center + Vector2(0, 9), Vector2(19, 6), Color(0.1, 0.17, 0.12, 0.2))
+	draw_ellipse(center + Vector2(0, -2), Vector2(16, 12), Color("#eee4ca"))
+	draw_ellipse(center + Vector2(10, -13 + peck), Vector2(9, 8), Color("#f0e4ce"))
+	draw_colored_polygon(PackedVector2Array([center + Vector2(17, -13 + peck), center + Vector2(26, -10 + peck), center + Vector2(17, -7 + peck)]), Color("#d88d42"))
+	draw_circle(center + Vector2(12, -16 + peck), 1.7, Color("#3a2e28"))
+	draw_ellipse(center + Vector2(8, -23 + peck), Vector2(4, 6), Color("#c64c39"))
+	draw_line(center + Vector2(-6, 7), center + Vector2(-8, 16), Color("#b97a3e"), 2.5, true)
+	draw_line(center + Vector2(4, 7), center + Vector2(4, 16), Color("#b97a3e"), 2.5, true)
+
+
 
 func _grid_to_world(cell: Vector2i) -> Vector2:
 	return Vector2(
@@ -468,6 +567,46 @@ func _gui_input(event: InputEvent) -> void:
 		_zoom_at(event.position, event.factor)
 
 func _handle_tap(screen_point: Vector2) -> void:
+	var world_point := (screen_point - camera_offset) / zoom
+	for building_id in STATIC_BUILDING_HOTSPOTS.keys():
+		var bounds: Rect2 = STATIC_BUILDING_HOTSPOTS[building_id]
+		if bounds.has_point(world_point):
+			building_pressed.emit(str(building_id))
+			return
+	for entity_id in STATIC_ENTITY_HOTSPOTS.keys():
+		var bounds: Rect2 = STATIC_ENTITY_HOTSPOTS[entity_id]
+		if bounds.has_point(world_point):
+			entity_pressed.emit(str(entity_id))
+			return
+	for i in range(plots.size()):
+		var plot: Dictionary = plots[i]
+		var center := _plot_world_position(plot, i)
+		var bed_bounds := Rect2(center + Vector2(-122, -150), Vector2(244, 155))
+		if bed_bounds.has_point(world_point):
+			plot_pressed.emit(i)
+			return
+	for building_id in buildings.keys():
+		var building: Dictionary = buildings[building_id]
+		if bool(building.get("backdrop", false)):
+			continue
+		var cell := Vector2i(int(building.get("cell_x", -99)), int(building.get("cell_y", -99)))
+		var center := _grid_to_world(cell)
+		if Rect2(center + Vector2(-90, -165), Vector2(180, 190)).has_point(world_point):
+			building_pressed.emit(str(building_id))
+			return
+	if placement_mode != "":
+		var delta := world_point - GRID_ORIGIN
+		var u := delta.x / GRID_STEP_X
+		var v := delta.y / GRID_STEP_Y
+		var col := int(round((u + v) * 0.5))
+		var row := int(round((v - u) * 0.5))
+		var cell := Vector2i(col, row)
+		var area_id := _area_for_cell(cell)
+		if area_id != "" and _cell_is_free(cell):
+			cell_pressed.emit(cell, area_id)
+
+
+
 	var world_point := (screen_point - camera_offset) / zoom
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
