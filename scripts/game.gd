@@ -806,7 +806,7 @@ func _open_popup(kind: String) -> void:
 		"Build": "Строительство",
 		"Workshops": "Мастерские",
 		"Building": _building_title(selected_building_id),
-		"RestoreBuilding": "Restore " + _building_title(selected_building_id),
+		"RestoreBuilding": "Восстановить: " + _building_title(selected_building_id),
 		"Склад": "Инвентарь фермы",
 		"Рынок": "Рынок",
 		"Profile": "Профиль игрока",
@@ -1759,12 +1759,12 @@ func _build_seed_list(content: VBoxContainer) -> void:
 
 		var crop_name := _label(card_body, _crop_name(crop_id), 10)
 		crop_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var details := _label(card_body, _format_time(int(crop["seconds"])) + " · XP " + str(CROP_XP.get(crop_id, 1)) + " · " + str(crop["seed"]) + "c", 8)
+		var details := _label(card_body, _format_time(int(crop["seconds"])) + " · XP " + str(CROP_XP.get(crop_id, 1)) + " · " + str(crop["seed"]) + " мон.", 8)
 		details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if not unlocked:
-			details.text = "LEVEL " + str(crop["level"])
+			details.text = "УРОВЕНЬ " + str(crop["level"])
 		if not affordable and unlocked:
-			details.text = "NEED " + str(crop["seed"]) + " COINS"
+			details.text = "НУЖНО " + str(crop["seed"]) + " МОНЕТ"
 		var choose := _button(card_body, "ВЫБРАНО" if selected else "ВЫБРАТЬ", _preview_seed.bind(crop_id))
 		choose.custom_minimum_size.y = 22
 		choose.add_theme_font_size_override("font_size", 8)
@@ -1798,7 +1798,7 @@ func _refresh_seed_selection() -> void:
 	if not ui.has("seed_preview_info"):
 		return
 	var crop: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
-	ui["seed_preview_info"].text = _crop_name(selected_crop) + "  ·  рост " + _format_time(int(crop["seconds"])) + "  ·  XP +" + str(CROP_XP.get(selected_crop, 1)) + "  ·  sale " + str(crop["sell"]) + " coins  ·  seed " + str(crop["seed"]) + " coins.
+	ui["seed_preview_info"].text = _crop_name(selected_crop) + "  ·  рост " + _format_time(int(crop["seconds"])) + "  ·  XP +" + str(CROP_XP.get(selected_crop, 1)) + "  ·  продажа " + str(crop["sell"]) + " монет  ·  семена " + str(crop["seed"]) + " монет.
 	ui["seed_plant_button"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
 	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
 	var cards: Dictionary = ui.get("seed_card_buttons", {})
