@@ -24,8 +24,8 @@ const STATIC_ENTITY_HOTSPOTS := {
 	"Cow": Rect2(1070, 710, 225, 150),
 	"Chicken": Rect2(335, 640, 180, 115),
 	"Waterwheel": Rect2(1360, 420, 230, 245),
-	"Tree": Rect2(65, 575, 235, 285),
-	"Well": Rect2(145, 690, 210, 190)
+	"Tree": Rect2(22, 635, 205, 245),
+	"Well": Rect2(190, 620, 180, 165)
 }
 const GRID_ORIGIN := Vector2(600.0, 250.0)
 const GRID_STEP_X := 65.0
@@ -333,6 +333,11 @@ func _draw_world_ambience() -> void:
 	# Rotating sails on the windmill tower and a working waterwheel.
 	_draw_rotor(Vector2(823, 266), 104, animation_time * 0.42, 10.0, 8.0, Color("#e8d1a0"), Color("#785538"))
 	_draw_waterwheel(Vector2(1465, 522), 76, animation_time * 0.34)
+	_draw_well(Vector2(280, 705), animation_time)
+	_draw_orchard_fruit(Vector2(112, 748), animation_time)
+	_draw_fire_glow(Vector2(1240, 390), animation_time)
+	_draw_fire_glow(Vector2(1218, 423), animation_time + 0.7)
+	_draw_floating_pollen(animation_time)
 	for i in range(9):
 		var phase := animation_time * 0.7 + float(i) * 0.77
 		var water_point := Vector2(1440.0 + sin(phase) * 28.0, 420.0 + float(i) * 38.0)
@@ -345,6 +350,59 @@ func _draw_world_ambience() -> void:
 		var smoke := Vector2(1262 + sin(animation_time + puff_index) * 5.0, 205 - phase * 68.0)
 		draw_circle(smoke, 5.0 + phase * 7.0, Color(0.95, 0.94, 0.85, 0.18 * (1.0 - phase)))
 	_draw_farm_characters()
+
+func _draw_well(center: Vector2, time: float) -> void:
+	# A stone-lined well with a timber canopy, rope, crank and animated water.
+	_draw_ellipse(center + Vector2(0, 18), Vector2(76, 20), Color(0.08, 0.14, 0.10, 0.28))
+	draw_colored_polygon(_diamond(center + Vector2(0, 2), 118, 58), Color("#76654f"))
+	draw_colored_polygon(_diamond(center + Vector2(0, -8), 104, 48), Color("#a89b7f"))
+	draw_colored_polygon(_diamond(center + Vector2(0, -16), 88, 39), Color("#4c4034"))
+	draw_colored_polygon(_diamond(center + Vector2(0, -19), 74, 32), Color("#245a58"))
+	var ripple := fposmod(time * 0.42, 1.0)
+	draw_arc(center + Vector2(0, -19), 9.0 + ripple * 11.0, 0.0, TAU, 28, Color(0.55, 0.91, 0.84, 0.45 * (1.0 - ripple)), 2.0, true)
+	for stone_index in range(12):
+		var angle := float(stone_index) * TAU / 12.0
+		var p := center + Vector2(cos(angle) * 43.0, sin(angle) * 19.0 - 19.0)
+		var shade := Color("#b7a58a") if stone_index % 2 == 0 else Color("#887b67")
+		draw_colored_polygon(_diamond(p, 22, 14), shade)
+		draw_polyline(_closed_diamond(p, 22, 14), Color("#594c3e"), 1.5, true)
+	draw_line(center + Vector2(-42, -22), center + Vector2(-42, -106), Color("#68472f"), 9.0, true)
+	draw_line(center + Vector2(42, -22), center + Vector2(42, -106), Color("#68472f"), 9.0, true)
+	draw_line(center + Vector2(-48, -104), center + Vector2(48, -104), Color("#d0a36b"), 8.0, true)
+	draw_line(center + Vector2(-42, -111), center + Vector2(0, -137), Color("#765036"), 7.0, true)
+	draw_line(center + Vector2(42, -111), center + Vector2(0, -137), Color("#765036"), 7.0, true)
+	draw_colored_polygon(PackedVector2Array([center + Vector2(-55, -135), center + Vector2(0, -169), center + Vector2(55, -135), center + Vector2(0, -119)]), Color("#985d3b"))
+	draw_polyline(_closed_diamond(center + Vector2(0, -136), 110, 31), Color("#e0b476"), 5.0, true)
+	draw_line(center + Vector2(0, -137), center + Vector2(0, -31), Color("#49392c"), 2.5, true)
+	var bucket_y := -43.0 + sin(time * 1.1) * 1.5
+	draw_colored_polygon(PackedVector2Array([center + Vector2(-12, bucket_y), center + Vector2(12, bucket_y), center + Vector2(9, bucket_y + 20), center + Vector2(-9, bucket_y + 20)]), Color("#9b663c"))
+	draw_polyline(PackedVector2Array([center + Vector2(-12, bucket_y), center + Vector2(-9, bucket_y + 20), center + Vector2(9, bucket_y + 20), center + Vector2(12, bucket_y)]), Color("#e0b77c"), 2.0, true)
+	draw_line(center + Vector2(-13, bucket_y), center + Vector2(13, bucket_y), Color("#e8c58a"), 3.0, true)
+	var crank_angle := time * 0.4
+	var crank_end := center + Vector2(cos(crank_angle) * 28.0, -111.0 + sin(crank_angle) * 6.0)
+	draw_line(center + Vector2(0, -111), crank_end, Color("#d8b47a"), 5.0, true)
+	draw_circle(crank_end, 5.0, Color("#68452e"))
+
+func _draw_orchard_fruit(center: Vector2, time: float) -> void:
+	# Fruit is drawn over the orchard tree already painted into the world texture.
+	for fruit in [Vector2(-29, -55), Vector2(5, -76), Vector2(31, -50), Vector2(-3, -34), Vector2(19, -91)]:
+		var bob := sin(time * 1.3 + fruit.x * 0.1) * 1.2
+		draw_circle(center + fruit + Vector2(0, bob), 7.0, Color("#b72f32"))
+		draw_circle(center + fruit + Vector2(-2, -2 + bob), 2.0, Color("#f5a45f"))
+		draw_line(center + fruit + Vector2(0, -7 + bob), center + fruit + Vector2(2, -12 + bob), Color("#4e7a3e"), 2.0, true)
+
+func _draw_fire_glow(center: Vector2, time: float) -> void:
+	var pulse := 0.08 + (sin(time * 4.2) + 1.0) * 0.045
+	draw_circle(center, 38.0 + sin(time * 3.0) * 3.0, Color(1.0, 0.56, 0.18, pulse))
+	draw_circle(center, 18.0, Color(1.0, 0.77, 0.34, pulse * 0.75))
+
+func _draw_floating_pollen(time: float) -> void:
+	for i in range(18):
+		var phase := fposmod(time * 0.12 + float(i) * 0.071, 1.0)
+		var x := 250.0 + float((i * 137) % 1050) + sin(time * 0.55 + float(i)) * 12.0
+		var y := 185.0 + float((i * 83) % 560) - phase * 22.0
+		var alpha := 0.18 + 0.18 * (0.5 + 0.5 * sin(time * 1.7 + float(i)))
+		draw_circle(Vector2(x, y), 1.5 + float(i % 3) * 0.4, Color(1.0, 0.89, 0.59, alpha))
 
 func _draw_rotor(hub: Vector2, radius: float, rotation: float, blade_width: float, hub_radius: float, blade_color: Color, outline_color: Color) -> void:
 	for blade_index in range(4):
