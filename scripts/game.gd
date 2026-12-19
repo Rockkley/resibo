@@ -1124,7 +1124,7 @@ func _build_recipes_panel(content: VBoxContainer) -> void:
 		group.add_child(stack)
 		_label(stack, _building_title(str(building_id)), 13)
 		for recipe in BUILDING_RECIPES[building_id]:
-			_label(stack, str(recipe["name"]) + "  ·  " + _format_inputs(recipe["inputs"]) + "  →  " + str(recipe["product_name"]) + "  ·  " + _format_time(int(recipe["seconds"])), 10)
+			_label(stack, _product_name(str(recipe["product"])) + "  ·  " + _format_inputs(recipe["inputs"]) + "  →  " + _product_name(str(recipe["product"])) + "  ·  " + _format_time(int(recipe["seconds"])), 10)
 
 func _set_setting(key: String, value: bool) -> void:
 	settings[key] = value
@@ -1143,6 +1143,14 @@ func _open_building_popup(building_id: String) -> void:
 
 func _building_title(building_id: String) -> String:
 	return str(BUILDING_DISPLAY_NAMES.get(building_id, RECIPES.get(building_id, {}).get("name", "Мастерская")))
+
+func _product_name(product_id: String) -> String:
+	return str(PRODUCT_NAMES.get(product_id, product_id))
+
+func _item_name(item_id: String) -> String:
+	if CROPS.has(item_id):
+		return _crop_name(item_id)
+	return _product_name(item_id)
 
 func _crop_name(crop_id: String) -> String:
 	return str(CROP_DISPLAY_NAMES.get(crop_id, crop_id))
@@ -1793,20 +1801,20 @@ func _refresh_build_menu() -> void:
 	var list: VBoxContainer = ui["build_list"]
 	_clear_children(list)
 	_label(list, "Choose what to build, then tap a highlighted free tile on the farm. Existing landmark workshops can be restored in place.", 11)
-	_label(list, "GARDEN BEDS", 13)
+	_label(list, "ГРЯДКИ", 13)
 	for area in AREAS:
 		var area_id := str(area["id"])
 		if not bool(unlocked_areas.get(area_id, false)) or _beds_in_area(area_id) >= int(area["capacity"]):
 			continue
 		var price := _bed_cost(area_id)
-		var bed_button := _button(list, str(area["name"]) + " · Place garden bed · " + str(price) + " coins", _build_bed.bind(area_id))
+		var bed_button := _button(list, str(area["name"]) + " · Place garden bed · " + str(price) + " монет", _build_bed.bind(area_id))
 		bed_button.disabled = coins < price or wood < 8 or _find_free_cell_in_area(area_id) == Vector2i(-1, -1)
-	_label(list, "PRODUCTION BUILDINGS", 13)
+	_label(list, "ПРОИЗВОДСТВЕННЫЕ ЗДАНИЯ", 13)
 	for building_id in RECIPES.keys():
 		var recipe: Dictionary = RECIPES[building_id]
 		var built := buildings.has(building_id)
 		var is_landmark := BACKDROP_BUILDINGS.has(str(building_id))
-		var button_text := str(recipe["name"]) + " · " + ("OPEN" if built else ("RESTORE · " + str(recipe["cost"]) + " coins" if is_landmark else "BUY & PLACE · " + str(recipe["cost"]) + " coins"))
+		var button_text := _building_title(str(building_id)) + " · " + ("ОТКРЫТЬ" if built else ("ВОССТАНОВИТЬ · " + str(recipe["cost"]) + " монет" if is_landmark else "КУПИТЬ И РАЗМЕСТИТЬ · " + str(recipe["cost"]) + " монет"))
 		var action: Callable
 		if built:
 			action = _open_building_popup.bind(str(building_id))
@@ -1833,7 +1841,7 @@ func _refresh_workshops() -> void:
 			continue
 		var recipe: Dictionary = RECIPES[building_id]
 		var is_landmark := BACKDROP_BUILDINGS.has(str(building_id))
-		var label_text := ("RESTORE " if is_landmark else "BUY & PLACE ") + str(recipe["name"]) + " · " + str(recipe["cost"]) + " coins"
+		var label_text := ("ВОССТАНОВИТЬ " if is_landmark else "КУПИТЬ И РАЗМЕСТИТЬ ") + str(recipe["name"]) + " · " + str(recipe["cost"]) + " coins"
 		var action: Callable
 		if is_landmark:
 			action = _restore_static_building.bind(str(building_id))
@@ -1856,9 +1864,9 @@ func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 		var active_recipe := _get_building_recipe(building_id, active_id)
 		if active_recipe.is_empty():
 			active_recipe = BUILDING_RECIPES[building_id][0]
-		_label(content, "CURRENT BATCH: " + str(active_recipe["name"]) + " · " + _format_time(maxi(0, int(building.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))), 12)
+		_label(content, "ТЕКУЩАЯ ПАРТИЯ: " + _product_name(str(active_recipe["product"])) + " · " + _format_time(maxi(0, int(building.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))), 12)
 		if int(building.get("ready_at", 0)) <= int(Time.get_unix_time_from_system()):
-			_button(content, "COLLECT " + str(active_recipe["product_name"]), _claim_product.bind(building_id))
+			_button(content, "ЗАБРАТЬ " + _product_name(str(active_recipe["product"])), _claim_product.bind(building_id))
 		else:
 			var wait := _button(content, "PRODUCTION IN PROGRESS", func(): _open_building_popup(building_id))
 			wait.disabled = true
@@ -1873,7 +1881,7 @@ func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 			var body := VBoxContainer.new()
 			body.add_theme_constant_override("separation", 4)
 			card.add_child(body)
-			var heading := _label(body, str(recipe["name"]), 13)
+			var heading := _label(body, _product_name(str(recipe["product"])), 13)
 			heading.add_theme_color_override("font_color", Color("#f0d294"))
 			_label(body, _format_inputs(recipe["inputs"]) + "  →  " + str(recipe["product_name"]), 10)
 			_label(body, _format_time(int(recipe["seconds"])) + "  ·  Sale value " + str(recipe["value"]) + " coins", 10)
@@ -2010,7 +2018,7 @@ func _start_production(building_id: String, recipe_id: String = "") -> void:
 	building["ready_at"] = int(Time.get_unix_time_from_system()) + duration
 	building["active_recipe_id"] = str(recipe["id"])
 	buildings[building_id] = building
-	status_text = str(recipe["name"]) + " started in the " + _building_title(building_id) + ". It will finish in " + _format_time(duration) + "."
+	status_text = _product_name(str(recipe["product"])) + " запущено в здании «" + _building_title(building_id) + "» + ". It will finish in " + _format_time(duration) + "."
 	_save_game()
 	_refresh()
 
