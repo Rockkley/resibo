@@ -59,7 +59,8 @@ const PRODUCT_NAMES := {
 	"Jam": "Strawberry Jam", "GrapeJam": "Grape Jam", "MoonJam": "Moonberry Preserve",
 	"Oil": "Sunflower Oil", "PumpkinOil": "Pumpkin Seed Oil",
 	"Preserves": "Vegetable Preserves", "RootPickles": "Root Pickles", "FruitPreserves": "Fruit Preserves",
-	"Essence": "Moon Essence", "CrystalEssence": "Crystal Essence", "Serum": "Starlight Serum"
+	"Essence": "Moon Essence", "CrystalEssence": "Crystal Essence", "Serum": "Starlight Serum",
+	"Milk": "Fresh Milk", "Egg": "Farm Eggs", "Apple": "Apples"
 }
 
 const BUILDING_RECIPES := {
@@ -126,6 +127,7 @@ var placement_area := ""
 var pending_building_id := ""
 var selected_building_id := ""
 var selected_seed_preview := "Turnip"
+var selected_animal_id := ""
 var animal_state: Dictionary = {}
 var quest_progress: Dictionary = {}
 var claimed_tasks: Array = []
@@ -541,6 +543,7 @@ func _build_ui() -> void:
 	world.plot_pressed.connect(_on_plot_pressed)
 	world.building_pressed.connect(_on_building_pressed)
 	world.cell_pressed.connect(_on_cell_pressed)
+	world.entity_pressed.connect(_on_farm_entity_pressed)
 	add_child(world)
 	ui["farm_art"] = world
 
@@ -868,12 +871,214 @@ func _on_plot_pressed(index: int) -> void:
 	_refresh()
 
 func _on_building_pressed(building_id: String) -> void:
-	if not buildings.has(building_id):
+	if not RECIPES.has(building_id):
 		return
 	selected_building_id = building_id
+	if not buildings.has(building_id):
+		status_text = "This old workshop is waiting to be restored."
+		_open_popup("RestoreBuilding")
+		return
 	status_text = "Choose a recipe for the " + _building_title(building_id) + "."
 	_open_building_popup(building_id)
 	_refresh()
+
+func _on_farm_entity_pressed(entity_id: String) -> void:
+	match entity_id:
+		"Farmhouse", "Farmer":
+			_open_popup("Profile")
+		"Barn":
+			_open_popup("Storage")
+		"Dog", "Cow", "Chicken":
+			selected_animal_id = entity_id
+			_open_popup("Animal")
+		"Waterwheel":
+			_open_popup("Waterwheel")
+		"Tree":
+			_open_popup("Orchard")
+	_refresh()
+
+func _restore_static_building(building_id: String) -> void:
+	if not RECIPES.has(building_id) or buildings.has(building_id):
+		return
+	var definition: Dictionary = RECIPES[building_id]
+	var required_level := int(definition["level"])
+	var price := int(definition["cost"])
+	var wood_price := maxi(8, int(ceil(float(price) / 100.0)))
+	if level < required_level:
+		status_text = str(definition["name"]) + " unlocks at level " + str(required_level) + "."
+		_refresh()
+		return
+	if coins < price or wood < wood_price:
+		status_text = "Restoring " + str(definition["name"]) + " requires " + str(price) + " coins and " + str(wood_price) + " wood."
+		_refresh()
+		return
+	coins -= price
+	wood -= wood_price
+	var recipes: Array = BUILDING_RECIPES.get(building_id, [])
+	if recipes.is_empty():
+		return
+	buildings[building_id] = {
+		"level": 1,
+		"running": false,
+		"ready_at": 0,
+		"cell_x": -1,
+		"cell_y": -1,
+		"area": "Home",
+		"backdrop": true,
+		"active_recipe_id": str(recipes[0]["id"])
+	}
+	quest_progress["restored"] = int(quest_progress.get("restored", 0)) + 1
+	status_text = str(definition["name"]) + " restored. Tap the building to choose its recipes."
+	_save_game()
+	_open_building_popup(building_id)
+	_refresh()
+
+func _care_for_animal(action: String) -> void:
+	match selected_animal_id:
+		"Dog":
+			if action == "feed":
+				var carrots := int(inventory.get("Carrot", 0))
+				if carrots <= 0:
+					status_text = "The dog would love a carrot. Harvest one first."
+					_refresh()
+					return
+				inventory["Carrot"] = carrots - 1
+				animal_state["dog_happiness"] = mini(100, int(animal_state.get("dog_happiness", 70)) + 25)
+				status_text = "Rex enjoyed the carrot. Happiness increased."
+			else:
+				animal_state["dog_happiness"] = mini(100, int(animal_state.get("dog_happiness", 70)) + 5)
+				status_text = "You spent a moment with the dog. Happiness increased."
+		"Cow":
+			var now := int(Time.get_unix_time_from_system())
+			var ready_at := int(animal_state.get("cow_ready_at", 0))
+			if ready_at > now:
+				status_text = "The cow will have fresh milk in " + _format_time(ready_at - now) + "."
+				_refresh()
+				return
+			inventory["Milk"] = int(inventory.get("Milk", 0)) + 1
+			animal_state["cow_ready_at"] = now + 900
+			status_text = "Collected a bottle of fresh milk. It is now in storage."
+		"Chicken":
+			var now := int(Time.get_unix_time_from_system())
+			var ready_at := int(animal_state.get("hen_ready_at", 0))
+			if ready_at > now:
+				status_text = "The hens will lay another egg in " + _format_time(ready_at - now) + "."
+				_refresh()
+				return
+			inventory["Egg"] = int(inventory.get("Egg", 0)) + 2
+			animal_state["hen_ready_at"] = now + 900
+			status_text = "Collected two fresh eggs. They are now in storage."
+	_save_game()
+	_refresh()
+
+func _use_waterwheel() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	var last_used := int(animal_state.get("waterwheel_last_used", 0))
+	if now - last_used < 600:
+		status_text = "The waterwheel needs " + _format_time(600 - (now - last_used)) + " to build pressure again."
+		_refresh()
+		return
+	var watered := 0
+	for i in range(plots.size()):
+		var plot: Dictionary = plots[i]
+		if str(plot.get("crop", "")) == "" or int(plot.get("ready_at", 0)) <= now:
+			continue
+		plot["ready_at"] = maxi(now + 1, int(plot["ready_at"]) - 90)
+		plots[i] = plot
+		watered += 1
+	animal_state["waterwheel_last_used"] = now
+	status_text = "The waterwheel irrigated " + str(watered) + " growing beds. Their harvests are 90 seconds closer." if watered > 0 else "The channels are flowing, but no crops need watering yet."
+	_save_game()
+	_refresh()
+
+func _harvest_orchard_tree() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	var last_harvest := int(last_tree_harvest_at)
+	if now - last_harvest < 900:
+		status_text = "The orchard needs " + _format_time(900 - (now - last_harvest)) + " before more fruit is ready."
+		_refresh()
+		return
+	inventory["Apple"] = int(inventory.get("Apple", 0)) + 3
+	last_tree_harvest_at = now
+	status_text = "Collected three apples from the orchard."
+	_save_game()
+	_refresh()
+
+func _claim_daily_reward() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	if now - last_daily_reward_at < 86400:
+		status_text = "Your next daily gift is available in " + _format_time(86400 - (now - last_daily_reward_at)) + "."
+		_refresh()
+		return
+	last_daily_reward_at = now
+	coins += 100
+	wood += 20
+	gems += 2
+	status_text = "Daily farm gift collected: 100 coins, 20 wood and 2 gems."
+	_save_game()
+	_refresh()
+
+func _claim_mail_reward() -> void:
+	if mail_claimed:
+		status_text = "You have read all available letters."
+		_refresh()
+		return
+	mail_claimed = true
+	coins += 35
+	wood += 10
+	status_text = "Welcome letter reward collected: 35 coins and 10 wood."
+	_save_game()
+	_refresh()
+
+func _claim_neighbor_gift() -> void:
+	var now := int(Time.get_unix_time_from_system())
+	if now - last_neighbor_gift_at < 86400:
+		status_text = "Your neighbours will bring another gift in " + _format_time(86400 - (now - last_neighbor_gift_at)) + "."
+		_refresh()
+		return
+	last_neighbor_gift_at = now
+	coins += 25
+	wood += 5
+	status_text = "Your neighbours brought 25 coins and 5 wood."
+	_save_game()
+	_refresh()
+
+func _progress_task(key: String, amount: int = 1) -> void:
+	if not quest_progress.has(key):
+		quest_progress[key] = 0
+	quest_progress[key] = int(quest_progress[key]) + amount
+
+func _claim_task(task_id: String) -> void:
+	if claimed_tasks.has(task_id):
+		return
+	for task in TASKS:
+		if str(task["id"]) != task_id:
+			continue
+		var progress := int(quest_progress.get(str(task["key"]), 0))
+		if progress < int(task["target"]):
+			status_text = "Complete the task before collecting its reward."
+			_refresh()
+			return
+		claimed_tasks.append(task_id)
+		coins += int(task["coins"])
+		wood += int(task["wood"])
+		_add_xp(int(task["xp"]))
+		status_text = "Task complete: " + str(task["title"]) + ". Reward collected."
+		_save_game()
+		_refresh()
+		return
+
+func _add_xp(amount: int) -> void:
+	xp += amount
+	var gained := 0
+	while xp >= _xp_to_next():
+		xp -= _xp_to_next()
+		level += 1
+		estate_points += 1
+		gained += 1
+	if gained > 0:
+		status_text += " Level up! +" + str(gained) + " land point(s)."
+
 
 
 func _act_on_selected_plot() -> void:
@@ -915,6 +1120,7 @@ func _plant(index: int) -> void:
 	plot["ready_at"] = int(Time.get_unix_time_from_system()) + int(crop["seconds"])
 	plot["harvested"] = false
 	plots[index] = plot
+	_progress_task("planted")
 	selected_plot = index
 	status_text = selected_crop + " planted. Growth time: " + _format_time(int(crop["seconds"])) + "."
 	_save_game()
@@ -931,6 +1137,7 @@ func _harvest_plot(index: int) -> void:
 	if crop_id == "" or not _plot_ready(plot):
 		return
 	inventory[crop_id] = int(inventory.get(crop_id, 0)) + 1
+	_progress_task("harvested")
 	plot["crop"] = ""
 	plot["ready_at"] = 0
 	plot["harvested"] = false
@@ -989,7 +1196,7 @@ func _refresh_header() -> void:
 
 func _refresh_farm() -> void:
 	if ui.has("farm_art"):
-		ui["farm_art"].set_farm_state(plots, buildings, unlocked_areas, selected_plot, selected_building_id, placement_mode, placement_area)
+		ui["farm_art"].set_farm_state(plots, buildings, unlocked_areas, selected_plot, selected_building_id, placement_mode, placement_area, animal_state)
 	if ui.has("cancel_placement"):
 		ui["cancel_placement"].visible = placement_mode != ""
 
@@ -1409,6 +1616,7 @@ func _claim_product(building_id: String) -> void:
 	building["ready_at"] = 0
 	building["active_recipe_id"] = str(recipe["id"])
 	buildings[building_id] = building
+	_progress_task("produced", amount)
 	status_text = "Collected " + str(amount) + " " + str(recipe["product_name"]) + ". It is now in storage."
 	_save_game()
 	_refresh()
@@ -1498,6 +1706,12 @@ func _complete_sale(earned: int, count: int, item_name: String) -> void:
 	_save_game()
 
 func _product_price(product_id: String) -> int:
+	if product_id == "Milk":
+		return 90
+	if product_id == "Egg":
+		return 55
+	if product_id == "Apple":
+		return 40
 	for building_recipes in BUILDING_RECIPES.values():
 		for recipe in building_recipes:
 			if str(recipe["product"]) == product_id:
