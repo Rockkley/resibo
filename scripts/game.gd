@@ -2074,7 +2074,7 @@ func _refresh_market() -> void:
 			continue
 		var row := HBoxContainer.new()
 		list.add_child(row)
-		var info := _label(row, _crop_name(crop_id) + " × " + str(count) + "   ·   " str(int(CROPS[crop_id]["sell"]) * count) + " монет", 13)
+		var info := _label(row, _crop_name(crop_id) + " × " + str(count) + "   ·   " + str(int(CROPS[crop_id]["sell"]) * count) + " монет", 13)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_button(row, "Продать всё", _sell_crop.bind(crop_id))
 	_label(list, "ГОТОВЫЕ ТОВАРЫ", 14)
