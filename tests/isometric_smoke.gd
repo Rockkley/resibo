@@ -96,7 +96,9 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
-	relaunched.get("ui")["expand_seed_list"] = true
+	ui = relaunched.get("ui")
+	ui["expand_seed_list"] = true
+	relaunched.set("ui", ui)
 	relaunched.call("_open_popup", "Seeds")
 	await process_frame
 	ui = relaunched.get("ui")
@@ -114,7 +116,9 @@ func _run_smoke() -> void:
 			push_error("SMOKE: incorrect crop image or mature-stage region for " + crop_id)
 			quit(1)
 			return
-	relaunched.get("ui")["expand_seed_list"] = false
+	ui = relaunched.get("ui")
+	ui["expand_seed_list"] = false
+	relaunched.set("ui", ui)
 
 	var farm: Control = ui.get("farm_art")
 	farm.call("zoom_by", 1.12)
