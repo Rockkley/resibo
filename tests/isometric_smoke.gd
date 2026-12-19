@@ -59,6 +59,16 @@ func _run_smoke() -> void:
 		push_error("SMOKE: profile startup did not construct popup UI.")
 		quit(1)
 		return
+	var toolbar_buttons: Dictionary = ui.get("toolbar_buttons", {})
+	for tab_id in ["Seeds", "Land", "Workshops", "Storage", "Market", "Profile"]:
+		if not toolbar_buttons.has(tab_id):
+			push_error("SMOKE: reference navigation tab is missing: " + tab_id)
+			quit(1)
+			return
+	if str(ui.get("popup_kind", "")) != "Plot" or not bool(ui["popup_panel"].visible):
+		push_error("SMOKE: the selected garden-bed details panel was not visible at startup.")
+		quit(1)
+		return
 
 	for popup_name in ["Seeds", "Land", "Build", "Workshops", "Склад", "Рынок", "Profile"]:
 		relaunched.call("_open_popup", popup_name)
@@ -98,6 +108,27 @@ func _run_smoke() -> void:
 		return
 	relaunched.set("level", 2)
 	relaunched.call("_on_plot_pressed", 0)
+	ui = relaunched.get("ui")
+	if str(ui.get("popup_kind", "")) != "Plot":
+		push_error("SMOKE: tapping an empty bed did not open its contextual bed panel.")
+		quit(1)
+		return
+	var plot_plant_button: Button = ui.get("plot_detail_action")
+	if plot_plant_button == null or not plot_plant_button.text.begins_with("ПОСАДИТЬ"):
+		push_error("SMOKE: the empty-bed panel did not offer planting the selected seed.")
+		quit(1)
+		return
+	var change_seed_button: Button = ui.get("plot_detail_seed_button")
+	if change_seed_button == null:
+		push_error("SMOKE: the bed panel did not offer a seed-picker action.")
+		quit(1)
+		return
+	change_seed_button.emit_signal("pressed")
+	await process_frame
+	if str(relaunched.get("ui").get("popup_kind", "")) != "Seeds":
+		push_error("SMOKE: the bed panel's seed-picker button did not open the seed catalog.")
+		quit(1)
+		return
 	relaunched.call("_select_crop", "Carrot")
 	var plots: Array = relaunched.get("plots")
 	var first_plot: Dictionary = plots[0]
@@ -105,7 +136,14 @@ func _run_smoke() -> void:
 		push_error("SMOKE: choosing a seed planted it before confirmation.")
 		quit(1)
 		return
-	relaunched.call("_plant_selected_seed")
+	relaunched.call("_open_popup", "Plot")
+	ui = relaunched.get("ui")
+	plot_plant_button = ui.get("plot_detail_action")
+	if plot_plant_button == null or plot_plant_button.text != "ПОСАДИТЬ МОРКОВЬ":
+		push_error("SMOKE: the selected crop was not reflected in the bed planting action.")
+		quit(1)
+		return
+	plot_plant_button.emit_signal("pressed")
 	plots = relaunched.get("plots")
 	first_plot = plots[0]
 	if str(first_plot.get("crop", "")) != "Carrot":
