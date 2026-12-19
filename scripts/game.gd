@@ -483,7 +483,7 @@ func _begin_bed_placement(area_id: String) -> void:
 		_refresh()
 		return
 	if _find_free_cell_in_area(area_id) == Vector2i(-1, -1):
-		status_text = "There is no free construction space in this parcel."
+		status_text = "На этом участке нет свободного места для строительства."
 		_refresh()
 		return
 	placement_mode = "bed"
@@ -499,7 +499,7 @@ func _begin_building_placement(building_id: String) -> void:
 	var recipe: Dictionary = RECIPES[building_id]
 	var wood_cost := maxi(10, int(ceil(float(recipe["cost"]) / 150.0)))
 	if level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost:
-		status_text = "This building is locked or requires more coins and wood."
+		status_text = "Здание пока недоступно: нужен более высокий уровень, монеты и дерево."
 		_refresh()
 		return
 	var candidate_area := ""
@@ -516,7 +516,7 @@ func _begin_building_placement(building_id: String) -> void:
 	placement_area = ""
 	pending_building_id = building_id
 	_close_popup()
-	status_text = "Choose an empty tile on an unlocked parcel for the " + str(recipe["name"]) + "."
+	status_text = "Выбери свободную клетку на открытом участке для постройки: " + _building_title(building_id) + "."
 	_refresh()
 
 func _cancel_placement() -> void:
@@ -545,7 +545,7 @@ func _place_bed_at(cell: Vector2i, area_id: String) -> void:
 		return
 	var price := _bed_cost(area_id)
 	if coins < price or wood < 8:
-		status_text = "Not enough coins or wood to build this garden bed."
+		status_text = "Недостаточно монет или дерева для строительства грядки."
 		_cancel_placement()
 		return
 	coins -= price
@@ -565,7 +565,7 @@ func _place_building_at(cell: Vector2i, area_id: String) -> void:
 	var recipe: Dictionary = RECIPES[pending_building_id]
 	var wood_cost := maxi(10, int(ceil(float(recipe["cost"]) / 150.0)))
 	if coins < int(recipe["cost"]) or wood < wood_cost:
-		status_text = "Not enough coins or wood to build this workshop."
+		status_text = "Недостаточно монет или дерева для строительства мастерской."
 		_cancel_placement()
 		return
 	coins -= int(recipe["cost"])
@@ -947,10 +947,10 @@ func _build_restore_building_panel(content: VBoxContainer, building_id: String) 
 		return
 	var recipe: Dictionary = RECIPES[building_id]
 	var wood_cost := maxi(8, int(ceil(float(recipe["cost"]) / 100.0)))
-	_label(content, "This old workshop is part of the farm, but its equipment needs repairing. Restore it to unlock its production recipes.", 11)
-	_label(content, "Required level: " + str(recipe["level"]), 12)
+	_label(content, "Эта старая мастерская — часть фермы, но её оборудование требует ремонта. Восстанови здание, чтобы открыть рецепты производства.", 11)
+	_label(content, "Требуемый уровень: " + str(recipe["level"]), 12)
 	_label(content, "Восстановление стоит " + str(recipe["cost"]) + " монет и " + str(wood_cost) + " дерева.", 12)
-	var restore := _button(content, "RESTORE " + str(recipe["name"]).to_upper(), _restore_static_building.bind(building_id))
+	var restore := _button(content, "ВОССТАНОВИТЬ " + _building_title(building_id).to_upper(), _restore_static_building.bind(building_id))
 	restore.custom_minimum_size.y = 44
 	restore.disabled = level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost
 
@@ -971,7 +971,7 @@ func _exchange_coins_for_wood() -> void:
 		return
 	coins -= 100
 	wood += 10
-	status_text = "Exchanged 100 coins for 10 wood."
+	status_text = "Обменяно: 100 монет на 10 дерева."
 	_save_game()
 	_refresh()
 
@@ -980,7 +980,7 @@ func _exchange_coins_for_gems() -> void:
 		return
 	coins -= 500
 	gems += 2
-	status_text = "Exchanged 500 coins for 2 gems."
+	status_text = "Обменяно: 500 монет на 2 кристалла."
 	_save_game()
 	_refresh()
 
@@ -1024,7 +1024,7 @@ func _exchange_wood_for_coins() -> void:
 		return
 	wood -= 20
 	coins += 60
-	status_text = "Exchanged 20 wood for 60 coins."
+	status_text = "Обменяно: 20 дерева на 60 монет."
 	_save_game()
 	_refresh()
 
@@ -1204,7 +1204,7 @@ func _build_orchard_panel(content: VBoxContainer) -> void:
 	button.disabled = remaining > 0
 
 func _build_recipes_panel(content: VBoxContainer) -> void:
-	_label(content, "Recipes are grouped by the building that can make them. Restore or build the workshop, then tap it on the farm to start production.", 10)
+	_label(content, "Рецепты сгруппированы по мастерским. Восстанови или построй здание, затем нажми на него на ферме, чтобы запустить производство.", 10)
 	for building_id in BUILDING_RECIPES.keys():
 		var group := PanelContainer.new()
 		_skin_panel(group, Color("#795538"), Color("#c49a60"))
@@ -1373,7 +1373,7 @@ func _on_building_pressed(building_id: String) -> void:
 		return
 	selected_building_id = building_id
 	if not buildings.has(building_id):
-		status_text = "This old workshop is waiting to be restored."
+		status_text = "Эта старая мастерская ждёт восстановления."
 		_open_popup("RestoreBuilding")
 		return
 	status_text = "Choose a recipe for the " + _building_title(building_id) + "."
@@ -1405,11 +1405,11 @@ func _restore_static_building(building_id: String) -> void:
 	var price := int(definition["cost"])
 	var wood_price := maxi(8, int(ceil(float(price) / 100.0)))
 	if level < required_level:
-		status_text = str(definition["name"]) + " unlocks at level " + str(required_level) + "."
+		status_text = _building_title(building_id) + " откроется на уровне " + str(required_level) + "."
 		_refresh()
 		return
 	if coins < price or wood < wood_price:
-		status_text = "Restoring " + str(definition["name"]) + " requires " + str(price) + " coins and " + str(wood_price) + " wood."
+		status_text = "Для восстановления здания «" + _building_title(building_id) + "» нужно " + str(price) + " монет и " + str(wood_price) + " дерева."
 		_refresh()
 		return
 	coins -= price
@@ -1428,7 +1428,7 @@ func _restore_static_building(building_id: String) -> void:
 		"active_recipe_id": str(recipes[0]["id"])
 	}
 	quest_progress["restored"] = int(quest_progress.get("restored", 0)) + 1
-	status_text = str(definition["name"]) + " restored. Tap the building to choose its recipes."
+	status_text = _building_title(building_id) + " восстановлена. Нажми на неё, чтобы выбрать рецепт."
 	_save_game()
 	_open_building_popup(building_id)
 	_refresh()
@@ -1487,7 +1487,7 @@ func _use_waterwheel() -> void:
 		plots[i] = plot
 		watered += 1
 	animal_state["waterwheel_last_used"] = now
-	status_text = "The waterwheel irrigated " + str(watered) + " growing beds. Their harvests are 90 seconds closer." if watered > 0 else "The channels are flowing, but no crops need watering yet."
+	status_text = "Водяное колесо полило грядки: " + str(watered) + ". Урожай созреет на 90 секунд раньше." if watered > 0 else "Вода пошла по каналам, но пока ни одна культура не нуждается в поливе."
 	_save_game()
 	_refresh()
 
@@ -1495,12 +1495,12 @@ func _harvest_orchard_tree() -> void:
 	var now := int(Time.get_unix_time_from_system())
 	var last_harvest := int(last_tree_harvest_at)
 	if now - last_harvest < 900:
-		status_text = "The orchard needs " + _format_time(900 - (now - last_harvest)) + " before more fruit is ready."
+		status_text = "До следующего сбора яблок осталось " + _format_time(900 - (now - last_harvest)) + "."
 		_refresh()
 		return
 	inventory["Apple"] = int(inventory.get("Apple", 0)) + 3
 	last_tree_harvest_at = now
-	status_text = "Collected three apples from the orchard."
+	status_text = "Собрано три яблока в саду."
 	_save_game()
 	_refresh()
 
@@ -1514,7 +1514,7 @@ func _claim_daily_reward() -> void:
 	coins += 100
 	wood += 20
 	gems += 2
-	status_text = "Daily farm gift collected: 100 coins, 20 wood and 2 gems."
+	status_text = "Ежедневный подарок получен: 100 монет, 20 дерева и 2 кристалла."
 	_save_game()
 	_refresh()
 
@@ -1526,7 +1526,7 @@ func _claim_mail_reward() -> void:
 	mail_claimed = true
 	coins += 35
 	wood += 10
-	status_text = "Welcome letter reward collected: 35 coins and 10 wood."
+	status_text = "Награда из приветственного письма получена: 35 монет и 10 дерева."
 	_save_game()
 	_refresh()
 
@@ -1539,7 +1539,7 @@ func _claim_neighbor_gift() -> void:
 	last_neighbor_gift_at = now
 	coins += 25
 	wood += 5
-	status_text = "Your neighbours brought 25 coins and 5 wood."
+	status_text = "Соседи принесли 25 монет и 5 дерева."
 	_save_game()
 	_refresh()
 
@@ -1556,14 +1556,14 @@ func _claim_task(task_id: String) -> void:
 			continue
 		var progress := int(quest_progress.get(str(task["key"]), 0))
 		if progress < int(task["target"]):
-			status_text = "Complete the task before collecting its reward."
+			status_text = "Сначала выполни задание, чтобы забрать награду."
 			_refresh()
 			return
 		claimed_tasks.append(task_id)
 		coins += int(task["coins"])
 		wood += int(task["wood"])
 		_add_xp(int(task["xp"]))
-		status_text = "Task complete: " + str(task["title"]) + ". Reward collected."
+		status_text = "Задание выполнено: " + str(task["title"]) + ". Награда получена."
 		_save_game()
 		_refresh()
 		return
@@ -1601,17 +1601,17 @@ func _plant(index: int) -> void:
 		return
 	var crop: Dictionary = CROPS[selected_crop]
 	if int(crop["level"]) > level:
-		status_text = "You have not unlocked this crop yet."
+		status_text = "Эта культура пока не открыта."
 		_refresh()
 		return
 	var plot: Dictionary = plots[index]
 	if str(plot.get("crop", "")) != "":
-		status_text = "This bed is occupied. Harvest the crop first."
+		status_text = "Грядка занята. Сначала собери урожай."
 		_refresh()
 		return
 	var price := int(crop["seed"])
 	if coins < price:
-		status_text = "Not enough coins for seeds. You need " + str(price) + "."
+		status_text = "Недостаточно монет на семена. Нужно " + str(price) + "."
 		_refresh()
 		return
 	coins -= price
@@ -1622,7 +1622,7 @@ func _plant(index: int) -> void:
 	plots[index] = plot
 	_progress_task("planted")
 	selected_plot = index
-	status_text = selected_crop + " planted. Growth time: " + _format_time(int(crop["seconds"])) + "."
+	status_text = _crop_name(selected_crop) + " посажена. Время роста: " + _format_time(int(crop["seconds"])) + "."
 	_save_game()
 	_refresh()
 
@@ -1643,7 +1643,7 @@ func _harvest_plot(index: int) -> void:
 	plot["ready_at"] = 0
 	plot["harvested"] = false
 	plots[index] = plot
-	status_text = "Harvest collected: 1 " + crop_id + ". It is now in storage."
+	status_text = "Урожай собран: " + _crop_name(crop_id) + ". Он отправлен на склад."
 	_save_game()
 	_refresh()
 
@@ -2047,7 +2047,7 @@ func _refresh_storage() -> void:
 		var count := int(inventory.get(crop_id, 0))
 		if count > 0:
 			found = true
-			_label(list, crop_id + "   × " + str(count) + "   ·   Direct sale: " + str(int(CROPS[crop_id]["sell"]) * count) + " монет", 13)
+			_label(list, _crop_name(crop_id) + "   × " + str(count) + "   ·   Продажа: " + str(int(CROPS[crop_id]["sell"]) * count) + " монет", 13)
 	if not found:
 		_label(list, "На складе пока нет собранного урожая.", 11)
 	_label(list, "ГОТОВЫЕ ТОВАРЫ", 14)
@@ -2095,12 +2095,12 @@ func _unlock_area(area_id: String) -> void:
 	if area.is_empty() or bool(unlocked_areas.get(area_id, false)):
 		return
 	if level < int(area["level"]) or estate_points < int(area["points"]):
-		status_text = "You need level " + str(area["level"]) + " and " + str(area["points"]) + " land points to unlock this parcel."
+		status_text = "Для открытия участка нужен уровень " + str(area["level"]) + " и " + str(area["points"]) + " очков земли."
 		_refresh()
 		return
 	estate_points -= int(area["points"])
 	unlocked_areas[area_id] = true
-	status_text = str(area["name"]) + " unlocked. You can now choose where to place beds and workshops."
+	status_text = str(area["name"]) + " открыт. Теперь можно размещать грядки и мастерские."
 	_save_game()
 	_refresh()
 
@@ -2128,11 +2128,11 @@ func _start_production(building_id: String, recipe_id: String = "") -> void:
 		return
 	var building: Dictionary = buildings[building_id]
 	if bool(building.get("running", false)):
-		status_text = "This building is already producing."
+		status_text = "Это здание уже занято производством."
 		_refresh()
 		return
 	if not _has_inputs(recipe["inputs"]):
-		status_text = "Not enough ingredients. Required: " + _format_inputs(recipe["inputs"]) + "."
+		status_text = "Не хватает ингредиентов. Нужно: " + _format_inputs(recipe["inputs"]) + "."
 		_refresh()
 		return
 	for item_id in recipe["inputs"].keys():
@@ -2168,7 +2168,7 @@ func _claim_product(building_id: String) -> void:
 	building["active_recipe_id"] = str(recipe["id"])
 	buildings[building_id] = building
 	_progress_task("produced", amount)
-	status_text = "Collected " + str(amount) + " " + str(recipe["product_name"]) + ". It is now in storage."
+	status_text = "Получено: " + str(amount) + " × " + _product_name(str(recipe["product"])) + ". Товар отправлен на склад."
 	_save_game()
 	_refresh()
 
@@ -2192,13 +2192,13 @@ func _upgrade_building(building_id: String) -> void:
 	var building_level := int(building.get("level", 1))
 	var cost := int(RECIPES[building_id]["upgrade"]) * building_level
 	if building_level >= 3 or coins < cost or bool(building.get("running", false)):
-		status_text = "This workshop cannot be upgraded right now."
+		status_text = "Сейчас эту мастерскую нельзя улучшить."
 		_refresh()
 		return
 	coins -= cost
 	building["level"] = building_level + 1
 	buildings[building_id] = building
-	status_text = _building_title(building_id) + " upgraded to level " + str(building_level + 1) + "."
+	status_text = _building_title(building_id) + " улучшена до уровня " + str(building_level + 1) + "."
 	_save_game()
 	_refresh()
 
@@ -2212,7 +2212,7 @@ func _building_status(building_id: String) -> String:
 	if bool(building.get("running", false)):
 		var remaining := maxi(0, int(building.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))
 		if remaining <= 0:
-			return "Finished · collect " + product_name + " · Level " + str(building_level)
+			return "Готово · забери " + _product_name(product_name) + " · уровень " + str(building_level)
 		return "Making " + product_name + " · " + _format_time(remaining) + " left"
 	return "Idle · Level " + str(building_level) + " · choose a recipe"
 
@@ -2251,10 +2251,10 @@ func _complete_sale(earned: int, count: int, item_name: String) -> void:
 		xp -= _xp_to_next()
 		level += 1
 		levels_gained += 1
-	status_text = "Sold " + str(count) + " " + item_name + " for " + str(earned) + " coins. +" + str(gained_xp) + " XP."
+	status_text = "Продано: " + str(count) + " × " + item_name + " за " + str(earned) + " монет. +" + str(gained_xp) + " XP."
 	if levels_gained > 0:
 		estate_points += levels_gained
-		status_text += " Level up! New level: " + str(level) + ". +" + str(levels_gained) + " land points."
+		status_text += " Новый уровень: " + str(level) + ". +" + str(levels_gained) + " очков земли."
 	_save_game()
 
 func _product_price(product_id: String) -> int:
