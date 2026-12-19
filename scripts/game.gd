@@ -13,13 +13,16 @@ const TASKS := [
 const PROFILE_INDEX_PATH := "user://profiles.json"
 const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const AREA_GRID_BOUNDS := {
-	"Orchard": Rect2i(0, 2, 4, 4),
-	"Home": Rect2i(6, 4, 4, 4),
-	"Meadow": Rect2i(2, 8, 4, 4),
-	"Riverside": Rect2i(12, 6, 4, 4),
-	"Highlands": Rect2i(7, 0, 4, 4)
+	"Orchard": Rect2i(7, 9, 3, 3),
+	"Home": Rect2i(10, 8, 3, 3),
+	"Meadow": Rect2i(13, 5, 3, 3),
+	"Riverside": Rect2i(13, 2, 3, 3),
+	"Highlands": Rect2i(10, 1, 3, 3)
 }
-const HOME_START_CELLS := [Vector2i(6, 4), Vector2i(9, 4), Vector2i(6, 7), Vector2i(9, 7)]
+const GRID_ORIGIN := Vector2(600.0, 250.0)
+const GRID_STEP_X := 65.0
+const GRID_STEP_Y := 32.0
+const HOME_START_CELLS := [Vector2i(10, 8), Vector2i(12, 8), Vector2i(10, 9), Vector2i(12, 9), Vector2i(10, 10), Vector2i(12, 10)]
 
 const CROPS := {
 	"Turnip": {"name": "Turnip", "level": 1, "seed": 4, "sell": 18, "seconds": 120},
@@ -37,7 +40,7 @@ const CROPS := {
 }
 
 const AREAS := [
-	{"id": "Home", "name": "Homestead", "level": 1, "points": 0, "capacity": 4, "description": "Your first parcel. Place garden beds and production buildings on the open tiles."},
+	{"id": "Home", "name": "Homestead", "level": 1, "points": 0, "capacity": 6, "description": "Your first parcel. Place garden beds and production buildings on the open tiles."},
 	{"id": "Orchard", "name": "Old Orchard", "level": 3, "points": 2, "capacity": 4, "description": "A quiet parcel beside the old trees. Unlock it with estate points."},
 	{"id": "Meadow", "name": "Meadow", "level": 3, "points": 2, "capacity": 4, "description": "A sunny field with space for new beds and workshops."},
 	{"id": "Riverside", "name": "Riverside", "level": 6, "points": 4, "capacity": 4, "description": "Rich soil beside the water, ready for more ambitious production."},
@@ -392,7 +395,7 @@ func _area_cells(area_id: String) -> Array[Vector2i]:
 	return result
 
 func _cell_blocked_by_scenery(cell: Vector2i) -> bool:
-	var point := Vector2(800.0 + float(cell.x - cell.y) * 65.0, 58.0 + float(cell.x + cell.y) * 32.0)
+	var point := Vector2(GRID_ORIGIN.x + float(cell.x - cell.y) * GRID_STEP_X, GRID_ORIGIN.y + float(cell.x + cell.y) * GRID_STEP_Y)
 	var blockers := [
 		Rect2(70, 145, 560, 420), Rect2(0, 340, 255, 290),
 		Rect2(650, 160, 330, 410), Rect2(980, 165, 355, 405),
