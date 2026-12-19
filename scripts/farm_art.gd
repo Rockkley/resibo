@@ -24,7 +24,8 @@ const STATIC_ENTITY_HOTSPOTS := {
 	"Cow": Rect2(1070, 710, 225, 150),
 	"Chicken": Rect2(335, 640, 180, 115),
 	"Waterwheel": Rect2(1360, 420, 230, 245),
-	"Tree": Rect2(65, 575, 235, 285)
+	"Tree": Rect2(65, 575, 235, 285),
+	"Well": Rect2(145, 690, 210, 190)
 }
 const GRID_ORIGIN := Vector2(600.0, 250.0)
 const GRID_STEP_X := 65.0
