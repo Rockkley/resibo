@@ -1761,6 +1761,8 @@ func _refresh_plot_panel() -> void:
 		ui["plot_detail_seed_button"].visible = false
 
 func _crop_sprite_index(crop_id: String) -> int:
+	if CROP_BED_SPRITE_INDEX.has(crop_id):
+		return int(CROP_BED_SPRITE_INDEX[crop_id])
 	return int(CROP_SPRITE_INDEX.get(crop_id, 0))
 
 func _build_seed_list(content: VBoxContainer) -> void:
