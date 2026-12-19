@@ -602,7 +602,7 @@ func _build_ui() -> void:
 	header.offset_top = 6
 	header.offset_bottom = 62
 	header.z_index = 10
-	_skin_panel(header, Color("#493326"), Color("#d5a96b"))
+	_skin_panel(header, Color("#2e4437"), Color("#d5b777"))
 	add_child(header)
 	var header_row := HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 8)
@@ -651,7 +651,7 @@ func _build_ui() -> void:
 	]:
 		var chip := PanelContainer.new()
 		var chip_style := StyleBoxFlat.new()
-		chip_style.bg_color = Color("#604631")
+		chip_style.bg_color = Color("#496347")
 		chip_style.border_color = Color("#bc925a")
 		chip_style.set_border_width_all(1)
 		chip_style.set_corner_radius_all(8)
@@ -691,7 +691,7 @@ func _build_ui() -> void:
 	left_rail.offset_top = -132
 	left_rail.offset_bottom = 132
 	left_rail.z_index = 11
-	_skin_panel(left_rail, Color("#4b3427"), Color("#d2a76a"))
+	_skin_panel(left_rail, Color("#314a3a"), Color("#d2b273"))
 	add_child(left_rail)
 	var left_stack := VBoxContainer.new()
 	left_stack.add_theme_constant_override("separation", 7)
@@ -713,7 +713,7 @@ func _build_ui() -> void:
 	toolbar.offset_top = -68
 	toolbar.offset_bottom = -6
 	toolbar.z_index = 10
-	_skin_panel(toolbar, Color("#493326"), Color("#d5a96b"))
+	_skin_panel(toolbar, Color("#2d4436"), Color("#d5b777"))
 	add_child(toolbar)
 	var toolbar_row := HBoxContainer.new()
 	toolbar_row.add_theme_constant_override("separation", 7)
@@ -780,7 +780,7 @@ func _build_ui() -> void:
 	popup.offset_bottom = 250
 	popup.custom_minimum_size = Vector2(364, 500)
 	popup.z_index = 30
-	_skin_panel(popup, Color("#5a402d"), Color("#e2bb7a"))
+	_skin_panel(popup, Color("#334b3b"), Color("#e2c47e"))
 	popup.visible = false
 	add_child(popup)
 	ui["popup_panel"] = popup
@@ -1261,8 +1261,8 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	button.add_theme_constant_override("shadow_offset_x", 0)
 	button.add_theme_constant_override("shadow_offset_y", 1)
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#765438")
-	normal.border_color = Color("#d8b477")
+	normal.bg_color = Color("#4c6a4c")
+	normal.border_color = Color("#d8c07c")
 	normal.set_border_width_all(2)
 	normal.set_corner_radius_all(10)
 	normal.content_margin_left = 12
@@ -1274,12 +1274,12 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	normal.shadow_offset = Vector2(0, 2)
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate()
-	hover.bg_color = Color("#957046")
-	hover.border_color = Color("#f3d79b")
+	hover.bg_color = Color("#64845a")
+	hover.border_color = Color("#f4dfa0")
 	hover.shadow_size = 6
 	button.add_theme_stylebox_override("hover", hover)
 	var pressed := normal.duplicate()
-	pressed.bg_color = Color("#553a29")
+	pressed.bg_color = Color("#3b5940")
 	pressed.border_color = Color("#9b7849")
 	pressed.shadow_size = 1
 	pressed.shadow_offset = Vector2(0, 1)
@@ -1289,7 +1289,7 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	focus.set_border_width_all(3)
 	button.add_theme_stylebox_override("focus", focus)
 	var disabled := normal.duplicate()
-	disabled.bg_color = Color("#514437")
+	disabled.bg_color = Color("#435445")
 	disabled.border_color = Color("#6b725e")
 	disabled.shadow_size = 0
 	button.add_theme_stylebox_override("disabled", disabled)
@@ -1774,8 +1774,8 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		var card := PanelContainer.new()
 		var card_style := StyleBoxFlat.new()
 		var selected := crop_id == selected_crop
-		card_style.bg_color = Color("#8a6947") if selected else Color("#6e5138")
-		card_style.border_color = Color("#f2c86f") if selected else Color("#bd9560")
+		card_style.bg_color = Color("#657e55") if selected else Color("#405943")
+		card_style.border_color = Color("#f2d17d") if selected else Color("#9baa76")
 		card_style.set_border_width_all(3 if selected else 1)
 		card_style.set_corner_radius_all(10)
 		card_style.content_margin_left = 5
@@ -1816,7 +1816,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		ui["seed_card_panels"][crop_id] = card
 
 	var preview := PanelContainer.new()
-	_skin_panel(preview, Color("#755538"), Color("#d4b177"))
+	_skin_panel(preview, Color("#425b42"), Color("#d4b177"))
 	content.add_child(preview)
 	var preview_body := VBoxContainer.new()
 	preview_body.add_theme_constant_override("separation", 4)
@@ -1852,8 +1852,8 @@ func _refresh_seed_selection() -> void:
 		card_button.text = "ВЫБРАНО" if selected else "ВЫБРАТЬ"
 		var panel: PanelContainer = panels[crop_id]
 		var style := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-		style.bg_color = Color("#5a704b") if selected else Color("#79583a")
-		style.border_color = Color("#f1c978") if selected else Color("#a98a58")
+		style.bg_color = Color("#657e55") if selected else Color("#405943")
+		style.border_color = Color("#f1d38a") if selected else Color("#8da06d")
 		style.set_border_width_all(3 if selected else 1)
 		panel.add_theme_stylebox_override("panel", style)
 
