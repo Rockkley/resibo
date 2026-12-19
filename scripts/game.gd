@@ -915,6 +915,8 @@ func _build_resource_shop_panel(content: VBoxContainer) -> void:
 	coins_to_gems.disabled = coins < 500
 	var wood_to_coins := _button(content, "20 WOOD  →  60 COINS", _exchange_wood_for_coins)
 	wood_to_coins.disabled = wood < 20
+	var speed_up := _button(content, "2 GEMS  →  SPEED UP SELECTED CROP OR WORKSHOP", _gem_speed_up)
+	speed_up.disabled = gems < 2 or not _has_selected_timer_to_speed_up()
 	_label(content, "Current balance: " + str(coins) + " coins · " + str(wood) + " wood · " + str(gems) + " gems", 10)
 
 func _exchange_coins_for_wood() -> void:
@@ -934,6 +936,41 @@ func _exchange_coins_for_gems() -> void:
 	status_text = "Exchanged 500 coins for 2 gems."
 	_save_game()
 	_refresh()
+
+func _has_selected_timer_to_speed_up() -> bool:
+	if selected_plot >= 0 and selected_plot < plots.size():
+		var plot: Dictionary = plots[selected_plot]
+		if str(plot.get("crop", "")) != "" and int(plot.get("ready_at", 0)) > int(Time.get_unix_time_from_system()):
+			return true
+	if selected_building_id != "" and buildings.has(selected_building_id):
+		var building: Dictionary = buildings[selected_building_id]
+		if bool(building.get("running", false)) and int(building.get("ready_at", 0)) > int(Time.get_unix_time_from_system()):
+			return true
+	return false
+
+func _gem_speed_up() -> void:
+	if gems < 2 or not _has_selected_timer_to_speed_up():
+		return
+	var now := int(Time.get_unix_time_from_system())
+	if selected_plot >= 0 and selected_plot < plots.size():
+		var plot: Dictionary = plots[selected_plot]
+		if str(plot.get("crop", "")) != "" and int(plot.get("ready_at", 0)) > now:
+			plot["ready_at"] = maxi(now + 1, int(plot["ready_at"]) - 300)
+			plots[selected_plot] = plot
+			gems -= 2
+			status_text = "Spent 2 gems to speed up the selected crop by five minutes."
+			_save_game()
+			_refresh()
+			return
+	if selected_building_id != "" and buildings.has(selected_building_id):
+		var building: Dictionary = buildings[selected_building_id]
+		if bool(building.get("running", false)) and int(building.get("ready_at", 0)) > now:
+			building["ready_at"] = maxi(now + 1, int(building["ready_at"]) - 300)
+			buildings[selected_building_id] = building
+			gems -= 2
+			status_text = "Spent 2 gems to speed up production by five minutes."
+			_save_game()
+			_refresh()
 
 func _exchange_wood_for_coins() -> void:
 	if wood < 20:
