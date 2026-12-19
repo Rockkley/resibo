@@ -538,8 +538,8 @@ func _place_building_at(cell: Vector2i, area_id: String) -> void:
 func _build_ui() -> void:
 	var world := FarmArt.new()
 	world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	world.offset_top = 64
-	world.offset_bottom = -78
+	world.offset_top = 68
+	world.offset_bottom = -76
 	world.plot_pressed.connect(_on_plot_pressed)
 	world.building_pressed.connect(_on_building_pressed)
 	world.cell_pressed.connect(_on_cell_pressed)
@@ -547,48 +547,57 @@ func _build_ui() -> void:
 	add_child(world)
 	ui["farm_art"] = world
 
+	# Top HUD: player identity, level, XP and the four resource counters.
 	var header := PanelContainer.new()
 	header.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	header.offset_left = 10
-	header.offset_right = -10
-	header.offset_top = 7
-	header.offset_bottom = 57
+	header.offset_left = 8
+	header.offset_right = -8
+	header.offset_top = 6
+	header.offset_bottom = 62
 	header.z_index = 10
-	_skin_panel(header, Color("#2f473c"), Color("#d8b16e"))
+	_skin_panel(header, Color("#493326"), Color("#d5a96b"))
 	add_child(header)
 	var header_row := HBoxContainer.new()
-	header_row.add_theme_constant_override("separation", 12)
+	header_row.add_theme_constant_override("separation", 8)
 	header.add_child(header_row)
 
-	var identity := VBoxContainer.new()
-	identity.add_theme_constant_override("separation", 0)
+	var identity := HBoxContainer.new()
+	identity.add_theme_constant_override("separation", 7)
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(identity)
-	var title := _label(identity, "RUST & ROOTS", 20)
-	title.add_theme_color_override("font_color", Color("#f2d18c"))
-	var profile := _button(identity, profile_name + "  ▾", func(): _open_popup("Profile"))
-	profile.custom_minimum_size = Vector2(138, 21)
+	var avatar := _label(identity, "♟", 28)
+	avatar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	avatar.add_theme_color_override("font_color", Color("#f1d39d"))
+	var profile_stack := VBoxContainer.new()
+	profile_stack.add_theme_constant_override("separation", 0)
+	identity.add_child(profile_stack)
+	var title := _label(profile_stack, "RUST & ROOTS", 16)
+	title.add_theme_color_override("font_color", Color("#f0cf91"))
+	var profile := _button(profile_stack, profile_name + "  ✎", func(): _open_popup("Profile"))
+	profile.custom_minimum_size = Vector2(140, 20)
 	profile.add_theme_font_size_override("font_size", 10)
 	ui["profile_button"] = profile
 
 	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 7)
+	stats.add_theme_constant_override("separation", 6)
 	header_row.add_child(stats)
 	ui["stat_labels"] = {}
 	for stat in [
-		{"key": "level", "caption": "LEVEL " + str(level)},
+		{"key": "level", "caption": "LV " + str(level)},
 		{"key": "xp", "caption": "XP " + str(xp) + "/" + str(_xp_to_next())},
-		{"key": "coins", "caption": "COINS " + str(coins)},
-		{"key": "land", "caption": "LAND " + str(estate_points)}
+		{"key": "coins", "caption": "● " + str(coins)},
+		{"key": "wood", "caption": "▰ " + str(wood)},
+		{"key": "gems", "caption": "◆ " + str(gems)},
+		{"key": "land", "caption": "✦ " + str(estate_points)}
 	]:
 		var chip := PanelContainer.new()
 		var chip_style := StyleBoxFlat.new()
-		chip_style.bg_color = Color("#3b5144")
-		chip_style.border_color = Color("#a98a58")
+		chip_style.bg_color = Color("#604631")
+		chip_style.border_color = Color("#bc925a")
 		chip_style.set_border_width_all(1)
 		chip_style.set_corner_radius_all(8)
-		chip_style.content_margin_left = 9
-		chip_style.content_margin_right = 9
+		chip_style.content_margin_left = 8
+		chip_style.content_margin_right = 8
 		chip_style.content_margin_top = 3
 		chip_style.content_margin_bottom = 3
 		chip.add_theme_stylebox_override("panel", chip_style)
@@ -596,63 +605,100 @@ func _build_ui() -> void:
 		var chip_label := _label(chip, str(stat["caption"]), 10)
 		chip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		chip_label.add_theme_color_override("font_color", Color("#f1dfb6"))
+		chip_label.add_theme_color_override("font_color", Color("#f7e7ca"))
 		ui["stat_labels"][str(stat["key"])] = chip_label
 
+	var top_actions := HBoxContainer.new()
+	top_actions.add_theme_constant_override("separation", 4)
+	header_row.add_child(top_actions)
+	for action in [
+		{"caption": "✉", "popup": "Mail"},
+		{"caption": "♟♟", "popup": "Neighbors"},
+		{"caption": "⚙", "popup": "Settings"}
+	]:
+		var action_button := _button(top_actions, str(action["caption"]), _open_popup.bind(str(action["popup"])))
+		action_button.custom_minimum_size = Vector2(42, 40)
+		action_button.add_theme_font_size_override("font_size", 16)
+
+	# Left rail from the reference: tasks, map and achievements.
+	var left_rail := PanelContainer.new()
+	left_rail.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	left_rail.offset_left = 8
+	left_rail.offset_right = 86
+	left_rail.offset_top = -132
+	left_rail.offset_bottom = 132
+	left_rail.z_index = 11
+	_skin_panel(left_rail, Color("#4b3427"), Color("#d2a76a"))
+	add_child(left_rail)
+	var left_stack := VBoxContainer.new()
+	left_stack.add_theme_constant_override("separation", 7)
+	left_rail.add_child(left_stack)
+	for action in [
+		{"caption": "▤\nTASKS", "popup": "Quests"},
+		{"caption": "⌖\nMAP", "popup": "Map"},
+		{"caption": "★\nAWARDS", "popup": "Achievements"}
+	]:
+		var action_button := _button(left_stack, str(action["caption"]), _open_popup.bind(str(action["popup"])))
+		action_button.custom_minimum_size = Vector2(62, 62)
+		action_button.add_theme_font_size_override("font_size", 10)
+
+	# Bottom wood-and-leather action bar.
 	var toolbar := PanelContainer.new()
 	toolbar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	toolbar.offset_left = 10
-	toolbar.offset_right = -10
-	toolbar.offset_top = -70
-	toolbar.offset_bottom = -7
+	toolbar.offset_left = 8
+	toolbar.offset_right = -8
+	toolbar.offset_top = -68
+	toolbar.offset_bottom = -6
 	toolbar.z_index = 10
-	_skin_panel(toolbar, Color("#2f473c"), Color("#d8b16e"))
+	_skin_panel(toolbar, Color("#493326"), Color("#d5a96b"))
 	add_child(toolbar)
 	var toolbar_row := HBoxContainer.new()
-	toolbar_row.add_theme_constant_override("separation", 9)
+	toolbar_row.add_theme_constant_override("separation", 7)
 	toolbar_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	toolbar.add_child(toolbar_row)
 	for item in [
-		{"caption": "BUILD", "popup": "Build"},
-		{"caption": "LAND", "popup": "Land"},
-		{"caption": "STORAGE", "popup": "Storage"},
-		{"caption": "MARKET", "popup": "Market"},
-		{"caption": "WORKSHOPS", "popup": "Workshops"}
+		{"caption": "⚒  BUILD", "popup": "Build"},
+		{"caption": "▣  INVENTORY", "popup": "Storage"},
+		{"caption": "▧  RECIPES", "popup": "Recipes"},
+		{"caption": "▤  MARKET", "popup": "Market"},
+		{"caption": "♟  PROFILE", "popup": "Profile"}
 	]:
 		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
 		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nav_button.custom_minimum_size.y = 46
-		nav_button.add_theme_font_size_override("font_size", 12)
+		nav_button.custom_minimum_size.y = 43
+		nav_button.add_theme_font_size_override("font_size", 11)
 
 	var camera_controls := VBoxContainer.new()
 	camera_controls.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	camera_controls.offset_left = -53
-	camera_controls.offset_right = -9
-	camera_controls.offset_top = -72
-	camera_controls.offset_bottom = 30
-	camera_controls.z_index = 11
+	camera_controls.offset_left = -55
+	camera_controls.offset_right = -8
+	camera_controls.offset_top = -78
+	camera_controls.offset_bottom = 34
+	camera_controls.z_index = 12
 	camera_controls.add_theme_constant_override("separation", 5)
 	add_child(camera_controls)
-	var zoom_in := _button(camera_controls, "+", func(): ui["farm_art"].zoom_by(1.12))
-	zoom_in.custom_minimum_size = Vector2(42, 38)
-	var zoom_out := _button(camera_controls, "−", func(): ui["farm_art"].zoom_by(0.89))
-	zoom_out.custom_minimum_size = Vector2(42, 38)
-	var center := _button(camera_controls, "⌖", func(): ui["farm_art"].center_camera())
-	center.custom_minimum_size = Vector2(42, 38)
+	for item in [
+		{"caption": "+", "action": func(): ui["farm_art"].zoom_by(1.12)},
+		{"caption": "−", "action": func(): ui["farm_art"].zoom_by(0.89)},
+		{"caption": "⌖", "action": func(): ui["farm_art"].center_camera()}
+	]:
+		var camera_button := _button(camera_controls, str(item["caption"]), item["action"])
+		camera_button.custom_minimum_size = Vector2(42, 38)
+		camera_button.add_theme_font_size_override("font_size", 17)
 
 	ui["cancel_placement"] = _button(self, "CANCEL PLACEMENT", _cancel_placement)
 	ui["cancel_placement"].set_anchors_preset(Control.PRESET_TOP_LEFT)
-	ui["cancel_placement"].offset_left = 16
-	ui["cancel_placement"].offset_top = 75
-	ui["cancel_placement"].offset_right = 174
-	ui["cancel_placement"].offset_bottom = 113
+	ui["cancel_placement"].offset_left = 98
+	ui["cancel_placement"].offset_top = 74
+	ui["cancel_placement"].offset_right = 258
+	ui["cancel_placement"].offset_bottom = 112
 	ui["cancel_placement"].z_index = 16
 	ui["cancel_placement"].visible = false
 
 	ui["status"] = _label(self, "", 11)
 	ui["status"].set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	ui["status"].offset_left = 20
-	ui["status"].offset_right = -20
+	ui["status"].offset_left = 92
+	ui["status"].offset_right = -92
 	ui["status"].offset_top = -91
 	ui["status"].offset_bottom = -72
 	ui["status"].z_index = 12
@@ -661,13 +707,13 @@ func _build_ui() -> void:
 
 	var popup := PanelContainer.new()
 	popup.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	popup.offset_left = -424
-	popup.offset_right = -12
-	popup.offset_top = -228
-	popup.offset_bottom = 228
-	popup.custom_minimum_size = Vector2(412, 456)
+	popup.offset_left = -438
+	popup.offset_right = -94
+	popup.offset_top = -224
+	popup.offset_bottom = 224
+	popup.custom_minimum_size = Vector2(344, 448)
 	popup.z_index = 30
-	_skin_panel(popup, Color("#304a3d"), Color("#e3bd78"))
+	_skin_panel(popup, Color("#5a402d"), Color("#e2bb7a"))
 	popup.visible = false
 	add_child(popup)
 	ui["popup_panel"] = popup
@@ -687,28 +733,37 @@ func _open_popup(kind: String) -> void:
 	ui["popup_panel"].visible = true
 	var body: VBoxContainer = ui["popup_body"]
 	_clear_children(body)
-
 	var heading := HBoxContainer.new()
 	body.add_child(heading)
 	var title_text: String = str({
 		"Plot": "Garden bed",
 		"Seeds": "Choose seeds",
-		"Land": "Unlock land",
-		"Build": "Build on your land",
+		"Land": "Estate map",
+		"Map": "Estate map",
+		"Build": "Construction",
 		"Workshops": "Workshops",
 		"Building": _building_title(selected_building_id),
-		"Storage": "Farm storage",
+		"RestoreBuilding": "Restore " + _building_title(selected_building_id),
+		"Storage": "Farm inventory",
 		"Market": "Village market",
-		"Profile": "Farmer profile"
+		"Profile": "Farmer profile",
+		"Recipes": "Recipe book",
+		"Quests": "Farm tasks",
+		"Achievements": "Achievements",
+		"Mail": "Letters",
+		"Neighbors": "Village neighbours",
+		"Settings": "Game settings",
+		"Animal": selected_animal_id,
+		"Waterwheel": "Waterwheel",
+		"Orchard": "Orchard"
 	}.get(kind, kind))
-	var title := _label(heading, title_text, 17)
+	var title := _label(heading, title_text, 16)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override("font_color", Color("#f0cc83"))
+	title.add_theme_color_override("font_color", Color("#f4d49d"))
 	_button(heading, "×", _close_popup)
-
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size.y = 282
+	scroll.custom_minimum_size.y = 276
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 	var content := VBoxContainer.new()
@@ -721,7 +776,7 @@ func _open_popup(kind: String) -> void:
 			_build_seed_list(content)
 		"Plot":
 			_build_plot_details(content)
-		"Land":
+		"Land", "Map":
 			ui["land_list"] = content
 			_refresh_land()
 		"Build":
@@ -732,6 +787,8 @@ func _open_popup(kind: String) -> void:
 			_refresh_workshops()
 		"Building":
 			_build_building_menu(content, selected_building_id)
+		"RestoreBuilding":
+			_build_restore_building_panel(content, selected_building_id)
 		"Storage":
 			ui["storage_list"] = content
 			_refresh_storage()
@@ -739,22 +796,25 @@ func _open_popup(kind: String) -> void:
 			ui["market_list"] = content
 			_refresh_market()
 		"Profile":
-			_label(content, "Current farmer: " + profile_name + " · Level " + str(level), 12)
-			var editor := LineEdit.new()
-			editor.placeholder_text = "Farmer name"
-			editor.text = profile_name
-			content.add_child(editor)
-			ui["profile_edit"] = editor
-			_button(content, "Save profile name", _set_profile_name)
-			_button(content, "Create another player", _show_new_profile_form.bind(content))
-			_button(content, "Log out to profile selection", _logout_to_profiles)
-			_label(content, "OTHER PROFILES", 12)
-			for entry in profiles:
-				var profile_id := str(entry.get("id", ""))
-				if profile_id == active_profile_id:
-					continue
-				var profile_button := _button(content, str(entry.get("name", "Farmer")) + " · Level " + str(entry.get("level", 1)), _start_profile.bind(profile_id))
-				profile_button.custom_minimum_size.y = 38
+			_build_profile_panel(content)
+		"Recipes":
+			_build_recipes_panel(content)
+		"Quests":
+			_build_quests_panel(content)
+		"Achievements":
+			_build_achievements_panel(content)
+		"Mail":
+			_build_mail_panel(content)
+		"Neighbors":
+			_build_neighbors_panel(content)
+		"Settings":
+			_build_settings_panel(content)
+		"Animal":
+			_build_animal_panel(content)
+		"Waterwheel":
+			_build_waterwheel_panel(content)
+		"Orchard":
+			_build_orchard_panel(content)
 
 	var panel: PanelContainer = ui["popup_panel"]
 	panel.scale = Vector2(0.96, 0.96)
@@ -764,6 +824,180 @@ func _open_popup(kind: String) -> void:
 	popup_tween.set_parallel(true)
 	popup_tween.tween_property(panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	popup_tween.tween_property(panel, "modulate:a", 1.0, 0.16)
+
+func _build_profile_panel(content: VBoxContainer) -> void:
+	_label(content, "Current farmer: " + profile_name + " · Level " + str(level), 12)
+	var editor := LineEdit.new()
+	editor.placeholder_text = "Farmer name"
+	editor.text = profile_name
+	content.add_child(editor)
+	ui["profile_edit"] = editor
+	_button(content, "Save profile name", _set_profile_name)
+	_button(content, "Daily farm gift", _claim_daily_reward)
+	_button(content, "Create another player", _show_new_profile_form.bind(content))
+	_button(content, "Log out to profile selection", _logout_to_profiles)
+	_label(content, "OTHER PROFILES", 12)
+	for entry in profiles:
+		var profile_id := str(entry.get("id", ""))
+		if profile_id == active_profile_id:
+			continue
+		var profile_button := _button(content, str(entry.get("name", "Farmer")) + " · Level " + str(entry.get("level", 1)), _start_profile.bind(profile_id))
+		profile_button.custom_minimum_size.y = 38
+
+func _build_restore_building_panel(content: VBoxContainer, building_id: String) -> void:
+	if buildings.has(building_id):
+		_build_building_menu(content, building_id)
+		return
+	var recipe: Dictionary = RECIPES[building_id]
+	var wood_cost := maxi(8, int(ceil(float(recipe["cost"]) / 100.0)))
+	_label(content, "This old workshop is part of the farm, but its equipment needs repairing. Restore it to unlock its production recipes.", 11)
+	_label(content, "Required level: " + str(recipe["level"]), 12)
+	_label(content, "Restoration cost: " + str(recipe["cost"]) + " coins and " + str(wood_cost) + " wood.", 12)
+	var restore := _button(content, "RESTORE " + str(recipe["name"]).to_upper(), _restore_static_building.bind(building_id))
+	restore.custom_minimum_size.y = 44
+	restore.disabled = level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost
+
+func _build_quests_panel(content: VBoxContainer) -> void:
+	_label(content, "Complete farm work to earn coins, building materials and XP.", 11)
+	for task in TASKS:
+		var task_id := str(task["id"])
+		var key := str(task["key"])
+		var progress := mini(int(task["target"]), int(quest_progress.get(key, 0)))
+		var card := PanelContainer.new()
+		_skin_panel(card, Color("#6b5037"), Color("#c49a60"))
+		content.add_child(card)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override("separation", 4)
+		card.add_child(body)
+		var heading := _label(body, str(task["title"]), 13)
+		heading.add_theme_color_override("font_color", Color("#f6d59a"))
+		_label(body, str(task["description"]), 10)
+		_label(body, str(progress) + " / " + str(task["target"]) + "  ·  Reward: " + str(task["coins"]) + " coins, " + str(task["wood"]) + " wood, " + str(task["xp"]) + " XP", 10)
+		var progress_bar := ProgressBar.new()
+		progress_bar.min_value = 0
+		progress_bar.max_value = int(task["target"])
+		progress_bar.value = progress
+		progress_bar.show_percentage = false
+		progress_bar.custom_minimum_size.y = 9
+		body.add_child(progress_bar)
+		var claim := _button(body, "COLLECT REWARD" if not claimed_tasks.has(task_id) else "REWARD COLLECTED", _claim_task.bind(task_id))
+		claim.disabled = claimed_tasks.has(task_id) or progress < int(task["target"])
+
+func _build_achievements_panel(content: VBoxContainer) -> void:
+	_label(content, "Milestones earned by playing your farm. Progress updates automatically.", 11)
+	var milestones := [
+		{"title": "First harvest", "key": "harvested", "target": 1, "reward": "The first crop has been gathered."},
+		{"title": "Experienced grower", "key": "harvested", "target": 10, "reward": "Ten crops harvested."},
+		{"title": "Master gardener", "key": "harvested", "target": 50, "reward": "Fifty crops harvested."},
+		{"title": "Restoration crew", "key": "restored", "target": 1, "reward": "A production building restored."},
+		{"title": "Artisan", "key": "produced", "target": 10, "reward": "Ten finished goods collected."},
+		{"title": "Market regular", "key": "sold", "target": 25, "reward": "Twenty-five items sold."}
+	]
+	for item in milestones:
+		var progress := mini(int(item["target"]), int(quest_progress.get(str(item["key"]), 0)))
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		content.add_child(line)
+		var info := _label(line, str(item["title"]) + "  ·  " + str(progress) + "/" + str(item["target"]), 12)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var status := _label(line, "★" if progress >= int(item["target"]) else "…", 16)
+		status.add_theme_color_override("font_color", Color("#eac77f") if progress >= int(item["target"]) else Color("#a9987a"))
+		_label(content, str(item["reward"]), 9)
+
+func _build_mail_panel(content: VBoxContainer) -> void:
+	_label(content, "Letters from the village and farm notices appear here.", 11)
+	var card := PanelContainer.new()
+	_skin_panel(card, Color("#6b5037"), Color("#c49a60"))
+	content.add_child(card)
+	var body := VBoxContainer.new()
+	card.add_child(body)
+	_label(body, "A welcome from the old neighbours", 13)
+	_label(body, "The farm is glad to have a new keeper. Start with the garden beds and the old workshops will slowly come back to life.", 10)
+	var claim := _button(body, "COLLECT 35 COINS + 10 WOOD" if not mail_claimed else "LETTER REWARD COLLECTED", _claim_mail_reward)
+	claim.disabled = mail_claimed
+
+func _build_neighbors_panel(content: VBoxContainer) -> void:
+	_label(content, "The villagers are local farm neighbours. They visit with small gifts; this panel works offline and does not pretend to be online multiplayer.", 10)
+	for person in [
+		{"name": "Mara", "role": "Orchard keeper", "gift": "Fruit-growing advice"},
+		{"name": "Tomas", "role": "Millwright", "gift": "A few spare timber planks"},
+		{"name": "Lina", "role": "Market baker", "gift": "A village market tip"}
+	]:
+		var row := PanelContainer.new()
+		_skin_panel(row, Color("#6b5037"), Color("#c49a60"))
+		content.add_child(row)
+		var stack := VBoxContainer.new()
+		row.add_child(stack)
+		_label(stack, str(person["name"]) + " · " + str(person["role"]), 12)
+		_label(stack, str(person["gift"]), 10)
+	_button(content, "ACCEPT NEIGHBOUR GIFT · 25 COINS + 5 WOOD", _claim_neighbor_gift).disabled = int(Time.get_unix_time_from_system()) - last_neighbor_gift_at < 86400
+
+func _build_settings_panel(content: VBoxContainer) -> void:
+	_label(content, "Farm display and comfort settings.", 11)
+	var reduced := CheckButton.new()
+	reduced.text = "Reduce ambient animation"
+	reduced.button_pressed = bool(settings.get("reduce_animations", false))
+	reduced.toggled.connect(func(value: bool): _set_setting("reduce_animations", value))
+	content.add_child(reduced)
+	var grid := CheckButton.new()
+	grid.text = "Show construction grid while placing"
+	grid.button_pressed = bool(settings.get("show_build_grid", true))
+	grid.toggled.connect(func(value: bool): _set_setting("show_build_grid", value))
+	content.add_child(grid)
+	_button(content, "Save farm now", _save_and_confirm)
+
+func _build_animal_panel(content: VBoxContainer) -> void:
+	match selected_animal_id:
+		"Dog":
+			var happiness := int(animal_state.get("dog_happiness", 70))
+			_label(content, "Rex · farm dog", 14)
+			_label(content, "Happiness: " + str(happiness) + " / 100. Pet him or feed him a carrot.", 11)
+			_button(content, "PET REX", _care_for_animal.bind("pet"))
+			var feed := _button(content, "FEED 1 CARROT", _care_for_animal.bind("feed"))
+			feed.disabled = int(inventory.get("Carrot", 0)) <= 0
+		"Cow":
+			_label(content, "Dairy cow · produces milk for the market.", 12)
+			var remaining := maxi(0, int(animal_state.get("cow_ready_at", 0)) - int(Time.get_unix_time_from_system()))
+			_button(content, "COLLECT MILK" if remaining == 0 else "MILK READY IN " + _format_time(remaining), _care_for_animal.bind("collect")).disabled = remaining > 0
+		"Chicken":
+			_label(content, "The hens lay two eggs at a time.", 12)
+			var remaining := maxi(0, int(animal_state.get("hen_ready_at", 0)) - int(Time.get_unix_time_from_system()))
+			_button(content, "COLLECT 2 EGGS" if remaining == 0 else "EGGS READY IN " + _format_time(remaining), _care_for_animal.bind("collect")).disabled = remaining > 0
+
+func _build_waterwheel_panel(content: VBoxContainer) -> void:
+	_label(content, "The river turns the old wheel. Its channels can irrigate growing crops and shorten their remaining time.", 11)
+	var remaining := maxi(0, 600 - (int(Time.get_unix_time_from_system()) - int(animal_state.get("waterwheel_last_used", 0))))
+	var button := _button(content, "IRRIGATE ALL GROWING BEDS" if remaining == 0 else "WATERWHEEL RECHARGES IN " + _format_time(remaining), _use_waterwheel)
+	button.disabled = remaining > 0
+
+func _build_orchard_panel(content: VBoxContainer) -> void:
+	_label(content, "Fruit trees grow independently of the garden beds. Return after the harvest cycle to collect apples.", 11)
+	var remaining := maxi(0, 900 - (int(Time.get_unix_time_from_system()) - last_tree_harvest_at))
+	var button := _button(content, "HARVEST 3 APPLES" if remaining == 0 else "FRUIT READY IN " + _format_time(remaining), _harvest_orchard_tree)
+	button.disabled = remaining > 0
+
+func _build_recipes_panel(content: VBoxContainer) -> void:
+	_label(content, "Recipes are grouped by the building that can make them. Restore or build the workshop, then tap it on the farm to start production.", 10)
+	for building_id in BUILDING_RECIPES.keys():
+		var group := PanelContainer.new()
+		_skin_panel(group, Color("#6b5037"), Color("#c49a60"))
+		content.add_child(group)
+		var stack := VBoxContainer.new()
+		group.add_child(stack)
+		_label(stack, _building_title(str(building_id)), 13)
+		for recipe in BUILDING_RECIPES[building_id]:
+			_label(stack, str(recipe["name"]) + "  ·  " + _format_inputs(recipe["inputs"]) + "  →  " + str(recipe["product_name"]) + "  ·  " + _format_time(int(recipe["seconds"])), 10)
+
+func _set_setting(key: String, value: bool) -> void:
+	settings[key] = value
+	_save_game()
+	_refresh_farm()
+
+func _save_and_confirm() -> void:
+	_save_game()
+	status_text = "Farm progress saved."
+	_refresh()
+
 
 func _open_building_popup(building_id: String) -> void:
 	selected_building_id = building_id
