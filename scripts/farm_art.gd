@@ -12,12 +12,12 @@ const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 const WORLD_SIZE := Vector2(1600.0, 900.0)
 const STATIC_BED_GROUND_POINTS := [Vector2(800, 516), Vector2(605, 594), Vector2(995, 594), Vector2(415, 699), Vector2(800, 729), Vector2(1180, 724)]
 const STATIC_BUILDING_HOTSPOTS := {
-	"Mill": Rect2(665, 160, 315, 410),
-	"Bakery": Rect2(990, 170, 340, 400),
+	"Mill": Rect2(665, 160, 315, 260),
+	"Bakery": Rect2(990, 170, 340, 280),
 	"ArcaneStill": Rect2(1345, 300, 245, 330)
 }
 const STATIC_ENTITY_HOTSPOTS := {
-	"Farmhouse": Rect2(90, 145, 520, 420),
+	"Farmhouse": Rect2(90, 145, 510, 290),
 	"Barn": Rect2(5, 340, 250, 290),
 	"Farmer": Rect2(900, 555, 115, 155),
 	"Dog": Rect2(1000, 620, 120, 105),
@@ -592,6 +592,13 @@ func _gui_input(event: InputEvent) -> void:
 
 func _handle_tap(screen_point: Vector2) -> void:
 	var world_point := (screen_point - camera_offset) / zoom
+	# Garden beds have priority over nearby building hitboxes.
+	for i in range(plots.size()):
+		var plot: Dictionary = plots[i]
+		var center := _plot_world_position(plot, i)
+		if Rect2(center + Vector2(-122, -150), Vector2(244, 155)).has_point(world_point):
+			plot_pressed.emit(i)
+			return
 	for building_id in STATIC_BUILDING_HOTSPOTS.keys():
 		var bounds: Rect2 = STATIC_BUILDING_HOTSPOTS[building_id]
 		if bounds.has_point(world_point):
@@ -601,12 +608,6 @@ func _handle_tap(screen_point: Vector2) -> void:
 		var bounds: Rect2 = STATIC_ENTITY_HOTSPOTS[entity_id]
 		if bounds.has_point(world_point):
 			entity_pressed.emit(str(entity_id))
-			return
-	for i in range(plots.size()):
-		var plot: Dictionary = plots[i]
-		var center := _plot_world_position(plot, i)
-		if Rect2(center + Vector2(-122, -150), Vector2(244, 155)).has_point(world_point):
-			plot_pressed.emit(i)
 			return
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
