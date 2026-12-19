@@ -2,6 +2,14 @@ extends Control
 
 const FarmArt = preload("res://scripts/farm_art.gd")
 const SAVE_PATH := "user://savegame.json"
+const BACKDROP_BUILDINGS := ["Mill", "Bakery", "ArcaneStill"]
+const TASKS := [
+	{"id": "plant_three", "title": "First furrows", "description": "Plant three crops on your farm.", "key": "planted", "target": 3, "coins": 80, "wood": 12, "xp": 45},
+	{"id": "harvest_five", "title": "First harvest", "description": "Harvest five crops from your garden beds.", "key": "harvested", "target": 5, "coins": 140, "wood": 20, "xp": 90},
+	{"id": "restore_mill", "title": "Turn the sails", "description": "Restore the old windmill.", "key": "restored", "target": 1, "coins": 170, "wood": 25, "xp": 110},
+	{"id": "make_two", "title": "Made by hand", "description": "Collect two finished workshop products.", "key": "produced", "target": 2, "coins": 230, "wood": 30, "xp": 150},
+	{"id": "sell_goods", "title": "A good market day", "description": "Sell five crops or finished products.", "key": "sold", "target": 5, "coins": 300, "wood": 35, "xp": 180}
+]
 const PROFILE_INDEX_PATH := "user://profiles.json"
 const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const AREA_GRID_BOUNDS := {
@@ -96,6 +104,8 @@ const CHAPTERS := [
 
 var profile_name := ""
 var coins := 120
+var wood := 142
+var gems := 12
 var xp := 0
 var estate_points := 1
 var level := 1
@@ -116,6 +126,14 @@ var placement_area := ""
 var pending_building_id := ""
 var selected_building_id := ""
 var selected_seed_preview := "Turnip"
+var animal_state: Dictionary = {}
+var quest_progress: Dictionary = {}
+var claimed_tasks: Array = []
+var settings: Dictionary = {"reduce_animations": false, "show_build_grid": true}
+var mail_claimed := false
+var last_neighbor_gift_at := 0
+var last_daily_reward_at := 0
+var last_tree_harvest_at := 0
 
 func _ready() -> void:
 	Engine.max_fps = 60
@@ -221,7 +239,7 @@ func _default_profile_data(new_name: String) -> Dictionary:
 	var new_plots: Array = []
 	for cell_index in range(HOME_START_CELLS.size()):
 		var cell: Vector2i = HOME_START_CELLS[cell_index]
-		new_plots.append(_new_plot("Home", cell.x, cell.y))
+		new_plots.append(_new_plot("Home", cell.x, cell.y, cell_index))
 	return {
 		"profile_name": new_name,
 		"coins": 120,
@@ -233,7 +251,17 @@ func _default_profile_data(new_name: String) -> Dictionary:
 		"plots": new_plots,
 		"inventory": {},
 		"buildings": {},
-		"unlocked_areas": {"Home": true}
+		"unlocked_areas": {"Home": true},
+		"wood": 142,
+		"gems": 12,
+		"animal_state": {"dog_happiness": 70, "cow_ready_at": 0, "hen_ready_at": 0, "waterwheel_last_used": 0},
+		"quest_progress": {"planted": 0, "harvested": 0, "restored": 0, "produced": 0, "sold": 0},
+		"claimed_tasks": [],
+		"settings": {"reduce_animations": false, "show_build_grid": true},
+		"mail_claimed": false,
+		"last_neighbor_gift_at": 0,
+		"last_daily_reward_at": 0,
+		"last_tree_harvest_at": 0
 	}
 
 func _start_profile(profile_id: String) -> void:
@@ -1518,8 +1546,8 @@ func _set_profile_name() -> void:
 	_refresh()
 
 
-func _new_plot(area_id: String, cell_x: int = -1, cell_y: int = -1) -> Dictionary:
-	return {"area": area_id, "cell_x": cell_x, "cell_y": cell_y, "crop": "", "planted_at": 0, "ready_at": 0, "harvested": false}
+func _new_plot(area_id: String, cell_x: int = -1, cell_y: int = -1, slot: int = -1) -> Dictionary:
+	return {"area": area_id, "cell_x": cell_x, "cell_y": cell_y, "slot": slot, "crop": "", "planted_at": 0, "ready_at": 0, "harvested": false}
 
 func _save_game() -> void:
 	if active_profile_id == "":
@@ -1532,6 +1560,16 @@ func _save_game() -> void:
 		"level": level,
 		"selected_crop": selected_crop,
 		"selected_plot": selected_plot,
+		"wood": wood,
+		"gems": gems,
+		"animal_state": animal_state,
+		"quest_progress": quest_progress,
+		"claimed_tasks": claimed_tasks,
+		"settings": settings,
+		"mail_claimed": mail_claimed,
+		"last_neighbor_gift_at": last_neighbor_gift_at,
+		"last_daily_reward_at": last_daily_reward_at,
+		"last_tree_harvest_at": last_tree_harvest_at,
 		"plots": plots,
 		"inventory": inventory,
 		"buildings": buildings,
@@ -1551,7 +1589,7 @@ func _load_game() -> void:
 	var path := _profile_save_path(active_profile_id)
 	if not FileAccess.file_exists(path):
 		for i in range(4):
-			plots.append(_new_plot("Home"))
+			plots.append(_new_plot("Home", HOME_START_CELLS[i].x, HOME_START_CELLS[i].y, i))
 		return
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null and FileAccess.file_exists(path + ".bak"):
@@ -1566,6 +1604,16 @@ func _load_game() -> void:
 		return
 	profile_name = str(parsed.get("profile_name", "Farmer"))
 	coins = int(parsed.get("coins", 120))
+	wood = int(parsed.get("wood", 142))
+	gems = int(parsed.get("gems", 12))
+	animal_state = parsed.get("animal_state", {"dog_happiness": 70, "cow_ready_at": 0, "hen_ready_at": 0, "waterwheel_last_used": 0})
+	quest_progress = parsed.get("quest_progress", {"planted": 0, "harvested": 0, "restored": 0, "produced": 0, "sold": 0})
+	claimed_tasks = parsed.get("claimed_tasks", [])
+	settings = parsed.get("settings", {"reduce_animations": false, "show_build_grid": true})
+	mail_claimed = bool(parsed.get("mail_claimed", false))
+	last_neighbor_gift_at = int(parsed.get("last_neighbor_gift_at", 0))
+	last_daily_reward_at = int(parsed.get("last_daily_reward_at", 0))
+	last_tree_harvest_at = int(parsed.get("last_tree_harvest_at", 0))
 	xp = int(parsed.get("xp", 0))
 	estate_points = maxi(0, int(parsed.get("estate_points", 1 + maxi(0, int(parsed.get("level", 1)) - 1))))
 	level = maxi(1, int(parsed.get("level", 1)))
@@ -1585,6 +1633,8 @@ func _load_game() -> void:
 		var plot: Dictionary = plots[i]
 		if not plot.has("area"):
 			plot["area"] = "Home"
+		if not plot.has("slot"):
+			plot["slot"] = i
 		if not plot.has("cell_x") or not plot.has("cell_y") or int(plot.get("cell_x", -1)) < 0 or int(plot.get("cell_y", -1)) < 0:
 			var migration_cell := _find_free_cell_in_area(str(plot.get("area", "Home")), i)
 			if migration_cell == Vector2i(-1, -1):
@@ -1627,6 +1677,16 @@ func _load_game() -> void:
 func _reset_game_state() -> void:
 	profile_name = "Farmer"
 	coins = 120
+	wood = 142
+	gems = 12
+	animal_state = {"dog_happiness": 70, "cow_ready_at": 0, "hen_ready_at": 0, "waterwheel_last_used": 0}
+	quest_progress = {"planted": 0, "harvested": 0, "restored": 0, "produced": 0, "sold": 0}
+	claimed_tasks = []
+	settings = {"reduce_animations": false, "show_build_grid": true}
+	mail_claimed = false
+	last_neighbor_gift_at = 0
+	last_daily_reward_at = 0
+	last_tree_harvest_at = 0
 	xp = 0
 	estate_points = 1
 	level = 1
