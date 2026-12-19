@@ -246,7 +246,7 @@ func _draw_plot(index: int, center: Vector2) -> void:
 	var slot := int(plot.get("slot", index))
 	if crop_id == "":
 		# The six starting beds are painted into the background illustration.
-		if slot >= STATIC_BED_GROUND_POINTS.size():
+		if slot < 0 or slot >= STATIC_BED_GROUND_POINTS.size():
 			_draw_empty_bed(center)
 	else:
 		_draw_crop(center, crop_id, plot, index)
