@@ -2080,7 +2080,7 @@ func _start_production(building_id: String, recipe_id: String = "") -> void:
 	building["ready_at"] = int(Time.get_unix_time_from_system()) + duration
 	building["active_recipe_id"] = str(recipe["id"])
 	buildings[building_id] = building
-	status_text = _product_name(str(recipe["product"])) + " запущено в здании «" + _building_title(building_id) + "» + ". It will finish in " + _format_time(duration) + "."
+	status_text = _product_name(str(recipe["product"])) + " запущено в здании «" + _building_title(building_id) + "». Завершение через " + _format_time(duration) + "."
 	_save_game()
 	_refresh()
 
