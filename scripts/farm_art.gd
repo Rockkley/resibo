@@ -8,6 +8,7 @@ signal entity_pressed(entity_id: String)
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
 const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
+const CHARACTERS_ATLAS: Texture2D = preload("res://assets/characters_atlas.svg")
 
 const WORLD_SIZE := Vector2(1600.0, 900.0)
 const STATIC_BED_GROUND_POINTS := [Vector2(800, 516), Vector2(605, 594), Vector2(995, 594), Vector2(415, 699), Vector2(800, 729), Vector2(1180, 724)]
@@ -449,74 +450,44 @@ func _draw_waterwheel(hub: Vector2, radius: float, rotation: float) -> void:
 	draw_circle(hub, 16, Color("#dfbb7a"))
 	draw_circle(hub, 7, Color("#62432e"))
 
+func character_frame_at(time_value: float, frame_rate: float) -> int:
+	return posmod(int(floor(time_value * frame_rate)), 4)
+
+func _draw_character_sprite(row: int, frame: int, ground: Vector2, cell_size: Vector2) -> void:
+	var source := Rect2(float(frame) * 256.0, float(row) * 192.0, 256.0, 192.0)
+	var destination := Rect2(
+		Vector2(ground.x - cell_size.x * 0.5, ground.y - cell_size.y),
+		cell_size
+	)
+	draw_texture_rect_region(CHARACTERS_ATLAS, destination, source, Color.WHITE, false, true)
+
 func _draw_farm_characters() -> void:
-	# Farmer: layered clothes, leather satchel, beard, cap, cuffs and stitch details.
-	var farmer := Vector2(950, 655) + Vector2(0, sin(animation_time * 1.8) * 1.5)
-	_draw_ellipse(farmer + Vector2(0, 17), Vector2(25, 9), Color(0.07, 0.12, 0.08, 0.30))
-	draw_colored_polygon(PackedVector2Array([farmer + Vector2(-15,3),farmer + Vector2(-4,4),farmer + Vector2(-8,27),farmer + Vector2(-23,30),farmer + Vector2(-27,25)]),Color("#47352b"))
-	draw_colored_polygon(PackedVector2Array([farmer + Vector2(4,4),farmer + Vector2(15,2),farmer + Vector2(24,25),farmer + Vector2(20,30),farmer + Vector2(7,27)]),Color("#49372c"))
-	draw_line(farmer + Vector2(-22,25),farmer + Vector2(-8,26),Color("#b68a58"),3.0,true)
-	draw_line(farmer + Vector2(10,26),farmer + Vector2(23,24),Color("#b68a58"),3.0,true)
-	var coat := PackedVector2Array([farmer + Vector2(-18,-28),farmer + Vector2(17,-29),farmer + Vector2(24,2),farmer + Vector2(10,11),farmer + Vector2(0,3),farmer + Vector2(-10,11),farmer + Vector2(-23,1)])
-	draw_colored_polygon(coat,Color("#72513a"))
-	var coat_edge := coat.duplicate()
-	coat_edge.append(coat_edge[0])
-	draw_polyline(coat_edge,Color("#3e3028"),2.6,true)
-	draw_colored_polygon(PackedVector2Array([farmer + Vector2(-7,-27),farmer + Vector2(7,-27),farmer + Vector2(12,1),farmer + Vector2(0,8),farmer + Vector2(-12,1)]),Color("#9b6e45"))
-	draw_line(farmer + Vector2(0,-26),farmer + Vector2(0,5),Color("#dfb87a"),2.0,true)
-	for button_y in [-16.0,-7.0]:
-		draw_circle(farmer + Vector2(2,button_y),1.8,Color("#ebd09a"))
-	draw_colored_polygon(PackedVector2Array([farmer + Vector2(-10,-28),farmer + Vector2(0,-18),farmer + Vector2(9,-28),farmer + Vector2(0,-9)]),Color("#e6d0a5"))
-	draw_line(farmer + Vector2(-18,2),farmer + Vector2(18,2),Color("#473228"),5.0,true)
-	draw_rect(Rect2(farmer + Vector2(-3,-1),Vector2(8,6)),Color("#d4a762"))
-	draw_rect(Rect2(farmer + Vector2(-1,0),Vector2(4,4)),Color("#5b402c"))
-	draw_line(farmer + Vector2(-16,-20),farmer + Vector2(-30,1),Color("#7c5539"),8.0,true)
-	draw_line(farmer + Vector2(16,-20),farmer + Vector2(30,0),Color("#7c5539"),8.0,true)
-	draw_line(farmer + Vector2(-25,-7),farmer + Vector2(-31,1),Color("#e1c18d"),5.0,true)
-	draw_line(farmer + Vector2(26,-8),farmer + Vector2(31,0),Color("#e1c18d"),5.0,true)
-	draw_circle(farmer + Vector2(-31,3),4.5,Color("#d2a073"))
-	draw_circle(farmer + Vector2(31,2),4.5,Color("#d2a073"))
-	draw_colored_polygon(PackedVector2Array([farmer + Vector2(13,-24),farmer + Vector2(27,-20),farmer + Vector2(31,0),farmer + Vector2(18,8),farmer + Vector2(12,-2)]),Color("#69442e"))
-	draw_polyline(PackedVector2Array([farmer + Vector2(-12,-22),farmer + Vector2(-3,-8),farmer + Vector2(10,0)]),Color("#c2935c"),4.0,true)
-	draw_rect(Rect2(farmer + Vector2(16,-16),Vector2(12,18)),Color("#8a5b39"))
-	draw_line(farmer + Vector2(18,-12),farmer + Vector2(26,-12),Color("#dfb77d"),2.0,true)
-	draw_rect(Rect2(farmer + Vector2(-5,-42),Vector2(10,14)),Color("#bd885b"))
-	_draw_ellipse(farmer + Vector2(0,-48),Vector2(14,17),Color("#d5a276"))
-	_draw_ellipse(farmer + Vector2(-10,-50),Vector2(5,11),Color("#765039"))
-	_draw_ellipse(farmer + Vector2(10,-50),Vector2(5,11),Color("#765039"))
-	draw_colored_polygon(PackedVector2Array([farmer + Vector2(-10,-44),farmer + Vector2(-5,-37),farmer + Vector2(3,-35),farmer + Vector2(11,-42),farmer + Vector2(8,-31),farmer + Vector2(1,-27),farmer + Vector2(-9,-32)]),Color("#6b4330"))
-	draw_line(farmer + Vector2(-7,-52),farmer + Vector2(-3,-51),Color("#493127"),2.2,true)
-	draw_line(farmer + Vector2(4,-51),farmer + Vector2(8,-52),Color("#493127"),2.2,true)
-	draw_line(farmer + Vector2(0,-49),farmer + Vector2(2,-43),Color("#9b6446"),1.8,true)
-	draw_line(farmer + Vector2(-2,-39),farmer + Vector2(5,-38),Color("#503326"),1.6,true)
-	draw_colored_polygon(PackedVector2Array([farmer + Vector2(-18,-56),farmer + Vector2(-12,-70),farmer + Vector2(1,-75),farmer + Vector2(14,-67),farmer + Vector2(18,-54)]),Color("#4b5150"))
-	draw_colored_polygon(PackedVector2Array([farmer + Vector2(-21,-55),farmer + Vector2(-6,-61),farmer + Vector2(15,-57),farmer + Vector2(21,-50),farmer + Vector2(2,-48)]),Color("#343b3b"))
-	draw_line(farmer + Vector2(-10,-65),farmer + Vector2(10,-65),Color("#b28a5c"),2.0,true)
-	draw_circle(farmer + Vector2(0,-68),2.0,Color("#dbb97f"))
+	# Separate illustrated character cycles. Each remains anchored to the world,
+	# and frame changes never affect its hitbox or saved gameplay state.
+	var farmer_ground := Vector2(950, 660)
+	var dog_ground := Vector2(1032, 684)
+	var cow_ground := Vector2(1200, 790)
+	var hen_one_ground := Vector2(425, 704)
+	var hen_two_ground := Vector2(485, 692)
 
-	# Terrier: separate coat patches, muzzle, ears, paws, collar and animated tail.
-	var dog := Vector2(1032,681) + Vector2(sin(animation_time*1.1)*4.0,sin(animation_time*2.4)*1.2)
-	_draw_ellipse(dog + Vector2(0,12),Vector2(31,9),Color(0.08,0.14,0.09,0.28))
-	_draw_ellipse(dog + Vector2(-1,-5),Vector2(29,17),Color("#e6d5b8"))
-	_draw_ellipse(dog + Vector2(-9,-8),Vector2(15,12),Color("#b88957"))
-	_draw_ellipse(dog + Vector2(19,-17),Vector2(15,14),Color("#eadcc2"))
-	_draw_ellipse(dog + Vector2(17,-29),Vector2(11,15),Color("#ba8858"))
-	_draw_ellipse(dog + Vector2(28,-18),Vector2(9,7),Color("#f3e7d0"))
-	_draw_ellipse(dog + Vector2(32,-17),Vector2(4,3),Color("#352a23"))
-	draw_circle(dog + Vector2(27,-27),2.0,Color("#2d241f"))
-	draw_circle(dog + Vector2(29,-28),0.8,Color("#fff4d7"))
-	draw_line(dog + Vector2(20,-12),dog + Vector2(27,-9),Color("#815b40"),1.7,true)
-	draw_colored_polygon(PackedVector2Array([dog + Vector2(10,-30),dog + Vector2(8,-47),dog + Vector2(20,-39),dog + Vector2(20,-27)]),Color("#785039"))
-	draw_line(dog + Vector2(10,-5),dog + Vector2(24,-7),Color("#9b443a"),4.0,true)
-	draw_circle(dog + Vector2(18,-5),2.4,Color("#edcc84"))
-	draw_line(dog + Vector2(-23,-7),dog + Vector2(-37,-20+sin(animation_time*5.0)*6.0),Color("#e9ddc5"),6.0,true)
-	for leg in [-20.0,-4.0,14.0,27.0]:
-		draw_line(dog + Vector2(leg,4),dog + Vector2(leg-2,17),Color("#b68a5c"),4.5,true)
-		draw_line(dog + Vector2(leg-4,18),dog + Vector2(leg+3,18),Color("#584333"),2.5,true)
+	_draw_ellipse(farmer_ground + Vector2(0, 2), Vector2(43, 11), Color(0.06, 0.10, 0.07, 0.25))
+	_draw_ellipse(dog_ground + Vector2(0, 2), Vector2(45, 10), Color(0.06, 0.10, 0.07, 0.22))
+	_draw_ellipse(cow_ground + Vector2(0, 2), Vector2(82, 15), Color(0.06, 0.10, 0.07, 0.25))
+	_draw_ellipse(hen_one_ground + Vector2(0, 2), Vector2(25, 7), Color(0.06, 0.10, 0.07, 0.20))
+	_draw_ellipse(hen_two_ground + Vector2(0, 2), Vector2(25, 7), Color(0.06, 0.10, 0.07, 0.20))
 
-	_draw_cow(Vector2(1200,778),animation_time)
-	_draw_chicken(Vector2(425,704),animation_time)
-	_draw_chicken(Vector2(485,692),animation_time+1.7)
+	var farmer_frame := character_frame_at(animation_time, 1.05)
+	var dog_frame := character_frame_at(animation_time + 0.17, 2.4)
+	var cow_frame := character_frame_at(animation_time + 0.36, 0.92)
+	var hen_one_frame := character_frame_at(animation_time + 0.1, 2.0)
+	var hen_two_frame := character_frame_at(animation_time + 0.65, 1.8)
+
+	_draw_character_sprite(0, farmer_frame, farmer_ground, Vector2(214, 160))
+	_draw_character_sprite(1, dog_frame, dog_ground, Vector2(160, 120))
+	_draw_character_sprite(2, cow_frame, cow_ground, Vector2(210, 140))
+	_draw_character_sprite(3, hen_one_frame, hen_one_ground, Vector2(165, 120))
+	_draw_character_sprite(3, hen_two_frame, hen_two_ground, Vector2(165, 120))
+
 
 func _draw_cow(center: Vector2, time: float) -> void:
 	var nod := sin(time*1.5)*2.0
