@@ -8,7 +8,7 @@ Drag to pan and pinch to zoom. The selected bed opens a contextual panel on the 
 ## Land and construction
 Unlock additional parcels with land points earned by levelling up. Buy beds and production buildings using coins earned from sales. Choose the placement tile manually from highlighted free cells. The game blocks occupied and adjacent cells to prevent objects overlapping.
 
-## Profiles and saves
+The farm lighting changes with local time of day, with dusk, night, dawn, lantern glow and bakery embers. Rex can be petted or fed, the cow produces milk and the hens lay eggs.\n\n## Profiles and saves
 Every farmer has an independent save. The last active profile resumes automatically unless the player explicitly logs out. Progress saves after meaningful actions and when the app pauses or closes. Crop and workshop timers continue while the game is not running.
 
 ## Production
