@@ -391,4 +391,84 @@
  <path d="M1414 588q16-9 30 0m35 31q20-10 37 2m-75 49q17-8 34 1" stroke-width="3"/>
 </g>
 <g fill="#c7fff2" opacity=".8"><circle cx="1443" cy="388" r="4"/><circle cx="1489" cy="429" r="3"/><circle cx="1516" cy="603" r="4"/><circle cx="1461" cy="650" r="2.5"/></g>
+<defs>
+ <pattern id="rrWarmRoof" width="28" height="18" patternUnits="userSpaceOnUse">
+  <path d="M0 0h28M0 0v18m14-18v18" fill="none" stroke="#592f2c" stroke-width="2" opacity=".52"/>
+  <path d="M2 3h10m4 0h10M3 12h9m5 0h8" fill="none" stroke="#f1bd82" stroke-width="1.7" opacity=".48"/>
+  <path d="M1 7q6-5 12 0m2 0q6-5 12 0" fill="none" stroke="#d88a65" stroke-width="1.2" opacity=".5"/>
+ </pattern>
+ <pattern id="rrPlaster" width="42" height="32" patternUnits="userSpaceOnUse">
+  <path d="M5 9q8-5 14 0m8 17q7-4 11-1M0 29q5-4 10-2" fill="none" stroke="#f2d5a6" stroke-width="1.6" opacity=".35"/>
+  <circle cx="30" cy="7" r="1.4" fill="#714c36" opacity=".18"/><circle cx="13" cy="25" r="1.2" fill="#714c36" opacity=".18"/>
+ </pattern>
+ <pattern id="rrWoodGrain" width="38" height="22" patternUnits="userSpaceOnUse">
+  <path d="M0 5q10-4 20 0t18 0M0 15q9-3 18 0t20 0" fill="none" stroke="#f1c27c" stroke-width="1.3" opacity=".42"/>
+  <circle cx="27" cy="10" r="1.2" fill="#553a27" opacity=".45"/>
+ </pattern>
+ <pattern id="rrMoss" width="34" height="26" patternUnits="userSpaceOnUse">
+  <path d="M2 21q5-10 11-5t10-5m-5 13q5-9 12-8" fill="none" stroke="#4b8246" stroke-width="2.2" opacity=".36"/>
+  <circle cx="7" cy="7" r="1.8" fill="#d4df89" opacity=".45"/><circle cx="28" cy="21" r="1.6" fill="#e0d18b" opacity=".4"/>
+ </pattern>
+ <radialGradient id="rrWarmWindow"><stop stop-color="#fff7cf" stop-opacity=".9"/><stop offset=".38" stop-color="#ffd47e" stop-opacity=".42"/><stop offset="1" stop-color="#ff9c45" stop-opacity="0"/></radialGradient>
+</defs>
+<!-- Richer roof, plaster and timber materials -->
+<g opacity=".28">
+ <path d="M116 277 352 166 586 278 586 428 352 548 116 433Z" fill="url(#rrPlaster)"/>
+ <path d="M116 277 352 166 586 278 352 397Z" fill="url(#roofTiles)"/>
+ <path d="M18 420 129 360 238 420 129 480Z" fill="url(#rrWarmRoof)"/>
+ <path d="M1000 285 1160 197 1321 285 1160 373Z" fill="url(#rrWarmRoof)"/>
+ <path d="M1010 288 1160 211 1311 288V452L1160 527 1010 452Z" fill="url(#rrPlaster)"/>
+ <path d="M680 282 823 210 971 285V466L823 539 680 466Z" fill="url(#detailStoneBlocks)"/>
+ <path d="M1330 410 1445 350 1563 410V590L1445 650 1330 590Z" fill="url(#rrPlaster)"/>
+</g>
+<!-- Warm window bloom and reflective glass highlights -->
+<g filter="url(#detailGlow)" opacity=".42" fill="url(#rrWarmWindow)">
+ <ellipse cx="329" cy="291" rx="48" ry="38"/><ellipse cx="504" cy="350" rx="38" ry="34"/>
+ <ellipse cx="244" cy="354" rx="38" ry="34"/><ellipse cx="1233" cy="390" rx="52" ry="62"/>
+ <ellipse cx="822" cy="324" rx="34" ry="42"/><ellipse cx="1444" cy="489" rx="48" ry="45"/>
+</g>
+<!-- Small workshop props: flour sacks, wood baskets, tools and hanging sign -->
+<g filter="url(#shadow)">
+ <path d="M1040 493q-16-9-10-28l12-16q20-8 36 7l7 32q-18 16-45 5Z" fill="#d9bd88" stroke="#80613e" stroke-width="4"/>
+ <path d="M1043 468q17 8 32-1" fill="none" stroke="#8a6440" stroke-width="3"/>
+ <path d="M1062 446q-2-8 6-12 8 5 5 13" fill="#d2b17b"/>
+ <path d="M1164 533q-18-9-12-27l13-16q22-5 35 10l2 30q-18 13-38 3Z" fill="#c8a876" stroke="#795432" stroke-width="4"/>
+ <path d="M1168 507q15 6 29-2" fill="none" stroke="#f0d2a0" stroke-width="3"/>
+ <path d="M534 512h58v36h-58Z" fill="#9a6339" stroke="#573a28" stroke-width="5"/>
+ <path d="M534 512l29-18 29 18-29 17Z" fill="#d8a36a" stroke="#6b472b" stroke-width="4"/>
+ <path d="M563 529v19" stroke="#6c492d" stroke-width="4"/>
+ <path d="M594 482q18-22 36 0v38h-36Z" fill="#8c5a34" stroke="#563a27" stroke-width="4"/>
+ <path d="M599 486h26m-26 12h26m-26 12h26" stroke="#d7a56b" stroke-width="3"/>
+ <path d="M1291 246h72v46h-72Z" fill="#76472f" stroke="#493227" stroke-width="5"/>
+ <path d="M1299 253h56v32h-56Z" fill="#d9a85f" stroke="#68452d" stroke-width="3"/>
+ <path d="M1305 270q20-21 42 0-20 17-42 0Z" fill="#a35e36"/>
+ <path d="M1324 253v30" stroke="#f6d293" stroke-width="3"/>
+ <path d="M1327 292v36" stroke="#80512f" stroke-width="5"/>
+</g>
+<!-- Timber texture on small fences and crates -->
+<g opacity=".44" fill="url(#rrWoodGrain)">
+ <path d="M350 710 530 800 523 817 343 727Z"/>
+ <path d="M1010 748 1190 650 1198 667 1018 765Z"/>
+ <path d="M545 466h53v43h-53Z"/><path d="M1233 555h47v54h-47Z"/>
+</g>
+<!-- Wild herbs and flower planters by the lower garden lane -->
+<g filter="url(#shadow)">
+ <path d="M580 755 630 729 681 755 630 783Z" fill="#805637" stroke="#4d3528" stroke-width="4"/>
+ <path d="M586 750 630 728 674 750 630 772Z" fill="#533c2b" stroke="#c38a4c" stroke-width="3"/>
+ <g fill="#76ab58" stroke="#3e7842" stroke-width="2">
+  <path d="M606 748q-16-30-2-38 18 11 7 39Z"/><path d="M627 744q-4-36 13-39 15 21-9 42Z"/>
+  <path d="M647 751q8-31 25-25 2 21-22 30Z"/><path d="M620 752q-23-19-33-8 11 20 34 15Z"/>
+ </g>
+ <g fill="#e9a0bd" stroke="#9d5272" stroke-width="1.5"><circle cx="608" cy="709" r="4"/><circle cx="641" cy="707" r="4"/><circle cx="668" cy="723" r="4"/></g>
+ <path d="M705 795h54v20h-54Z" fill="#9b643c" stroke="#593a28" stroke-width="4"/>
+ <path d="M712 794q-5-19 8-24 13 8 10 24m8-1q5-24 20-19 9 16-12 24" fill="#6f9e4e"/>
+</g>
+<!-- Tiny stones, clover and scattered petals catch the light -->
+<g opacity=".8">
+ <path d="M670 802l18-8 20 9-18 9Z" fill="#b7a184" stroke="#76684e" stroke-width="2"/>
+ <path d="M738 844l13-6 14 7-14 7Z" fill="#d0bd95" stroke="#877458" stroke-width="1.5"/>
+ <path d="M860 813l15-7 17 8-16 8Z" fill="#aa9878" stroke="#75654d" stroke-width="1.5"/>
+ <g fill="#e9a3bf"><circle cx="714" cy="824" r="3"/><circle cx="778" cy="806" r="3.5"/><circle cx="900" cy="848" r="3"/><circle cx="1145" cy="700" r="3"/></g>
+ <g fill="#d9e99b"><circle cx="686" cy="839" r="2.5"/><circle cx="827" cy="840" r="2"/><circle cx="951" cy="808" r="2.5"/></g>
+</g>
 </svg>
