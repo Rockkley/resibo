@@ -1122,24 +1122,24 @@ func _build_animal_panel(content: VBoxContainer) -> void:
 	match selected_animal_id:
 		"Dog":
 			var happiness := int(animal_state.get("dog_happiness", 70))
-			_label(content, "Rex · farm dog", 14)
-			_label(content, "Happiness: " + str(happiness) + " / 100. Pet him or feed him a carrot.", 11)
-			_button(content, "PET REX", _care_for_animal.bind("pet"))
-			var feed := _button(content, "FEED 1 CARROT", _care_for_animal.bind("feed"))
+			_label(content, "Рекс · пёс фермы", 14)
+			_label(content, "Настроение: " + str(happiness) + " / 100. Погладьте Рекса или угостите морковью.", 11)
+			_button(content, "ПОГЛАДИТЬ РЕКСА", _care_for_animal.bind("pet"))
+			var feed := _button(content, "ДАТЬ 1 МОРКОВЬ", _care_for_animal.bind("feed"))
 			feed.disabled = int(inventory.get("Carrot", 0)) <= 0
 		"Cow":
-			_label(content, "Dairy cow · produces milk for the market.", 12)
+			_label(content, "Корова · даёт молоко для продажи.", 12)
 			remaining = maxi(0, int(animal_state.get("cow_ready_at", 0)) - int(Time.get_unix_time_from_system()))
-			_button(content, "COLLECT MILK" if remaining == 0 else "MILK READY IN " + _format_time(remaining), _care_for_animal.bind("collect")).disabled = remaining > 0
+			_button(content, "СОБРАТЬ МОЛОКО" if remaining == 0 else "МОЛОКО ЧЕРЕЗ " + _format_time(remaining), _care_for_animal.bind("collect")).disabled = remaining > 0
 		"Chicken":
-			_label(content, "The hens lay two eggs at a time.", 12)
+			_label(content, "Куры несут по два яйца за цикл.", 12)
 			remaining = maxi(0, int(animal_state.get("hen_ready_at", 0)) - int(Time.get_unix_time_from_system()))
-			_button(content, "COLLECT 2 EGGS" if remaining == 0 else "EGGS READY IN " + _format_time(remaining), _care_for_animal.bind("collect")).disabled = remaining > 0
+			_button(content, "СОБРАТЬ 2 ЯЙЦА" if remaining == 0 else "ЯЙЦА ЧЕРЕЗ " + _format_time(remaining), _care_for_animal.bind("collect")).disabled = remaining > 0
 
 func _build_waterwheel_panel(content: VBoxContainer) -> void:
-	_label(content, "The river turns the old wheel. Its channels can irrigate growing crops and shorten their remaining time.", 11)
+	_label(content, "Река вращает старое колесо. Его каналы поливают грядки и ускоряют рост культур.", 11)
 	var remaining := maxi(0, 600 - (int(Time.get_unix_time_from_system()) - int(animal_state.get("waterwheel_last_used", 0))))
-	var button := _button(content, "IRRIGATE ALL GROWING BEDS" if remaining == 0 else "WATERWHEEL RECHARGES IN " + _format_time(remaining), _use_waterwheel)
+	var button := _button(content, "ПОЛИТЬ ВСЕ РАСТУЩИЕ ГРЯДКИ" if remaining == 0 else "КОЛЕСО ЗАРЯДИТСЯ ЧЕРЕЗ " + _format_time(remaining), _use_waterwheel)
 	button.disabled = remaining > 0
 
 func _build_well_panel(content: VBoxContainer) -> void:
@@ -1198,9 +1198,9 @@ func _refill_well() -> void:
 	_refresh()
 
 func _build_orchard_panel(content: VBoxContainer) -> void:
-	_label(content, "Fruit trees grow independently of the garden beds. Return after the harvest cycle to collect apples.", 11)
+	_label(content, "Фруктовые деревья растут независимо от грядок. Возвращайтесь за яблоками после завершения цикла.", 11)
 	var remaining := maxi(0, 900 - (int(Time.get_unix_time_from_system()) - last_tree_harvest_at))
-	var button := _button(content, "HARVEST 3 APPLES" if remaining == 0 else "FRUIT READY IN " + _format_time(remaining), _harvest_orchard_tree)
+	var button := _button(content, "СОБРАТЬ 3 ЯБЛОКА" if remaining == 0 else "ЯБЛОКИ ЧЕРЕЗ " + _format_time(remaining), _harvest_orchard_tree)
 	button.disabled = remaining > 0
 
 func _build_recipes_panel(content: VBoxContainer) -> void:
@@ -1441,33 +1441,33 @@ func _care_for_animal(action: String) -> void:
 			if action == "feed":
 				var carrots := int(inventory.get("Carrot", 0))
 				if carrots <= 0:
-					status_text = "The dog would love a carrot. Harvest one first."
+					status_text = "Рекс будет рад моркови. Сначала соберите урожай."
 					_refresh()
 					return
 				inventory["Carrot"] = carrots - 1
 				animal_state["dog_happiness"] = mini(100, int(animal_state.get("dog_happiness", 70)) + 25)
-				status_text = "Rex enjoyed the carrot. Happiness increased."
+				status_text = "Рекс съел морковь. Настроение улучшилось."
 			else:
 				animal_state["dog_happiness"] = mini(100, int(animal_state.get("dog_happiness", 70)) + 5)
-				status_text = "You spent a moment with the dog. Happiness increased."
+				status_text = "Вы погладили Рекса. Настроение улучшилось."
 		"Cow":
 			ready_at = int(animal_state.get("cow_ready_at", 0))
 			if ready_at > now:
-				status_text = "The cow will have fresh milk in " + _format_time(ready_at - now) + "."
+				status_text = "Молоко появится через " + _format_time(ready_at - now) + "."
 				_refresh()
 				return
 			inventory["Milk"] = int(inventory.get("Milk", 0)) + 1
 			animal_state["cow_ready_at"] = now + 900
-			status_text = "Collected a bottle of fresh milk. It is now in storage."
+			status_text = "Вы собрали бутылку свежего молока. Она отправлена на склад."
 		"Chicken":
 			ready_at = int(animal_state.get("hen_ready_at", 0))
 			if ready_at > now:
-				status_text = "The hens will lay another egg in " + _format_time(ready_at - now) + "."
+				status_text = "Куры снесут яйца через " + _format_time(ready_at - now) + "."
 				_refresh()
 				return
 			inventory["Egg"] = int(inventory.get("Egg", 0)) + 2
 			animal_state["hen_ready_at"] = now + 900
-			status_text = "Collected two fresh eggs. They are now in storage."
+			status_text = "Вы собрали два свежих яйца. Они отправлены на склад."
 	_save_game()
 	_refresh()
 
