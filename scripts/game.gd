@@ -3,6 +3,11 @@ extends Control
 const FarmArt = preload("res://scripts/farm_art.gd")
 const SAVE_PATH := "user://savegame.json"
 const BACKDROP_BUILDINGS := ["Mill", "Bakery", "ArcaneStill"]
+const CROP_XP := {
+	"Turnip": 3, "Carrot": 6, "Potato": 8, "Wheat": 10,
+	"Tomato": 12, "Corn": 14, "Pumpkin": 18, "Strawberry": 20,
+	"Sunflower": 22, "Grape": 25, "Moonberry": 35, "Crystalroot": 45
+}
 const TASKS := [
 	{"id": "plant_three", "title": "First furrows", "description": "Plant three crops on your farm.", "key": "planted", "target": 3, "coins": 80, "wood": 12, "xp": 45},
 	{"id": "harvest_five", "title": "First harvest", "description": "Harvest five crops from your garden beds.", "key": "harvested", "target": 5, "coins": 140, "wood": 20, "xp": 90},
@@ -1502,6 +1507,7 @@ func _harvest_plot(index: int) -> void:
 		return
 	inventory[crop_id] = int(inventory.get(crop_id, 0)) + 1
 	_progress_task("harvested")
+	_add_xp(int(CROP_XP.get(crop_id, 1)))
 	plot["crop"] = ""
 	plot["ready_at"] = 0
 	plot["harvested"] = false
@@ -1670,7 +1676,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 
 		var crop_name := _label(card_body, str(crop["name"]), 11)
 		crop_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var details := _label(card_body, _format_time(int(crop["seconds"])) + "  ·  " + str(crop["seed"]) + " coins", 9)
+		var details := _label(card_body, _format_time(int(crop["seconds"])) + "  ·  XP +" + str(CROP_XP.get(crop_id, 1)) + "  ·  " + str(crop["seed"]) + " coins", 9)
 		details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if not unlocked:
 			details.text = "LEVEL " + str(crop["level"])
@@ -1693,7 +1699,7 @@ func _refresh_seed_selection() -> void:
 	if not ui.has("seed_preview_info"):
 		return
 	var crop: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
-	ui["seed_preview_info"].text = str(crop["name"]) + "  ·  " + _format_time(int(crop["seconds"])) + " growth  ·  harvest value " + str(crop["sell"]) + " coins. Seed cost: " + str(crop["seed"]) + " coins."
+	ui["seed_preview_info"].text = str(crop["name"]) + "  ·  " + _format_time(int(crop["seconds"])) + " growth  ·  XP +" + str(CROP_XP.get(selected_crop, 1)) + "  ·  harvest value " + str(crop["sell"]) + " coins. Seed cost: " + str(crop["seed"]) + " coins."
 	ui["seed_plant_button"].text = "PLANT " + str(crop["name"]).to_upper()
 	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
 	var cards: Dictionary = ui.get("seed_card_buttons", {})
