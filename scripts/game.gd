@@ -173,14 +173,14 @@ func _process(delta: float) -> void:
 
 func _show_new_profile_form(parent: Node) -> void:
 	_clear_children(parent)
-	_label(parent, "Create a separate farm for another player.", 12)
+	_label(parent, "Создайте отдельную ферму для другого игрока.", 12)
 	var editor := LineEdit.new()
-	editor.placeholder_text = "New farmer name"
+	editor.placeholder_text = "Имя фермера"
 	editor.custom_minimum_size.y = 42
 	parent.add_child(editor)
 	ui["new_profile_edit"] = editor
-	_button(parent, "Create profile", _create_profile_from_popup)
-	_button(parent, "Back", _open_popup.bind("Profile"))
+	_button(parent, "Создать профиль", _create_profile_from_popup)
+	_button(parent, "Назад", _open_popup.bind("Profile"))
 
 func _create_profile_from_popup() -> void:
 	if not ui.has("new_profile_edit"):
@@ -214,10 +214,10 @@ func _show_profile_lobby() -> void:
 	var title := _label(body, "RUST & ROOTS", 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", Color("#f0c978"))
-	var subtitle := _label(body, "CHOOSE YOUR FARMER", 13)
+	var subtitle := _label(body, "ВЫБЕРИТЕ ФЕРМЕРА", 13)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if profiles.is_empty():
-		_label(body, "Create your first profile to begin your own farm.", 12)
+		_label(body, "Создайте профиль, чтобы начать свою ферму.", 12)
 	else:
 		_label(body, "Select an existing farm or create a new independent profile.", 12)
 	for entry in profiles:
@@ -612,7 +612,9 @@ func _build_ui() -> void:
 	identity.add_theme_constant_override("separation", 7)
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_row.add_child(identity)
-	var avatar := _label(identity, "♟", 28)
+	var avatar := _label(identity, str(level), 17)
+	avatar.custom_minimum_size = Vector2(38, 38)
+	avatar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	avatar.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	avatar.add_theme_color_override("font_color", Color("#f1d39d"))
 	var profile_stack := VBoxContainer.new()
@@ -640,7 +642,7 @@ func _build_ui() -> void:
 	header_row.add_child(stats)
 	ui["stat_labels"] = {}
 	for stat in [
-		{"key": "level", "caption": "LV " + str(level)},
+		{"key": "level", "caption": "УР. " + str(level)},
 		{"key": "xp", "caption": "XP " + str(xp) + "/" + str(_xp_to_next())},
 		{"key": "coins", "caption": "● " + str(coins)},
 		{"key": "wood", "caption": "▰ " + str(wood)},
@@ -695,9 +697,9 @@ func _build_ui() -> void:
 	left_stack.add_theme_constant_override("separation", 7)
 	left_rail.add_child(left_stack)
 	for action in [
-		{"caption": "▤\nTASKS", "popup": "Quests"},
-		{"caption": "⌖\nMAP", "popup": "Map"},
-		{"caption": "★\nAWARDS", "popup": "Achievements"}
+		{"caption": "▤\nЗАДАНИЯ", "popup": "Quests"},
+		{"caption": "⌖\nКАРТА", "popup": "Map"},
+		{"caption": "★\nНАГРАДЫ", "popup": "Achievements"}
 	]:
 		var action_button := _button(left_stack, str(action["caption"]), _open_popup.bind(str(action["popup"])))
 		action_button.custom_minimum_size = Vector2(62, 62)
@@ -719,9 +721,9 @@ func _build_ui() -> void:
 	toolbar.add_child(toolbar_row)
 	for item in [
 		{"caption": "⚒  СТРОИТЬ", "popup": "Build"},
-		{"caption": "▣  ИНВЕНТАРЬ", "popup": "Storage"},
+		{"caption": "▣  ИНВЕНТАРЬ", "popup": "Склад"},
 		{"caption": "▧  РЕЦЕПТЫ", "popup": "Recipes"},
-		{"caption": "▤  РЫНОК", "popup": "Market"},
+		{"caption": "▤  РЫНОК", "popup": "Рынок"},
 		{"caption": "♟  ПРОФИЛЬ", "popup": "Profile"}
 	]:
 		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
@@ -747,7 +749,7 @@ func _build_ui() -> void:
 		camera_button.custom_minimum_size = Vector2(42, 38)
 		camera_button.add_theme_font_size_override("font_size", 17)
 
-	ui["cancel_placement"] = _button(self, "CANCEL PLACEMENT", _cancel_placement)
+	ui["cancel_placement"] = _button(self, "ОТМЕНИТЬ РАЗМЕЩЕНИЕ", _cancel_placement)
 	ui["cancel_placement"].set_anchors_preset(Control.PRESET_TOP_LEFT)
 	ui["cancel_placement"].offset_left = 98
 	ui["cancel_placement"].offset_top = 74
@@ -805,8 +807,8 @@ func _open_popup(kind: String) -> void:
 		"Workshops": "Мастерские",
 		"Building": _building_title(selected_building_id),
 		"RestoreBuilding": "Restore " + _building_title(selected_building_id),
-		"Storage": "Инвентарь фермы",
-		"Market": "Рынок",
+		"Склад": "Инвентарь фермы",
+		"Рынок": "Рынок",
 		"Profile": "Профиль игрока",
 		"Recipes": "Книга рецептов",
 		"Quests": "Задания",
@@ -851,10 +853,10 @@ func _open_popup(kind: String) -> void:
 			_build_building_menu(content, selected_building_id)
 		"RestoreBuilding":
 			_build_restore_building_panel(content, selected_building_id)
-		"Storage":
+		"Склад":
 			ui["storage_list"] = content
 			_refresh_storage()
-		"Market":
+		"Рынок":
 			ui["market_list"] = content
 			_refresh_market()
 		"Profile":
@@ -892,7 +894,7 @@ func _open_popup(kind: String) -> void:
 	popup_tween.tween_property(panel, "modulate:a", 1.0, 0.16)
 
 func _build_profile_panel(content: VBoxContainer) -> void:
-	_label(content, "Current farmer: " + profile_name + " · Level " + str(level), 12)
+	_label(content, "Фермер: " + profile_name + " · уровень " + str(level), 12)
 	var editor := LineEdit.new()
 	editor.placeholder_text = "Farmer name"
 	editor.text = profile_name
@@ -1308,10 +1310,10 @@ func _on_plot_pressed(index: int) -> void:
 	_save_game()
 	var plot: Dictionary = plots[index]
 	if str(plot.get("crop", "")) == "":
-		status_text = "Choose a seed for this empty bed."
+		status_text = "Выберите семена для этой грядки."
 		_open_popup("Seeds")
 	else:
-		status_text = "Selected " + str(plot.get("crop", "")) + " bed."
+		status_text = "Выбрана грядка: " + str(plot.get("crop", "")) + "."
 		_open_popup("Plot")
 	_refresh()
 
@@ -1332,7 +1334,7 @@ func _on_farm_entity_pressed(entity_id: String) -> void:
 		"Farmhouse", "Farmer":
 			_open_popup("Profile")
 		"Barn":
-			_open_popup("Storage")
+			_open_popup("Склад")
 		"Dog", "Cow", "Chicken":
 			selected_animal_id = entity_id
 			_open_popup("Animal")
@@ -1624,9 +1626,9 @@ func _refresh() -> void:
 			_refresh_workshops()
 		"Building":
 			_refresh_building_panel()
-		"Storage":
+		"Склад":
 			_refresh_storage()
-		"Market":
+		"Рынок":
 			_refresh_market()
 		"Plot":
 			_refresh_plot_panel()
@@ -1637,14 +1639,14 @@ func _refresh_header() -> void:
 	var threshold := _xp_to_next()
 	if ui.has("stat_labels"):
 		var labels: Dictionary = ui["stat_labels"]
-		labels["level"].text = "LV " + str(level)
+		labels["level"].text = "УР. " + str(level)
 		labels["xp"].text = "XP " + str(xp) + "/" + str(threshold)
-		labels["coins"].text = "● " + str(coins)
-		labels["wood"].text = "▰ " + str(wood)
-		labels["gems"].text = "◆ " + str(gems)
-		labels["land"].text = "✦ " + str(estate_points)
+		labels["coins"].text = "МОНЕТЫ " + str(coins)
+		labels["wood"].text = "ДЕРЕВО " + str(wood)
+		labels["gems"].text = "КРИСТАЛЛЫ " + str(gems)
+		labels["land"].text = "ЗЕМЛЯ " + str(estate_points)
 	if ui.has("profile_button"):
-		ui["profile_button"].text = profile_name + "  ✎" if profile_name != "" else "Farmer profile"
+		ui["profile_button"].text = profile_name + "  ✎" if profile_name != "" else "Профиль фермера"
 	if ui.has("xp_bar"):
 		ui["xp_bar"].max_value = _xp_to_next()
 		ui["xp_bar"].value = xp
@@ -1663,7 +1665,7 @@ func _build_plot_details(content: VBoxContainer) -> void:
 	var crop_id := str(plot.get("crop", ""))
 	if crop_id == "":
 		_label(content, "This bed is empty. Choose seeds from the crop menu.", 12)
-		_button(content, "Choose seeds", _open_popup.bind("Seeds"))
+		_button(content, "Выбрать семена", _open_popup.bind("Seeds"))
 		return
 	var title := _label(content, "ГРЯДКА " + str(selected_plot + 1) + " · " + _crop_name(crop_id).to_upper(), 14)
 	title.add_theme_color_override("font_color", Color("#e9c17b"))
@@ -1804,7 +1806,7 @@ func _refresh_seed_selection() -> void:
 	for crop_id in cards.keys():
 		var card_button: Button = cards[crop_id]
 		var selected := str(crop_id) == selected_crop
-		card_button.text = "SELECTED" if selected else "SELECT"
+		card_button.text = "ВЫБРАНО" if selected else "ВЫБРАТЬ"
 		var panel: PanelContainer = panels[crop_id]
 		var style := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 		style.bg_color = Color("#5a704b") if selected else Color("#79583a")
@@ -1913,12 +1915,12 @@ func _refresh_workshops() -> void:
 
 func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 	if not buildings.has(building_id):
-		_label(content, "This workshop has not been built yet.", 11)
+		_label(content, "Эта мастерская ещё не построена.", 11)
 		return
 	var building: Dictionary = buildings[building_id]
 	var base: Dictionary = RECIPES[building_id]
 	var building_level := int(building.get("level", 1))
-	_label(content, "LEVEL " + str(building_level) + " · " + _building_status(building_id), 11)
+	_label(content, "УРОВЕНЬ " + str(building_level) + " · " + _building_status(building_id), 11)
 	var active_id := str(building.get("active_recipe_id", ""))
 	if bool(building.get("running", false)):
 		var active_recipe := _get_building_recipe(building_id, active_id)
@@ -1928,10 +1930,10 @@ func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 		if int(building.get("ready_at", 0)) <= int(Time.get_unix_time_from_system()):
 			_button(content, "ЗАБРАТЬ " + _product_name(str(active_recipe["product"])), _claim_product.bind(building_id))
 		else:
-			var wait := _button(content, "PRODUCTION IN PROGRESS", func(): _open_building_popup(building_id))
+			var wait := _button(content, "ПРОИЗВОДСТВО ИДЁТ", func(): _open_building_popup(building_id))
 			wait.disabled = true
 	else:
-		_label(content, "Choose what this building should produce. Only recipes supported by this workshop are shown.", 11)
+		_label(content, "Выберите продукт. Здесь доступны только рецепты этой мастерской.", 11)
 		for recipe_data in BUILDING_RECIPES[building_id]:
 			var recipe: Dictionary = recipe_data
 			var can_make := _has_inputs(recipe["inputs"])
@@ -1945,7 +1947,7 @@ func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 			heading.add_theme_color_override("font_color", Color("#f0d294"))
 			_label(body, _format_inputs(recipe["inputs"]) + "  →  " + str(recipe["product_name"]), 10)
 			_label(body, _format_time(int(recipe["seconds"])) + "  ·  Sale value " + str(recipe["value"]) + " coins", 10)
-			var start := _button(body, "START THIS RECIPE" if can_make else "NEED " + _format_inputs(recipe["inputs"]), _start_production.bind(building_id, str(recipe["id"])))
+			var start := _button(body, "НАЧАТЬ ПРОИЗВОДСТВО" if can_make else "NEED " + _format_inputs(recipe["inputs"]), _start_production.bind(building_id, str(recipe["id"])))
 			start.disabled = not can_make
 			start.custom_minimum_size.y = 36
 	var upgrade_cost := int(base["upgrade"]) * building_level
