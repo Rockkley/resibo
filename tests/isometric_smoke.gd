@@ -103,10 +103,15 @@ func _run_smoke() -> void:
 	first_plot["ready_at"] = now - 1
 	plots[0] = first_plot
 	relaunched.set("plots", plots)
+	var xp_before_harvest := int(relaunched.get("xp"))
 	relaunched.call("_harvest_plot", 0)
 	var inventory: Dictionary = relaunched.get("inventory")
 	if int(inventory.get("Carrot", 0)) != 1:
 		push_error("SMOKE: harvest did not add a carrot to storage.")
+		quit(1)
+		return
+	if int(relaunched.get("xp")) <= xp_before_harvest:
+		push_error("SMOKE: harvest did not award crop XP.")
 		quit(1)
 		return
 	relaunched.call("_open_popup", "Market")
@@ -244,6 +249,27 @@ func _run_smoke() -> void:
 	relaunched.call("_claim_task", "plant_three")
 	if not relaunched.get("claimed_tasks").has("plant_three"):
 		push_error("SMOKE: completing a task did not award its reward.")
+		quit(1)
+		return
+	# Resource plus buttons, exchanges and premium acceleration are functional.
+	relaunched.set("gems", 10)
+	plots = relaunched.get("plots")
+	first_plot = plots[0]
+	first_plot["ready_at"] = now + 500
+	plots[0] = first_plot
+	relaunched.set("plots", plots)
+	relaunched.call("_open_popup", "ResourceShop")
+	relaunched.call("_gem_speed_up")
+	plots = relaunched.get("plots")
+	first_plot = plots[0]
+	if int(relaunched.get("gems")) != 8 or int(first_plot["ready_at"]) > now + 201:
+		push_error("SMOKE: gems did not speed up the selected crop.")
+		quit(1)
+		return
+	var wood_before_exchange := int(relaunched.get("wood"))
+	relaunched.call("_exchange_coins_for_wood")
+	if int(relaunched.get("wood")) != wood_before_exchange + 10:
+		push_error("SMOKE: coin-to-wood resource exchange failed.")
 		quit(1)
 		return
 	relaunched.call("_set_setting", "reduce_animations", true)
