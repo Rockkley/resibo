@@ -182,6 +182,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#263e36"))
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 	draw_texture_rect(WORLD_TEXTURE, Rect2(Vector2.ZERO, WORLD_SIZE), false)
+	_draw_daylight_overlay()
 	# Construction cells only appear during an active placement action.
 	if placement_mode != "" and bool(render_settings.get("show_build_grid", true)):
 		_draw_placement_grid()
@@ -330,6 +331,46 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 	if building_id == selected_building_id:
 		draw_polyline(_closed_diamond(center + Vector2(0, 28), 134, 68), Color("#ffe3a0"), 3.0, true)
 
+func _draw_daylight_overlay() -> void:
+	# Local daylight changes the farm's atmosphere without affecting crop clocks.
+	var clock := Time.get_datetime_dict_from_system()
+	var minutes := int(clock.get("hour", 12)) * 60 + int(clock.get("minute", 0))
+	var night := 0.0
+	if minutes < 300:
+		night = 1.0
+	elif minutes < 420:
+		night = 1.0 - float(minutes - 300) / 120.0
+	elif minutes >= 1260:
+		night = minf(1.0, float(minutes - 1260) / 180.0)
+	elif minutes >= 1140:
+		night = float(minutes - 1140) / 120.0
+	if night > 0.01:
+		draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color(0.035, 0.075, 0.17, night * 0.36))
+	var golden := 0.0
+	if minutes >= 360 and minutes < 480:
+		golden = 1.0 - absf(float(minutes - 420)) / 60.0
+	elif minutes >= 1020 and minutes < 1200:
+		golden = 1.0 - absf(float(minutes - 1110)) / 90.0
+	if golden > 0.01:
+		draw_rect(Rect2(Vector2.ZERO, WORLD_SIZE), Color(1.0, 0.54, 0.23, golden * 0.085))
+
+func _draw_birds(time_value: float) -> void:
+	for bird_index in range(4):
+		var x := 300.0 + fposmod(time_value * 27.0 + float(bird_index) * 255.0, 960.0)
+		var y := 112.0 + float(bird_index % 2) * 44.0 + sin(time_value * 0.8 + float(bird_index)) * 12.0
+		var wing := 4.0 + sin(time_value * 7.0 + float(bird_index) * 1.7) * 2.0
+		draw_line(Vector2(x - 8.0, y), Vector2(x, y + wing), Color("#314b40"), 2.1, true)
+		draw_line(Vector2(x, y + wing), Vector2(x + 8.0, y), Color("#314b40"), 2.1, true)
+
+func _draw_fire_embers(time_value: float) -> void:
+	for ember_index in range(9):
+		var phase := fposmod(time_value * 0.32 + float(ember_index) * 0.113, 1.0)
+		var x := 1228.0 + sin(time_value * 1.3 + float(ember_index) * 1.8) * (9.0 + phase * 7.0)
+		var y := 391.0 - phase * 94.0
+		var radius := 1.3 + phase * 1.8
+		draw_circle(Vector2(x, y), radius + 2.8, Color(1.0, 0.54, 0.17, 0.10 * (1.0 - phase)))
+		draw_circle(Vector2(x, y), radius, Color(1.0, 0.78, 0.36, 0.52 * (1.0 - phase)))
+
 func _draw_world_ambience() -> void:
 	# Interactive landmarks remain visible even when optional ambience is reduced.
 	_draw_well(Vector2(280, 705), animation_time)
@@ -343,6 +384,8 @@ func _draw_world_ambience() -> void:
 	_draw_fire_glow(Vector2(1240, 390), animation_time)
 	_draw_fire_glow(Vector2(1218, 423), animation_time + 0.7)
 	_draw_floating_pollen(animation_time)
+	_draw_birds(animation_time)
+	_draw_fire_embers(animation_time)
 	for i in range(9):
 		var phase := animation_time * 0.7 + float(i) * 0.77
 		var water_point := Vector2(1440.0 + sin(phase) * 28.0, 420.0 + float(i) * 38.0)
@@ -484,7 +527,7 @@ func _draw_farm_characters() -> void:
 	_draw_character_sprite(1, dog_frame, dog_ground, Vector2(160, 120))
 	_draw_character_sprite(2, cow_frame, cow_ground, Vector2(210, 140))
 	_draw_character_sprite(3, hen_one_frame, hen_one_ground, Vector2(165, 120))
-	_draw_character_sprite(3, hen_two_frame, hen_two_ground, Vector2(92, 88))
+	_draw_character_sprite(3, hen_two_frame, hen_two_ground, Vector2(165, 120))
 
 
 func _draw_cow(center: Vector2, time: float) -> void:
