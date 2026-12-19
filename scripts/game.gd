@@ -447,6 +447,13 @@ func _find_free_cell_in_area(area_id: String, ignore_plot_index: int = -1) -> Ve
 			return cell
 	return Vector2i(-1, -1)
 
+func _has_free_construction_cell() -> bool:
+	for area in AREAS:
+		var area_id := str(area["id"])
+		if bool(unlocked_areas.get(area_id, false)) and _find_free_cell_in_area(area_id) != Vector2i(-1, -1):
+			return true
+	return false
+
 func _begin_bed_placement(area_id: String) -> void:
 	var area := _get_area(area_id)
 	if area.is_empty() or not bool(unlocked_areas.get(area_id, false)):
@@ -1502,7 +1509,7 @@ func _refresh() -> void:
 			_refresh_market()
 		"Plot":
 			_refresh_plot_panel()
-		"Quests", "Achievements", "Mail", "Neighbors", "Settings", "Animal", "Waterwheel", "Orchard", "RestoreBuilding", "Recipes":
+		"Quests", "Achievements", "Mail", "Neighbors", "Settings", "Animal", "Waterwheel", "Orchard", "RestoreBuilding", "Recipes", "ResourceShop":
 			_open_popup(kind)
 
 func _refresh_header() -> void:
@@ -1737,7 +1744,7 @@ func _refresh_build_menu() -> void:
 			action = _begin_building_placement.bind(str(building_id))
 		var building_button := _button(list, button_text, action)
 		var wood_cost := maxi(8, int(ceil(float(recipe["cost"]) / 100.0))) if is_landmark else maxi(10, int(ceil(float(recipe["cost"]) / 150.0)))
-		building_button.disabled = not built and (level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost or (not is_landmark and _find_free_cell_in_area("Home") == Vector2i(-1, -1)))
+		building_button.disabled = not built and (level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost or (not is_landmark and not _has_free_construction_cell()))
 
 func _refresh_workshops() -> void:
 	var list: VBoxContainer = ui["workshop_list"]
