@@ -5,28 +5,29 @@ signal building_pressed(building_id: String)
 signal cell_pressed(cell: Vector2i, area_id: String)
 signal entity_pressed(entity_id: String)
 
-const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
+const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world_scene.jpg")
 const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
+const CROP_BED_ATLAS: Texture2D = preload("res://assets/crop_bed_atlas_96.webp")
 const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
-const CHARACTERS_ATLAS: Texture2D = preload("res://assets/characters_atlas.svg")
+const CHARACTERS_ATLAS: Texture2D = preload("res://assets/farm_characters_atlas.webp")
 
 const WORLD_SIZE := Vector2(1600.0, 900.0)
 const STATIC_BED_GROUND_POINTS := [Vector2(800, 516), Vector2(605, 594), Vector2(995, 594), Vector2(415, 699), Vector2(800, 729), Vector2(1180, 724)]
 const STATIC_BUILDING_HOTSPOTS := {
-	"Mill": Rect2(650, 175, 335, 370),
-	"Bakery": Rect2(980, 165, 355, 395),
-	"ArcaneStill": Rect2(1345, 300, 245, 330)
+	"Mill": Rect2(665, 0, 290, 390),
+	"Bakery": Rect2(930, 130, 330, 310),
+	"ArcaneStill": Rect2(1200, 140, 260, 310)
 }
 const STATIC_ENTITY_HOTSPOTS := {
-	"Farmhouse": Rect2(85, 135, 520, 420),
-	"Barn": Rect2(5, 340, 250, 290),
-	"Farmer": Rect2(900, 555, 115, 155),
-	"Dog": Rect2(1000, 620, 120, 105),
-	"Cow": Rect2(1070, 710, 225, 150),
-	"Chicken": Rect2(335, 640, 180, 115),
-	"Waterwheel": Rect2(1360, 420, 230, 245),
-	"Tree": Rect2(22, 635, 205, 245),
-	"Well": Rect2(190, 620, 180, 165)
+	"Farmhouse": Rect2(35, 50, 575, 410),
+	"Barn": Rect2(115, 430, 300, 265),
+	"Farmer": Rect2(890, 540, 125, 165),
+	"Dog": Rect2(995, 610, 125, 110),
+	"Cow": Rect2(1090, 690, 240, 170),
+	"Chicken": Rect2(350, 630, 190, 125),
+	"Waterwheel": Rect2(1390, 270, 200, 190),
+	"Tree": Rect2(0, 470, 260, 360),
+	"Well": Rect2(205, 650, 190, 185)
 }
 const GRID_ORIGIN := Vector2(600.0, 250.0)
 const GRID_STEP_X := 65.0
@@ -53,6 +54,10 @@ const CROP_SECONDS := {
 	"Turnip": 120, "Carrot": 240, "Potato": 420, "Wheat": 600,
 	"Tomato": 900, "Corn": 1200, "Pumpkin": 1800, "Strawberry": 2400,
 	"Sunflower": 3000, "Grape": 4200, "Moonberry": 5400, "Crystalroot": 7200
+}
+const CROP_BED_SPRITES := {
+	"Carrot": 0, "Tomato": 1, "Wheat": 2, "Pumpkin": 3,
+	"Turnip": 4, "Corn": 5, "Potato": 6, "Strawberry": 7
 }
 const CROP_ARCHETYPE := {
 	"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
@@ -282,13 +287,20 @@ func _draw_empty_bed(center: Vector2) -> void:
 		draw_circle(center + bolt + Vector2(-1, -1), 2.5, Color("#f3d39a"))
 
 func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) -> void:
-	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
-	var source := Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
+	var source := Rect2(0, 0, 96, 96)
+	var atlas: Texture2D = CROP_ATLAS
+	if CROP_BED_SPRITES.has(crop_id):
+		var sprite_index := int(CROP_BED_SPRITES[crop_id])
+		source = Rect2(sprite_index * 96.0, stage * 96.0, 96.0, 96.0)
+		atlas = CROP_BED_ATLAS
+	else:
+		var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
+		source = Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
 	var slot := int(plot.get("slot", index))
 	var sprite_size := 220.0 if slot >= 0 and slot < STATIC_BED_GROUND_POINTS.size() else 116.0
 	var destination := Rect2(center + Vector2(-sprite_size * 0.5, -sprite_size + 3.0), Vector2(sprite_size, sprite_size))
-	draw_texture_rect_region(CROP_ATLAS, destination, source, Color.WHITE, false, true)
+	draw_texture_rect_region(atlas, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	var factor := sprite_size / 220.0
 	if remaining > 0:
@@ -331,29 +343,32 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 		draw_polyline(_closed_diamond(center + Vector2(0, 28), 134, 68), Color("#ffe3a0"), 3.0, true)
 
 func _draw_world_ambience() -> void:
-	# Interactive landmarks remain visible even when optional ambience is reduced.
-	_draw_well(Vector2(280, 705), animation_time)
-	_draw_orchard_fruit(Vector2(112, 748), animation_time)
+	# The detailed raster world is cached; these overlays animate only live effects.
+	_draw_well(Vector2(285, 725), animation_time)
+	_draw_orchard_fruit(Vector2(110, 630), animation_time)
 	if bool(render_settings.get("reduce_animations", false)):
 		_draw_farm_characters()
 		return
-	# Rotating sails on the windmill tower and a working waterwheel.
-	_draw_rotor(Vector2(823, 266), 104, animation_time * 0.42, 10.0, 8.0, Color("#e8d1a0"), Color("#785538"))
-	_draw_waterwheel(Vector2(1465, 522), 76, animation_time * 0.34)
-	_draw_fire_glow(Vector2(1240, 390), animation_time)
-	_draw_fire_glow(Vector2(1218, 423), animation_time + 0.7)
+	# Warm light from the bakery oven and lanterns, drifting chimney smoke,
+	# water glints and pollen are independent of the painted environment.
+	_draw_fire_glow(Vector2(1086, 286), animation_time)
+	_draw_fire_glow(Vector2(1056, 312), animation_time + 0.7)
 	_draw_floating_pollen(animation_time)
-	for i in range(9):
+	for i in range(11):
 		var phase := animation_time * 0.7 + float(i) * 0.77
-		var water_point := Vector2(1440.0 + sin(phase) * 28.0, 420.0 + float(i) * 38.0)
+		var water_point := Vector2(1462.0 + sin(phase) * 30.0, 420.0 + float(i) * 31.0)
 		draw_arc(water_point, 7.0 + sin(phase * 1.5) * 2.0, 0.1, 2.8, 16, Color(0.82, 1.0, 0.95, 0.34), 2.0)
-	for light in [Vector2(1210, 400), Vector2(500, 365), Vector2(325, 290)]:
+	for light in [Vector2(258, 318), Vector2(420, 360), Vector2(1110, 345)]:
 		var flicker := 0.11 + (sin(animation_time * 5.1 + light.x) + 1.0) * 0.055
-		draw_circle(light, 32.0, Color(1.0, 0.63, 0.25, flicker))
-	for puff_index in range(4):
+		draw_circle(light, 29.0, Color(1.0, 0.63, 0.25, flicker))
+	for puff_index in range(5):
 		var phase := fposmod(animation_time * 0.27 + float(puff_index) * 0.25, 1.0)
-		var smoke := Vector2(1262 + sin(animation_time + puff_index) * 5.0, 205 - phase * 68.0)
+		var smoke := Vector2(394 + sin(animation_time + puff_index) * 5.0, 62 - phase * 54.0)
 		draw_circle(smoke, 5.0 + phase * 7.0, Color(0.95, 0.94, 0.85, 0.18 * (1.0 - phase)))
+	for puff_index in range(4):
+		var phase := fposmod(animation_time * 0.24 + float(puff_index) * 0.25, 1.0)
+		var smoke := Vector2(1074 + sin(animation_time * 1.1 + puff_index) * 5.0, 102 - phase * 48.0)
+		draw_circle(smoke, 4.0 + phase * 6.0, Color(0.95, 0.94, 0.85, 0.16 * (1.0 - phase)))
 	_draw_farm_characters()
 
 func _draw_well(center: Vector2, time: float) -> void:
@@ -454,7 +469,7 @@ func character_frame_at(time_value: float, frame_rate: float) -> int:
 	return posmod(int(floor(time_value * frame_rate)), 4)
 
 func _draw_character_sprite(row: int, frame: int, ground: Vector2, cell_size: Vector2) -> void:
-	var source := Rect2(float(frame) * 256.0, float(row) * 192.0, 256.0, 192.0)
+	var source := Rect2(float(frame) * 96.0, float(row) * 96.0, 96.0, 96.0)
 	var destination := Rect2(
 		Vector2(ground.x - cell_size.x * 0.5, ground.y - cell_size.y),
 		cell_size
@@ -462,19 +477,18 @@ func _draw_character_sprite(row: int, frame: int, ground: Vector2, cell_size: Ve
 	draw_texture_rect_region(CHARACTERS_ATLAS, destination, source, Color.WHITE, false, true)
 
 func _draw_farm_characters() -> void:
-	# Separate illustrated character cycles. Each remains anchored to the world,
-	# and frame changes never affect its hitbox or saved gameplay state.
+	# Each animated actor is a separate, selectable sprite with a stable ground anchor.
 	var farmer_ground := Vector2(950, 660)
 	var dog_ground := Vector2(1032, 684)
 	var cow_ground := Vector2(1200, 790)
 	var hen_one_ground := Vector2(425, 704)
 	var hen_two_ground := Vector2(485, 692)
 
-	_draw_ellipse(farmer_ground + Vector2(0, 2), Vector2(43, 11), Color(0.06, 0.10, 0.07, 0.25))
-	_draw_ellipse(dog_ground + Vector2(0, 2), Vector2(45, 10), Color(0.06, 0.10, 0.07, 0.22))
-	_draw_ellipse(cow_ground + Vector2(0, 2), Vector2(82, 15), Color(0.06, 0.10, 0.07, 0.25))
-	_draw_ellipse(hen_one_ground + Vector2(0, 2), Vector2(25, 7), Color(0.06, 0.10, 0.07, 0.20))
-	_draw_ellipse(hen_two_ground + Vector2(0, 2), Vector2(25, 7), Color(0.06, 0.10, 0.07, 0.20))
+	_draw_ellipse(farmer_ground + Vector2(0, 2), Vector2(28, 8), Color(0.04, 0.08, 0.05, 0.34))
+	_draw_ellipse(dog_ground + Vector2(0, 2), Vector2(30, 8), Color(0.04, 0.08, 0.05, 0.30))
+	_draw_ellipse(cow_ground + Vector2(0, 2), Vector2(52, 10), Color(0.04, 0.08, 0.05, 0.31))
+	_draw_ellipse(hen_one_ground + Vector2(0, 2), Vector2(19, 5), Color(0.04, 0.08, 0.05, 0.25))
+	_draw_ellipse(hen_two_ground + Vector2(0, 2), Vector2(19, 5), Color(0.04, 0.08, 0.05, 0.25))
 
 	var farmer_frame := character_frame_at(animation_time, 1.05)
 	var dog_frame := character_frame_at(animation_time + 0.17, 2.4)
@@ -482,11 +496,11 @@ func _draw_farm_characters() -> void:
 	var hen_one_frame := character_frame_at(animation_time + 0.1, 2.0)
 	var hen_two_frame := character_frame_at(animation_time + 0.65, 1.8)
 
-	_draw_character_sprite(0, farmer_frame, farmer_ground, Vector2(214, 160))
-	_draw_character_sprite(1, dog_frame, dog_ground, Vector2(160, 120))
-	_draw_character_sprite(2, cow_frame, cow_ground, Vector2(210, 140))
-	_draw_character_sprite(3, hen_one_frame, hen_one_ground, Vector2(165, 120))
-	_draw_character_sprite(3, hen_two_frame, hen_two_ground, Vector2(165, 120))
+	_draw_character_sprite(0, farmer_frame, farmer_ground, Vector2(112, 138))
+	_draw_character_sprite(1, dog_frame, dog_ground, Vector2(112, 94))
+	_draw_character_sprite(2, cow_frame, cow_ground, Vector2(178, 132))
+	_draw_character_sprite(3, hen_one_frame, hen_one_ground, Vector2(92, 88))
+	_draw_character_sprite(3, hen_two_frame, hen_two_ground, Vector2(92, 88))
 
 
 func _draw_cow(center: Vector2, time: float) -> void:
@@ -687,7 +701,7 @@ func _handle_tap(screen_point: Vector2) -> void:
 			return
 	# The waterwheel sits in front of the right-hand workshop. Its smaller
 	# dedicated hit target must win over the workshop's larger silhouette.
-	if Rect2(1408, 466, 116, 116).has_point(world_point):
+	if Rect2(1390, 270, 200, 190).has_point(world_point):
 		entity_pressed.emit("Waterwheel")
 		return
 	for building_id in STATIC_BUILDING_HOTSPOTS.keys():
