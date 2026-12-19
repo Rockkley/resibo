@@ -326,6 +326,7 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 
 func _draw_world_ambience() -> void:
 	if bool(render_settings.get("reduce_animations", false)):
+		_draw_farm_characters()
 		return
 	# Rotating sails on the windmill tower and a working waterwheel.
 	_draw_rotor(Vector2(823, 266), 104, animation_time * 0.42, 10.0, 8.0, Color("#e8d1a0"), Color("#785538"))
