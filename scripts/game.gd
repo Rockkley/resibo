@@ -463,8 +463,9 @@ func _begin_building_placement(building_id: String) -> void:
 	if not RECIPES.has(building_id) or buildings.has(building_id):
 		return
 	var recipe: Dictionary = RECIPES[building_id]
-	if level < int(recipe["level"]) or coins < int(recipe["cost"]):
-		status_text = "This building is not available yet or costs more than you have."
+	var wood_cost := maxi(10, int(ceil(float(recipe["cost"]) / 150.0)))
+	if level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost:
+		status_text = "This building is locked or requires more coins and wood."
 		_refresh()
 		return
 	var candidate_area := ""
@@ -494,8 +495,8 @@ func _cancel_placement() -> void:
 func _on_cell_pressed(cell: Vector2i, area_id: String) -> void:
 	if placement_mode == "" or (placement_mode == "bed" and area_id != placement_area):
 		return
-	if not bool(unlocked_areas.get(area_id, false)) or _cell_conflicts(cell):
-		status_text = "That tile is occupied or unavailable."
+	if not bool(unlocked_areas.get(area_id, false)) or _cell_conflicts(cell) or _cell_blocked_by_scenery(cell):
+		status_text = "That tile is occupied or contains part of the farm scenery."
 		_refresh()
 		return
 	if placement_mode == "bed":
@@ -1187,6 +1188,7 @@ func _restore_static_building(building_id: String) -> void:
 
 func _care_for_animal(action: String) -> void:
 	var now := int(Time.get_unix_time_from_system())
+	var ready_at: int = 0
 	match selected_animal_id:
 		"Dog":
 			if action == "feed":
@@ -1202,7 +1204,7 @@ func _care_for_animal(action: String) -> void:
 				animal_state["dog_happiness"] = mini(100, int(animal_state.get("dog_happiness", 70)) + 5)
 				status_text = "You spent a moment with the dog. Happiness increased."
 		"Cow":
-			var ready_at := int(animal_state.get("cow_ready_at", 0))
+			ready_at = int(animal_state.get("cow_ready_at", 0))
 			if ready_at > now:
 				status_text = "The cow will have fresh milk in " + _format_time(ready_at - now) + "."
 				_refresh()
@@ -1211,7 +1213,7 @@ func _care_for_animal(action: String) -> void:
 			animal_state["cow_ready_at"] = now + 900
 			status_text = "Collected a bottle of fresh milk. It is now in storage."
 		"Chicken":
-			var ready_at := int(animal_state.get("hen_ready_at", 0))
+			ready_at = int(animal_state.get("hen_ready_at", 0))
 			if ready_at > now:
 				status_text = "The hens will lay another egg in " + _format_time(ready_at - now) + "."
 				_refresh()
