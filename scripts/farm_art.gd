@@ -26,7 +26,7 @@ const STATIC_ENTITY_HOTSPOTS := {
 	"Waterwheel": Rect2(1360, 420, 230, 245),
 	"Tree": Rect2(65, 575, 235, 285)
 }
-const GRID_ORIGIN := Vector2(800.0, 58.0)
+const GRID_ORIGIN := Vector2(600.0, 250.0)
 const GRID_STEP_X := 65.0
 const GRID_STEP_Y := 32.0
 const GRID_COLS := 16
@@ -40,11 +40,11 @@ const INITIAL_ZOOM := 0.82
 # Five distinct, non-overlapping estate parcels. Each parcel is a 4x4 cell
 # construction zone. The farmer owns Home from the beginning.
 const AREA_BOUNDS := {
-	"Orchard": Rect2i(0, 2, 4, 4),
-	"Home": Rect2i(6, 4, 4, 4),
-	"Meadow": Rect2i(2, 8, 4, 4),
-	"Riverside": Rect2i(12, 6, 4, 4),
-	"Highlands": Rect2i(7, 0, 4, 4)
+	"Orchard": Rect2i(7, 9, 3, 3),
+	"Home": Rect2i(10, 8, 3, 3),
+	"Meadow": Rect2i(13, 5, 3, 3),
+	"Riverside": Rect2i(13, 2, 3, 3),
+	"Highlands": Rect2i(10, 1, 3, 3)
 }
 
 const CROP_SECONDS := {
@@ -311,7 +311,7 @@ func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
 	var source := Rect2(float(sprite_col % 3) * 256.0, float(floori(float(sprite_col) / 3.0)) * 256.0, 256.0, 256.0)
-	var draw_size := Vector2(180, 180)
+	var draw_size := Vector2(132, 142)
 	var bob := 0.0
 	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + 32 + bob), draw_size)
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
