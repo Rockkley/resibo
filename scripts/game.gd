@@ -1085,6 +1085,7 @@ func _build_settings_panel(content: VBoxContainer) -> void:
 	_button(content, "Save farm now", _save_and_confirm)
 
 func _build_animal_panel(content: VBoxContainer) -> void:
+	var remaining: int = 0
 	match selected_animal_id:
 		"Dog":
 			var happiness := int(animal_state.get("dog_happiness", 70))
@@ -1095,11 +1096,11 @@ func _build_animal_panel(content: VBoxContainer) -> void:
 			feed.disabled = int(inventory.get("Carrot", 0)) <= 0
 		"Cow":
 			_label(content, "Dairy cow · produces milk for the market.", 12)
-			var remaining := maxi(0, int(animal_state.get("cow_ready_at", 0)) - int(Time.get_unix_time_from_system()))
+			remaining = maxi(0, int(animal_state.get("cow_ready_at", 0)) - int(Time.get_unix_time_from_system()))
 			_button(content, "COLLECT MILK" if remaining == 0 else "MILK READY IN " + _format_time(remaining), _care_for_animal.bind("collect")).disabled = remaining > 0
 		"Chicken":
 			_label(content, "The hens lay two eggs at a time.", 12)
-			var remaining := maxi(0, int(animal_state.get("hen_ready_at", 0)) - int(Time.get_unix_time_from_system()))
+			remaining = maxi(0, int(animal_state.get("hen_ready_at", 0)) - int(Time.get_unix_time_from_system()))
 			_button(content, "COLLECT 2 EGGS" if remaining == 0 else "EGGS READY IN " + _format_time(remaining), _care_for_animal.bind("collect")).disabled = remaining > 0
 
 func _build_waterwheel_panel(content: VBoxContainer) -> void:
