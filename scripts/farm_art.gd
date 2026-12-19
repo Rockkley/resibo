@@ -7,9 +7,8 @@ signal entity_pressed(entity_id: String)
 
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world_scene.jpg")
 const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
-const CROP_BED_ATLAS: Texture2D = preload("res://assets/crop_bed_atlas_96.webp")
 const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
-const CHARACTERS_ATLAS: Texture2D = preload("res://assets/farm_characters_atlas.webp")
+const CHARACTERS_ATLAS: Texture2D = preload("res://assets/characters_atlas.svg")
 
 const WORLD_SIZE := Vector2(1600.0, 900.0)
 const STATIC_BED_GROUND_POINTS := [Vector2(800, 516), Vector2(605, 594), Vector2(995, 594), Vector2(415, 699), Vector2(800, 729), Vector2(1180, 724)]
@@ -54,10 +53,6 @@ const CROP_SECONDS := {
 	"Turnip": 120, "Carrot": 240, "Potato": 420, "Wheat": 600,
 	"Tomato": 900, "Corn": 1200, "Pumpkin": 1800, "Strawberry": 2400,
 	"Sunflower": 3000, "Grape": 4200, "Moonberry": 5400, "Crystalroot": 7200
-}
-const CROP_BED_SPRITES := {
-	"Carrot": 0, "Tomato": 1, "Wheat": 2, "Pumpkin": 3,
-	"Turnip": 4, "Corn": 5, "Potato": 6, "Strawberry": 7
 }
 const CROP_ARCHETYPE := {
 	"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
@@ -287,20 +282,13 @@ func _draw_empty_bed(center: Vector2) -> void:
 		draw_circle(center + bolt + Vector2(-1, -1), 2.5, Color("#f3d39a"))
 
 func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) -> void:
+	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
-	var source := Rect2(0, 0, 96, 96)
-	var atlas: Texture2D = CROP_ATLAS
-	if CROP_BED_SPRITES.has(crop_id):
-		var sprite_index := int(CROP_BED_SPRITES[crop_id])
-		source = Rect2(sprite_index * 96.0, stage * 96.0, 96.0, 96.0)
-		atlas = CROP_BED_ATLAS
-	else:
-		var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
-		source = Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
+	var source := Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
 	var slot := int(plot.get("slot", index))
 	var sprite_size := 220.0 if slot >= 0 and slot < STATIC_BED_GROUND_POINTS.size() else 116.0
 	var destination := Rect2(center + Vector2(-sprite_size * 0.5, -sprite_size + 3.0), Vector2(sprite_size, sprite_size))
-	draw_texture_rect_region(atlas, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
+	draw_texture_rect_region(CROP_ATLAS, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	var factor := sprite_size / 220.0
 	if remaining > 0:
@@ -469,7 +457,7 @@ func character_frame_at(time_value: float, frame_rate: float) -> int:
 	return posmod(int(floor(time_value * frame_rate)), 4)
 
 func _draw_character_sprite(row: int, frame: int, ground: Vector2, cell_size: Vector2) -> void:
-	var source := Rect2(float(frame) * 96.0, float(row) * 96.0, 96.0, 96.0)
+	var source := Rect2(float(frame) * 256.0, float(row) * 192.0, 256.0, 192.0)
 	var destination := Rect2(
 		Vector2(ground.x - cell_size.x * 0.5, ground.y - cell_size.y),
 		cell_size
@@ -496,10 +484,10 @@ func _draw_farm_characters() -> void:
 	var hen_one_frame := character_frame_at(animation_time + 0.1, 2.0)
 	var hen_two_frame := character_frame_at(animation_time + 0.65, 1.8)
 
-	_draw_character_sprite(0, farmer_frame, farmer_ground, Vector2(112, 138))
-	_draw_character_sprite(1, dog_frame, dog_ground, Vector2(112, 94))
-	_draw_character_sprite(2, cow_frame, cow_ground, Vector2(178, 132))
-	_draw_character_sprite(3, hen_one_frame, hen_one_ground, Vector2(92, 88))
+	_draw_character_sprite(0, farmer_frame, farmer_ground, Vector2(214, 160))
+	_draw_character_sprite(1, dog_frame, dog_ground, Vector2(160, 120))
+	_draw_character_sprite(2, cow_frame, cow_ground, Vector2(210, 140))
+	_draw_character_sprite(3, hen_one_frame, hen_one_ground, Vector2(165, 120))
 	_draw_character_sprite(3, hen_two_frame, hen_two_ground, Vector2(92, 88))
 
 
