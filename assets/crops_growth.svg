@@ -1,203 +1,479 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="384" height="288" viewBox="0 0 384 288">
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="288" viewBox="0 0 1152 288">
 <defs>
- <linearGradient id="woodFace" x1="0" y1="0" x2="0.7" y2="1"><stop stop-color="#ca965b"/><stop offset="1" stop-color="#83512f"/></linearGradient>
- <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8b5b39"/><stop offset="1" stop-color="#4c3327"/></linearGradient>
- <linearGradient id="earth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4774b"/><stop offset="1" stop-color="#5c3e2d"/></linearGradient>
- <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bddc79"/><stop offset=".5" stop-color="#7eae59"/><stop offset="1" stop-color="#477d48"/></linearGradient>
- <linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b0d877"/><stop offset=".6" stop-color="#6d9e50"/><stop offset="1" stop-color="#3c7141"/></linearGradient>
- <linearGradient id="leafC" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d7dc81"/><stop offset="1" stop-color="#81964f"/></linearGradient>
- <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
-</defs>
-<g transform="translate(0 0)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g scale(0.72 0.72) translate(18 20)><path d="M48 70Q46 56 36 51M48 70Q52 55 61 49" fill="none" stroke="#4d894d" stroke-width="4" stroke-linecap="round"/><path d="M36 52Q21 39 25 32Q40 35 42 49M61 50Q73 35 78 40Q75 53 61 56" fill="#8fc56f" stroke="#477b45" stroke-width="1.5"/></g>
-   </g>
-<g transform="translate(96 0)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g scale(0.72 0.72) translate(18 20)><path d="M48 70Q46 56 36 51M48 70Q52 55 61 49" fill="none" stroke="#4d894d" stroke-width="4" stroke-linecap="round"/><path d="M36 52Q21 39 25 32Q40 35 42 49M61 50Q73 35 78 40Q75 53 61 56" fill="#8fc56f" stroke="#477b45" stroke-width="1.5"/></g>
-   </g>
-<g transform="translate(192 0)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g scale(0.72 0.72) translate(18 20)><path d="M48 70Q46 56 36 51M48 70Q52 55 61 49" fill="none" stroke="#4d894d" stroke-width="4" stroke-linecap="round"/><path d="M36 52Q21 39 25 32Q40 35 42 49M61 50Q73 35 78 40Q75 53 61 56" fill="#8fc56f" stroke="#477b45" stroke-width="1.5"/></g>
-   </g>
-<g transform="translate(288 0)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g scale(0.72 0.72) translate(18 20)><path d="M48 70Q46 56 36 51M48 70Q52 55 61 49" fill="none" stroke="#4d894d" stroke-width="4" stroke-linecap="round"/><path d="M36 52Q21 39 25 32Q40 35 42 49M61 50Q73 35 78 40Q75 53 61 56" fill="#8fc56f" stroke="#477b45" stroke-width="1.5"/></g>
-   </g>
-<g transform="translate(0 96)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g scale(0.9 0.9) translate(5 5)><path d="M48 62 Q19 42 23 26 Q43 29 50 53 Q61 24 78 31 Q80 50 50 66Z" fill="url(#leafA)" stroke="#3e7545" stroke-width="1.7"/><path d="M47 59 Q31 42 28 31 M50 59 Q65 41 74 35" fill="none" stroke="#c4e69a" stroke-width="1.3"/><path d="M48 72Q41 61 35 65Q33 76 47 80Q58 76 58 66Q52 60 48 72Z" fill="#e4e0d0" stroke="#a79f8d" stroke-width="1.7"/></g>
-   </g>
-<g transform="translate(96 96)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g scale(0.9 0.9) translate(5 5)><path d="M47 65 Q26 48 24 29 Q43 32 49 55 Q55 25 74 23 Q79 43 51 65Z" fill="url(#leafB)" stroke="#3c7042" stroke-width="1.8"/><path d="M46 61L29 35 M50 62L70 29" stroke="#c5e795" stroke-width="1.3"/><path d="M48 80L39 61Q43 51 53 55L57 73Z" fill="#e78d3f" stroke="#a85d2c" stroke-width="1.7"/></g>
-   </g>
-<g transform="translate(192 96)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g scale(0.9 0.9) translate(5 5)><path d="M45 65 Q23 45 29 27 Q43 31 49 54 Q55 25 69 23 Q77 40 52 65Z" fill="url(#leafC)" stroke="#5c8540" stroke-width="1.7"/><path d="M46 60L32 34 M51 60L66 29" stroke="#e4dc9a" stroke-width="1.2"/><path d="M47 68Q42 48 40 31M51 68Q54 46 61 28" stroke="#ac9d50" stroke-width="3" fill="none"/><g fill="#dfc36a"><ellipse cx="38" cy="33" rx="4" ry="8" transform="rotate(-24 38 33)"/><ellipse cx="60" cy="30" rx="4" ry="8" transform="rotate(24 60 30)"/></g></g>
-   </g>
-<g transform="translate(288 96)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g scale(0.9 0.9) translate(5 5)><path d="M48 67 Q17 53 24 28 Q45 25 51 56 Q60 24 78 31 Q80 55 51 68Z" fill="url(#leafA)" stroke="#437944" stroke-width="1.7"/><path d="M49 63L30 35 M51 63L73 37" stroke="#c5e69b" stroke-width="1.3"/><g fill="#d86c57"><circle cx="36" cy="63" r="5"/><circle cx="61" cy="59" r="5"/></g></g>
-   </g>
-<g transform="translate(0 192)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g ><path d="M48 62 Q19 42 23 26 Q43 29 50 53 Q61 24 78 31 Q80 50 50 66Z" fill="url(#leafA)" stroke="#3e7545" stroke-width="1.7"/><path d="M47 59 Q31 42 28 31 M50 59 Q65 41 74 35" fill="none" stroke="#c4e69a" stroke-width="1.3"/><path d="M48 76Q34 65 33 57Q43 51 49 65Q54 52 66 58Q64 71 48 81Z" fill="#f3eee1" stroke="#b9ad98" stroke-width="2"/><path d="M47 64Q43 56 45 48" stroke="#4f8246" stroke-width="3" fill="none"/></g>
-   </g>
-<g transform="translate(96 192)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g ><path d="M47 65 Q26 48 24 29 Q43 32 49 55 Q55 25 74 23 Q79 43 51 65Z" fill="url(#leafB)" stroke="#3c7042" stroke-width="1.8"/><path d="M46 61L29 35 M50 62L70 29" stroke="#c5e795" stroke-width="1.3"/><path d="M45 80Q38 64 35 48Q45 43 53 50Q57 66 49 82Z" fill="#f39a39" stroke="#ae632d" stroke-width="2"/><path d="M44 49Q34 39 37 34M48 49Q48 35 55 30M51 50Q66 39 68 43" stroke="#538345" stroke-width="3" fill="none"/></g>
-   </g>
-<g transform="translate(192 192)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g ><path d="M45 65 Q23 45 29 27 Q43 31 49 54 Q55 25 69 23 Q77 40 52 65Z" fill="url(#leafC)" stroke="#5c8540" stroke-width="1.7"/><path d="M46 60L32 34 M51 60L66 29" stroke="#e4dc9a" stroke-width="1.2"/><g stroke="#a88a3d" stroke-width="1.3" fill="#e7c66b"><path d="M44 72Q42 50 38 24Q50 26 48 72Z"/><path d="M52 70Q55 44 62 20Q69 29 55 72Z"/></g><g fill="#f6d989"><ellipse cx="38" cy="31" rx="4" ry="8"/><ellipse cx="43" cy="39" rx="4" ry="8"/><ellipse cx="62" cy="28" rx="4" ry="8"/><ellipse cx="58" cy="38" rx="4" ry="8"/></g></g>
-   </g>
-<g transform="translate(288 192)">
-   <ellipse cx="48" cy="82" rx="42" ry="10" fill="#1c3129" opacity=".30" filter="url(#soft)"/>
-   <path d="M6 56L48 78L90 56L90 71L48 94L6 71Z" fill="url(#woodFace)" stroke="#583a28" stroke-width="1.6"/>
-   <path d="M6 56L48 78L48 92L6 70Z" fill="#8b5a32" opacity=".95"/>
-   <path d="M48 78L90 56L90 70L48 92Z" fill="#bc8450"/>
-   <path d="M8 53L48 31L88 53L48 76Z" fill="url(#soil)" stroke="#4d3527" stroke-width="2"/>
-   <path d="M17 53L48 36L79 53L48 70Z" fill="url(#earth)" opacity=".8"/>
-   <path d="M24 54L48 41L72 54M30 60L48 50L66 60" fill="none" stroke="#b4875b" stroke-width="1.5" opacity=".62"/>
-   <path d="M6 55L48 78L90 55" fill="none" stroke="#d8ac74" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55" fill="none" stroke="#e6bf83" stroke-width="5" stroke-linejoin="round"/>
-   <path d="M6 55L48 32L90 55L48 78Z" fill="none" stroke="#6d472b" stroke-width="1.5"/>
-   <path d="M11 55L48 35L85 55" fill="none" stroke="#f2d19a" stroke-width="1.2" opacity=".75"/>
-   <g fill="#f0d18e" stroke="#80532f" stroke-width="1"><circle cx="7" cy="55" r="2.6"/><circle cx="48" cy="33" r="2.6"/><circle cx="89" cy="55" r="2.6"/></g>
-   <g opacity=".55" fill="#d8c29a"><circle cx="25" cy="53" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="63" cy="52" r="1.1"/><circle cx="55" cy="60" r="1.1"/></g>
-   <g ><path d="M48 67 Q17 53 24 28 Q45 25 51 56 Q60 24 78 31 Q80 55 51 68Z" fill="url(#leafA)" stroke="#437944" stroke-width="1.7"/><path d="M49 63L30 35 M51 63L73 37" stroke="#c5e69b" stroke-width="1.3"/><g fill="#d74e45" stroke="#a83936" stroke-width="1.4"><circle cx="34" cy="64" r="7"/><circle cx="61" cy="60" r="7"/><circle cx="48" cy="71" r="6"/></g><g fill="#6a9b4e"><path d="M33 56l-5-5 8 2 4-5 2 8ZM60 53l-5-5 9 2 3-5 1 8Z"/></g></g>
-   </g>
-</svg>
+ <linearGradient id="woodFace" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#d5a269"/><stop offset=".48" stop-color="#a96e40"/><stop offset="1" stop-color="#704329"/></linearGradient>
+ <linearGradient id="woodSide" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b27b4a"/><stop offset="1" stop-color="#68412b"/></linearGradient>
+ <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#966340"/><stop offset="1" stop-color="#493027"/></linearGradient>
+ <linearGradient id="earth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a77a4f"/><stop offset="1" stop-color="#593b2b"/></linearGradient>
+ <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5e38b"/><stop offset=".45" stop-color="#83b45c"/><stop offset="1" stop-color="#3e7445"/></linearGradient>
+ <linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#aed979"/><stop offset=".65" stop-color="#6d9e51"/><stop offset="1" stop-color="#396d40"/></linearGradient>
+ <linearGradient id="leafC" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d5df8d"/><stop offset="1" stop-color="#82954e"/></linearGradient>
+ <filter id="bedShadow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><g transform="translate(0 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#477d43" stroke-width="2.1" stroke-linejoin="round"><path d="M48 65Q23 44 24 20Q45 25 49 55Q56 23 77 20Q83 44 51 66Z" fill="url(#leafA)"/><path d="M47 61Q10 46 12 32Q35 31 49 58M51 60Q86 40 85 29Q62 31 51 60" fill="url(#leafB)"/><path d="M48 66Q38 68 38 82Q47 92 57 82Q57 69 48 66Z" fill="#b75b76"/><path d="M46 73l5 12" stroke="#f0a0b1"/></g></g></g><g transform="translate(96 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#437941" stroke-width="2"><path d="M48 64Q31 38 23 10M48 64Q47 31 49 4M49 63Q68 34 78 12M48 63Q23 48 12 30M49 64Q75 48 88 32" fill="none" stroke="#498449" stroke-width="4" stroke-linecap="round"/><g fill="url(#leafA)"><path d="M23 10Q4 -1 10 -12Q30 -8 30 14ZM49 4Q36 -15 51 -21Q65 -8 54 7ZM78 12Q81 -8 97 -5Q100 11 80 20ZM12 30Q-7 15 2 7Q22 10 21 34ZM88 32Q99 13 110 24Q108 41 89 43Z"/></g><path d="M48 56Q37 65 42 88Q49 96 56 86Q61 65 48 56Z" fill="#ec8c32" stroke="#a55727" stroke-width="2.5"/><path d="M43 68l9 14m-10-5 9-1" fill="none" stroke="#ffd28b"/></g></g></g><g transform="translate(192 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#477b44" stroke-width="2.1"><path d="M48 65Q19 45 22 16Q43 22 49 56Q60 19 79 18Q83 43 51 67Z" fill="url(#leafB)"/><path d="M45 59Q12 48 10 31Q29 27 47 57M52 58Q85 43 88 27Q66 30 52 58" fill="url(#leafC)"/><path d="M48 70Q18 70 16 85Q28 97 47 88Q66 96 81 84Q77 69 48 70Z" fill="#aa8d68" stroke="#735437"/><ellipse cx="32" cy="80" rx="9" ry="6" fill="#c9a77a"/><ellipse cx="62" cy="81" rx="10" ry="7" fill="#d3b384"/></g></g></g><g transform="translate(288 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g fill="none" stroke="#8a9b4a" stroke-width="3.2" stroke-linecap="round"><path d="M27 70Q23 38 20 4M39 70Q38 31 42 -3M52 70Q57 30 64 3M65 70Q73 38 83 12"/></g><g fill="#e9c76d" stroke="#ab8038" stroke-width="1.3"><path d="M19 9q-12-8-8-16 11 2 13 12ZM41 7Q30 -9 42 -15Q54 -8 45 8ZM63 12Q59-7 75-10Q84 4 67 16ZM82 18Q81 0 96 1Q100 16 84 24Z"/><path d="M26 34q-12-10-6-17 11 3 10 15ZM53 31q-11-11-3-17 11 5 7 17ZM74 38q-7-13 4-17 9 7 0 19Z"/></g></g></g></g><g transform="translate(384 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#437b42" stroke-width="2"><path d="M48 64Q23 42 25 18Q45 21 51 58Q62 25 81 20Q83 45 52 66Z" fill="url(#leafA)"/><path d="M47 58Q16 50 12 33Q32 29 48 57M52 58Q82 47 89 30Q67 30 52 58" fill="url(#leafB)"/><path d="M43 57q-14-12-7-22 13-4 18 9l-5 16Zm19 7q-6-17 8-21 13 9 2 24Z" fill="#4e8b4b"/><g fill="#e74e43" stroke="#9b392e" stroke-width="2"><circle cx="34" cy="72" r="9"/><circle cx="61" cy="75" r="10"/><circle cx="49" cy="62" r="8"/></g><g fill="#f7bf77"><circle cx="31" cy="69" r="2"/><circle cx="58" cy="72" r="2"/></g></g></g></g><g transform="translate(480 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#467d43" stroke-width="2.2"><path d="M47 67Q42 34 45 0M55 66Q62 34 68 8" fill="none" stroke="#438044" stroke-width="5"/><path d="M47 41Q18 20 11 30Q20 54 49 54M52 55Q79 31 91 40Q83 63 54 67" fill="url(#leafA)"/><path d="M44 19Q25 -1 34 -14Q51 -9 51 18M66 28Q71 5 87 10Q91 27 68 34" fill="url(#leafB)"/><path d="M47 40Q28 42 34 64Q43 82 58 69Q66 52 47 40Z" fill="#e7c45e" stroke="#ab7e35" stroke-width="3"/><path d="M39 48l16 16m-18-5 16 7" stroke="#ffe6a0"/></g></g></g><g transform="translate(576 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#507e3f" stroke-width="2.3"><path d="M44 67Q36 40 21 26M51 67Q57 38 76 20M50 58Q78 47 92 42" fill="none" stroke="#568345" stroke-width="4"/><path d="M21 26Q1 13 10 -2Q31 2 31 25M76 20Q78-2 97 1Q99 22 80 28M92 42Q103 24 117 33Q111 54 94 53" fill="url(#leafA)"/><path d="M45 62Q34 73 39 88Q48 98 58 86Q62 72 45 62Z" fill="#e98c38"/><path d="M43 67q-15-9-5-17 12 3 11 16" fill="#6c954b"/></g></g></g><g transform="translate(672 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#477b44" stroke-width="2.2"><path d="M49 70Q36 39 29 13M50 68Q57 35 72 8M50 66Q23 47 11 37M52 67Q79 49 91 31" fill="none" stroke="#4a8245" stroke-width="4"/><path d="M29 13Q8 -4 18 -16Q37 -9 37 17M72 8Q70 -12 88 -13Q98 5 75 17M11 37Q-7 19 3 9Q22 17 20 41M91 31Q104 13 117 24Q109 44 94 46" fill="url(#leafA)"/><g fill="#d94f55" stroke="#9d3442" stroke-width="2"><circle cx="33" cy="64" r="7"/><circle cx="58" cy="73" r="8"/><circle cx="76" cy="59" r="7"/></g><g fill="#f4e5cc"><circle cx="31" cy="62" r="1.7"/><circle cx="56" cy="70" r="1.7"/></g></g></g></g><g transform="translate(768 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#457e45" stroke-width="2"><path d="M48 71Q45 37 49 3M47 51Q20 34 13 18M51 47Q76 24 89 17" fill="none" stroke="#477d43" stroke-width="5"/><path d="M13 18Q-6 3 4 -10Q25 -4 24 21M89 17Q93 -5 109 0Q111 19 92 25" fill="url(#leafA)"/><g transform="translate(49 9)"><circle r="16" fill="#8b5a32"/><g fill="#f5be4c" stroke="#c38c38" stroke-width="1.5"><ellipse cy="-22" rx="5" ry="12"/><ellipse cy="22" rx="5" ry="12"/><ellipse cx="-22" rx="12" ry="5"/><ellipse cx="22" rx="12" ry="5"/><ellipse cx="-16" cy="-16" rx="5" ry="11" transform="rotate(-45 -16 -16)"/><ellipse cx="16" cy="-16" rx="5" ry="11" transform="rotate(45 16 -16)"/><ellipse cx="-16" cy="16" rx="5" ry="11" transform="rotate(45 -16 16)"/><ellipse cx="16" cy="16" rx="5" ry="11" transform="rotate(-45 16 16)"/></g><circle r="7" fill="#71502f"/></g></g></g></g><g transform="translate(864 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#4a7c43" stroke-width="2"><path d="M17 70Q33 20 80 12M46 65Q42 36 30 19M58 58Q75 34 95 36" fill="none" stroke="#4f8245" stroke-width="4"/><path d="M30 19Q13 1 25 -9Q42 -3 40 24M80 12Q77 -10 97 -9Q106 11 84 21M95 36Q108 18 121 32Q114 50 98 49" fill="url(#leafB)"/><g fill="#7950a0" stroke="#4b346f" stroke-width="1.8"><circle cx="54" cy="45" r="7"/><circle cx="66" cy="51" r="7"/><circle cx="78" cy="46" r="7"/><circle cx="64" cy="38" r="7"/><circle cx="84" cy="60" r="6"/></g><g fill="#e6cff2"><circle cx="52" cy="43" r="2"/><circle cx="64" cy="49" r="2"/><circle cx="77" cy="44" r="2"/></g></g></g></g><g transform="translate(960 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#4b8050" stroke-width="2"><path d="M47 69Q44 36 50 5M49 55Q23 38 13 21M52 48Q77 32 90 12" fill="none" stroke="#4c8b56" stroke-width="4"/><path d="M13 21Q-3 4 11 -7Q28 0 23 26M90 12Q91 -9 108 -4Q112 13 94 21" fill="url(#leafA)"/><g fill="#5577bf" stroke="#2d477d" stroke-width="2"><circle cx="31" cy="47" r="8"/><circle cx="47" cy="54" r="9"/><circle cx="64" cy="47" r="8"/><circle cx="80" cy="58" r="8"/></g><g fill="#c0eff8"><circle cx="29" cy="44" r="2"/><circle cx="45" cy="51" r="2"/><circle cx="62" cy="44" r="2"/></g></g></g></g><g transform="translate(1056 0)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.42) translate(-48 -66)"><g stroke="#397f7c" stroke-width="2.2"><path d="M48 70L48 20M48 51L22 31M49 52L76 25" fill="none" stroke="#368f84" stroke-width="5"/><g fill="#6bd4bf" stroke="#2d8078" stroke-width="2"><path d="M48 20L31 8 37 -9 53 -3 60 14Z"/><path d="M22 31L5 22 10 4 28 10 36 25Z"/><path d="M76 25L68 7 84 -6 98 12 89 32Z"/><path d="M48 52L34 40 39 23 56 27 62 44Z"/></g><g fill="#ecffef" opacity=".9"><path d="M42 8l7-11 3 14Z"/><path d="M13 20l7-10 3 12Z"/><path d="M82 13l8-9 1 12Z"/></g><circle cx="48" cy="49" r="18" fill="none" stroke="#9cf5e7" stroke-width="2" opacity=".6"/></g></g></g><g transform="translate(0 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#477d43" stroke-width="2.1" stroke-linejoin="round"><path d="M48 65Q23 44 24 20Q45 25 49 55Q56 23 77 20Q83 44 51 66Z" fill="url(#leafA)"/><path d="M47 61Q10 46 12 32Q35 31 49 58M51 60Q86 40 85 29Q62 31 51 60" fill="url(#leafB)"/><path d="M48 66Q38 68 38 82Q47 92 57 82Q57 69 48 66Z" fill="#b75b76"/><path d="M46 73l5 12" stroke="#f0a0b1"/></g></g></g><g transform="translate(96 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#437941" stroke-width="2"><path d="M48 64Q31 38 23 10M48 64Q47 31 49 4M49 63Q68 34 78 12M48 63Q23 48 12 30M49 64Q75 48 88 32" fill="none" stroke="#498449" stroke-width="4" stroke-linecap="round"/><g fill="url(#leafA)"><path d="M23 10Q4 -1 10 -12Q30 -8 30 14ZM49 4Q36 -15 51 -21Q65 -8 54 7ZM78 12Q81 -8 97 -5Q100 11 80 20ZM12 30Q-7 15 2 7Q22 10 21 34ZM88 32Q99 13 110 24Q108 41 89 43Z"/></g><path d="M48 56Q37 65 42 88Q49 96 56 86Q61 65 48 56Z" fill="#ec8c32" stroke="#a55727" stroke-width="2.5"/><path d="M43 68l9 14m-10-5 9-1" fill="none" stroke="#ffd28b"/></g></g></g><g transform="translate(192 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#477b44" stroke-width="2.1"><path d="M48 65Q19 45 22 16Q43 22 49 56Q60 19 79 18Q83 43 51 67Z" fill="url(#leafB)"/><path d="M45 59Q12 48 10 31Q29 27 47 57M52 58Q85 43 88 27Q66 30 52 58" fill="url(#leafC)"/><path d="M48 70Q18 70 16 85Q28 97 47 88Q66 96 81 84Q77 69 48 70Z" fill="#aa8d68" stroke="#735437"/><ellipse cx="32" cy="80" rx="9" ry="6" fill="#c9a77a"/><ellipse cx="62" cy="81" rx="10" ry="7" fill="#d3b384"/></g></g></g><g transform="translate(288 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g fill="none" stroke="#8a9b4a" stroke-width="3.2" stroke-linecap="round"><path d="M27 70Q23 38 20 4M39 70Q38 31 42 -3M52 70Q57 30 64 3M65 70Q73 38 83 12"/></g><g fill="#e9c76d" stroke="#ab8038" stroke-width="1.3"><path d="M19 9q-12-8-8-16 11 2 13 12ZM41 7Q30 -9 42 -15Q54 -8 45 8ZM63 12Q59-7 75-10Q84 4 67 16ZM82 18Q81 0 96 1Q100 16 84 24Z"/><path d="M26 34q-12-10-6-17 11 3 10 15ZM53 31q-11-11-3-17 11 5 7 17ZM74 38q-7-13 4-17 9 7 0 19Z"/></g></g></g></g><g transform="translate(384 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#437b42" stroke-width="2"><path d="M48 64Q23 42 25 18Q45 21 51 58Q62 25 81 20Q83 45 52 66Z" fill="url(#leafA)"/><path d="M47 58Q16 50 12 33Q32 29 48 57M52 58Q82 47 89 30Q67 30 52 58" fill="url(#leafB)"/><path d="M43 57q-14-12-7-22 13-4 18 9l-5 16Zm19 7q-6-17 8-21 13 9 2 24Z" fill="#4e8b4b"/><g fill="#e74e43" stroke="#9b392e" stroke-width="2"><circle cx="34" cy="72" r="9"/><circle cx="61" cy="75" r="10"/><circle cx="49" cy="62" r="8"/></g><g fill="#f7bf77"><circle cx="31" cy="69" r="2"/><circle cx="58" cy="72" r="2"/></g></g></g></g><g transform="translate(480 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#467d43" stroke-width="2.2"><path d="M47 67Q42 34 45 0M55 66Q62 34 68 8" fill="none" stroke="#438044" stroke-width="5"/><path d="M47 41Q18 20 11 30Q20 54 49 54M52 55Q79 31 91 40Q83 63 54 67" fill="url(#leafA)"/><path d="M44 19Q25 -1 34 -14Q51 -9 51 18M66 28Q71 5 87 10Q91 27 68 34" fill="url(#leafB)"/><path d="M47 40Q28 42 34 64Q43 82 58 69Q66 52 47 40Z" fill="#e7c45e" stroke="#ab7e35" stroke-width="3"/><path d="M39 48l16 16m-18-5 16 7" stroke="#ffe6a0"/></g></g></g><g transform="translate(576 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#507e3f" stroke-width="2.3"><path d="M44 67Q36 40 21 26M51 67Q57 38 76 20M50 58Q78 47 92 42" fill="none" stroke="#568345" stroke-width="4"/><path d="M21 26Q1 13 10 -2Q31 2 31 25M76 20Q78-2 97 1Q99 22 80 28M92 42Q103 24 117 33Q111 54 94 53" fill="url(#leafA)"/><path d="M45 62Q34 73 39 88Q48 98 58 86Q62 72 45 62Z" fill="#e98c38"/><path d="M43 67q-15-9-5-17 12 3 11 16" fill="#6c954b"/></g></g></g><g transform="translate(672 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#477b44" stroke-width="2.2"><path d="M49 70Q36 39 29 13M50 68Q57 35 72 8M50 66Q23 47 11 37M52 67Q79 49 91 31" fill="none" stroke="#4a8245" stroke-width="4"/><path d="M29 13Q8 -4 18 -16Q37 -9 37 17M72 8Q70 -12 88 -13Q98 5 75 17M11 37Q-7 19 3 9Q22 17 20 41M91 31Q104 13 117 24Q109 44 94 46" fill="url(#leafA)"/><g fill="#d94f55" stroke="#9d3442" stroke-width="2"><circle cx="33" cy="64" r="7"/><circle cx="58" cy="73" r="8"/><circle cx="76" cy="59" r="7"/></g><g fill="#f4e5cc"><circle cx="31" cy="62" r="1.7"/><circle cx="56" cy="70" r="1.7"/></g></g></g></g><g transform="translate(768 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#457e45" stroke-width="2"><path d="M48 71Q45 37 49 3M47 51Q20 34 13 18M51 47Q76 24 89 17" fill="none" stroke="#477d43" stroke-width="5"/><path d="M13 18Q-6 3 4 -10Q25 -4 24 21M89 17Q93 -5 109 0Q111 19 92 25" fill="url(#leafA)"/><g transform="translate(49 9)"><circle r="16" fill="#8b5a32"/><g fill="#f5be4c" stroke="#c38c38" stroke-width="1.5"><ellipse cy="-22" rx="5" ry="12"/><ellipse cy="22" rx="5" ry="12"/><ellipse cx="-22" rx="12" ry="5"/><ellipse cx="22" rx="12" ry="5"/><ellipse cx="-16" cy="-16" rx="5" ry="11" transform="rotate(-45 -16 -16)"/><ellipse cx="16" cy="-16" rx="5" ry="11" transform="rotate(45 16 -16)"/><ellipse cx="-16" cy="16" rx="5" ry="11" transform="rotate(45 -16 16)"/><ellipse cx="16" cy="16" rx="5" ry="11" transform="rotate(-45 16 16)"/></g><circle r="7" fill="#71502f"/></g></g></g></g><g transform="translate(864 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#4a7c43" stroke-width="2"><path d="M17 70Q33 20 80 12M46 65Q42 36 30 19M58 58Q75 34 95 36" fill="none" stroke="#4f8245" stroke-width="4"/><path d="M30 19Q13 1 25 -9Q42 -3 40 24M80 12Q77 -10 97 -9Q106 11 84 21M95 36Q108 18 121 32Q114 50 98 49" fill="url(#leafB)"/><g fill="#7950a0" stroke="#4b346f" stroke-width="1.8"><circle cx="54" cy="45" r="7"/><circle cx="66" cy="51" r="7"/><circle cx="78" cy="46" r="7"/><circle cx="64" cy="38" r="7"/><circle cx="84" cy="60" r="6"/></g><g fill="#e6cff2"><circle cx="52" cy="43" r="2"/><circle cx="64" cy="49" r="2"/><circle cx="77" cy="44" r="2"/></g></g></g></g><g transform="translate(960 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#4b8050" stroke-width="2"><path d="M47 69Q44 36 50 5M49 55Q23 38 13 21M52 48Q77 32 90 12" fill="none" stroke="#4c8b56" stroke-width="4"/><path d="M13 21Q-3 4 11 -7Q28 0 23 26M90 12Q91 -9 108 -4Q112 13 94 21" fill="url(#leafA)"/><g fill="#5577bf" stroke="#2d477d" stroke-width="2"><circle cx="31" cy="47" r="8"/><circle cx="47" cy="54" r="9"/><circle cx="64" cy="47" r="8"/><circle cx="80" cy="58" r="8"/></g><g fill="#c0eff8"><circle cx="29" cy="44" r="2"/><circle cx="45" cy="51" r="2"/><circle cx="62" cy="44" r="2"/></g></g></g></g><g transform="translate(1056 96)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(0.72) translate(-48 -66)"><g stroke="#397f7c" stroke-width="2.2"><path d="M48 70L48 20M48 51L22 31M49 52L76 25" fill="none" stroke="#368f84" stroke-width="5"/><g fill="#6bd4bf" stroke="#2d8078" stroke-width="2"><path d="M48 20L31 8 37 -9 53 -3 60 14Z"/><path d="M22 31L5 22 10 4 28 10 36 25Z"/><path d="M76 25L68 7 84 -6 98 12 89 32Z"/><path d="M48 52L34 40 39 23 56 27 62 44Z"/></g><g fill="#ecffef" opacity=".9"><path d="M42 8l7-11 3 14Z"/><path d="M13 20l7-10 3 12Z"/><path d="M82 13l8-9 1 12Z"/></g><circle cx="48" cy="49" r="18" fill="none" stroke="#9cf5e7" stroke-width="2" opacity=".6"/></g></g></g><g transform="translate(0 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#477d43" stroke-width="2.1" stroke-linejoin="round"><path d="M48 65Q23 44 24 20Q45 25 49 55Q56 23 77 20Q83 44 51 66Z" fill="url(#leafA)"/><path d="M47 61Q10 46 12 32Q35 31 49 58M51 60Q86 40 85 29Q62 31 51 60" fill="url(#leafB)"/><path d="M48 66Q38 68 38 82Q47 92 57 82Q57 69 48 66Z" fill="#b75b76"/><path d="M46 73l5 12" stroke="#f0a0b1"/></g></g><g fill="#fff3c0" opacity=".75"><circle cx="16" cy="14" r="1.6"/><circle cx="34" cy="8" r="1.3"/></g></g><g transform="translate(96 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#437941" stroke-width="2"><path d="M48 64Q31 38 23 10M48 64Q47 31 49 4M49 63Q68 34 78 12M48 63Q23 48 12 30M49 64Q75 48 88 32" fill="none" stroke="#498449" stroke-width="4" stroke-linecap="round"/><g fill="url(#leafA)"><path d="M23 10Q4 -1 10 -12Q30 -8 30 14ZM49 4Q36 -15 51 -21Q65 -8 54 7ZM78 12Q81 -8 97 -5Q100 11 80 20ZM12 30Q-7 15 2 7Q22 10 21 34ZM88 32Q99 13 110 24Q108 41 89 43Z"/></g><path d="M48 56Q37 65 42 88Q49 96 56 86Q61 65 48 56Z" fill="#ec8c32" stroke="#a55727" stroke-width="2.5"/><path d="M43 68l9 14m-10-5 9-1" fill="none" stroke="#ffd28b"/></g></g><g fill="#fff3c0" opacity=".75"><circle cx="23" cy="25" r="1.6"/><circle cx="47" cy="13" r="1.3"/></g></g><g transform="translate(192 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#477b44" stroke-width="2.1"><path d="M48 65Q19 45 22 16Q43 22 49 56Q60 19 79 18Q83 43 51 67Z" fill="url(#leafB)"/><path d="M45 59Q12 48 10 31Q29 27 47 57M52 58Q85 43 88 27Q66 30 52 58" fill="url(#leafC)"/><path d="M48 70Q18 70 16 85Q28 97 47 88Q66 96 81 84Q77 69 48 70Z" fill="#aa8d68" stroke="#735437"/><ellipse cx="32" cy="80" rx="9" ry="6" fill="#c9a77a"/><ellipse cx="62" cy="81" rx="10" ry="7" fill="#d3b384"/></g></g><g fill="#fff3c0" opacity=".75"><circle cx="30" cy="36" r="1.6"/><circle cx="60" cy="18" r="1.3"/></g></g><g transform="translate(288 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g fill="none" stroke="#8a9b4a" stroke-width="3.2" stroke-linecap="round"><path d="M27 70Q23 38 20 4M39 70Q38 31 42 -3M52 70Q57 30 64 3M65 70Q73 38 83 12"/></g><g fill="#e9c76d" stroke="#ab8038" stroke-width="1.3"><path d="M19 9q-12-8-8-16 11 2 13 12ZM41 7Q30 -9 42 -15Q54 -8 45 8ZM63 12Q59-7 75-10Q84 4 67 16ZM82 18Q81 0 96 1Q100 16 84 24Z"/><path d="M26 34q-12-10-6-17 11 3 10 15ZM53 31q-11-11-3-17 11 5 7 17ZM74 38q-7-13 4-17 9 7 0 19Z"/></g></g></g><g fill="#fff3c0" opacity=".75"><circle cx="37" cy="22" r="1.6"/><circle cx="73" cy="23" r="1.3"/></g></g><g transform="translate(384 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#437b42" stroke-width="2"><path d="M48 64Q23 42 25 18Q45 21 51 58Q62 25 81 20Q83 45 52 66Z" fill="url(#leafA)"/><path d="M47 58Q16 50 12 33Q32 29 48 57M52 58Q82 47 89 30Q67 30 52 58" fill="url(#leafB)"/><path d="M43 57q-14-12-7-22 13-4 18 9l-5 16Zm19 7q-6-17 8-21 13 9 2 24Z" fill="#4e8b4b"/><g fill="#e74e43" stroke="#9b392e" stroke-width="2"><circle cx="34" cy="72" r="9"/><circle cx="61" cy="75" r="10"/><circle cx="49" cy="62" r="8"/></g><g fill="#f7bf77"><circle cx="31" cy="69" r="2"/><circle cx="58" cy="72" r="2"/></g></g></g><g fill="#fff3c0" opacity=".75"><circle cx="44" cy="33" r="1.6"/><circle cx="36" cy="28" r="1.3"/></g></g><g transform="translate(480 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#467d43" stroke-width="2.2"><path d="M47 67Q42 34 45 0M55 66Q62 34 68 8" fill="none" stroke="#438044" stroke-width="5"/><path d="M47 41Q18 20 11 30Q20 54 49 54M52 55Q79 31 91 40Q83 63 54 67" fill="url(#leafA)"/><path d="M44 19Q25 -1 34 -14Q51 -9 51 18M66 28Q71 5 87 10Q91 27 68 34" fill="url(#leafB)"/><path d="M47 40Q28 42 34 64Q43 82 58 69Q66 52 47 40Z" fill="#e7c45e" stroke="#ab7e35" stroke-width="3"/><path d="M39 48l16 16m-18-5 16 7" stroke="#ffe6a0"/></g></g><g fill="#fff3c0" opacity=".75"><circle cx="51" cy="19" r="1.6"/><circle cx="49" cy="9" r="1.3"/></g></g><g transform="translate(576 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#507e3f" stroke-width="2.3"><path d="M44 67Q36 40 21 26M51 67Q57 38 76 20M50 58Q78 47 92 42" fill="none" stroke="#568345" stroke-width="4"/><path d="M21 26Q1 13 10 -2Q31 2 31 25M76 20Q78-2 97 1Q99 22 80 28M92 42Q103 24 117 33Q111 54 94 53" fill="url(#leafA)"/><path d="M45 62Q34 73 39 88Q48 98 58 86Q62 72 45 62Z" fill="#e98c38"/><path d="M43 67q-15-9-5-17 12 3 11 16" fill="#6c954b"/></g></g><g fill="#fff3c0" opacity=".75"><circle cx="58" cy="30" r="1.6"/><circle cx="62" cy="14" r="1.3"/></g></g><g transform="translate(672 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#477b44" stroke-width="2.2"><path d="M49 70Q36 39 29 13M50 68Q57 35 72 8M50 66Q23 47 11 37M52 67Q79 49 91 31" fill="none" stroke="#4a8245" stroke-width="4"/><path d="M29 13Q8 -4 18 -16Q37 -9 37 17M72 8Q70 -12 88 -13Q98 5 75 17M11 37Q-7 19 3 9Q22 17 20 41M91 31Q104 13 117 24Q109 44 94 46" fill="url(#leafA)"/><g fill="#d94f55" stroke="#9d3442" stroke-width="2"><circle cx="33" cy="64" r="7"/><circle cx="58" cy="73" r="8"/><circle cx="76" cy="59" r="7"/></g><g fill="#f4e5cc"><circle cx="31" cy="62" r="1.7"/><circle cx="56" cy="70" r="1.7"/></g></g></g><g fill="#fff3c0" opacity=".75"><circle cx="65" cy="16" r="1.6"/><circle cx="75" cy="19" r="1.3"/></g></g><g transform="translate(768 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#457e45" stroke-width="2"><path d="M48 71Q45 37 49 3M47 51Q20 34 13 18M51 47Q76 24 89 17" fill="none" stroke="#477d43" stroke-width="5"/><path d="M13 18Q-6 3 4 -10Q25 -4 24 21M89 17Q93 -5 109 0Q111 19 92 25" fill="url(#leafA)"/><g transform="translate(49 9)"><circle r="16" fill="#8b5a32"/><g fill="#f5be4c" stroke="#c38c38" stroke-width="1.5"><ellipse cy="-22" rx="5" ry="12"/><ellipse cy="22" rx="5" ry="12"/><ellipse cx="-22" rx="12" ry="5"/><ellipse cx="22" rx="12" ry="5"/><ellipse cx="-16" cy="-16" rx="5" ry="11" transform="rotate(-45 -16 -16)"/><ellipse cx="16" cy="-16" rx="5" ry="11" transform="rotate(45 16 -16)"/><ellipse cx="-16" cy="16" rx="5" ry="11" transform="rotate(45 -16 16)"/><ellipse cx="16" cy="16" rx="5" ry="11" transform="rotate(-45 16 16)"/></g><circle r="7" fill="#71502f"/></g></g></g><g fill="#fff3c0" opacity=".75"><circle cx="72" cy="27" r="1.6"/><circle cx="38" cy="24" r="1.3"/></g></g><g transform="translate(864 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#4a7c43" stroke-width="2"><path d="M17 70Q33 20 80 12M46 65Q42 36 30 19M58 58Q75 34 95 36" fill="none" stroke="#4f8245" stroke-width="4"/><path d="M30 19Q13 1 25 -9Q42 -3 40 24M80 12Q77 -10 97 -9Q106 11 84 21M95 36Q108 18 121 32Q114 50 98 49" fill="url(#leafB)"/><g fill="#7950a0" stroke="#4b346f" stroke-width="1.8"><circle cx="54" cy="45" r="7"/><circle cx="66" cy="51" r="7"/><circle cx="78" cy="46" r="7"/><circle cx="64" cy="38" r="7"/><circle cx="84" cy="60" r="6"/></g><g fill="#e6cff2"><circle cx="52" cy="43" r="2"/><circle cx="64" cy="49" r="2"/><circle cx="77" cy="44" r="2"/></g></g></g><g fill="#fff3c0" opacity=".75"><circle cx="17" cy="38" r="1.6"/><circle cx="51" cy="29" r="1.3"/></g></g><g transform="translate(960 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#4b8050" stroke-width="2"><path d="M47 69Q44 36 50 5M49 55Q23 38 13 21M52 48Q77 32 90 12" fill="none" stroke="#4c8b56" stroke-width="4"/><path d="M13 21Q-3 4 11 -7Q28 0 23 26M90 12Q91 -9 108 -4Q112 13 94 21" fill="url(#leafA)"/><g fill="#5577bf" stroke="#2d477d" stroke-width="2"><circle cx="31" cy="47" r="8"/><circle cx="47" cy="54" r="9"/><circle cx="64" cy="47" r="8"/><circle cx="80" cy="58" r="8"/></g><g fill="#c0eff8"><circle cx="29" cy="44" r="2"/><circle cx="45" cy="51" r="2"/><circle cx="62" cy="44" r="2"/></g></g></g><g fill="#fff3c0" opacity=".75"><circle cx="24" cy="24" r="1.6"/><circle cx="64" cy="10" r="1.3"/></g></g><g transform="translate(1056 192)"><g filter="url(#bedShadow)">
+ <ellipse cx="48" cy="84" rx="43" ry="8" fill="#1b2b21" opacity=".32"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#woodSide)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/>
+ <path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="url(#earth)" opacity=".9"/>
+ <path d="M17 53L48 40L78 55M22 60L48 47L72 60" fill="none" stroke="#bc8b60" stroke-width="1.4" opacity=".65"/>
+ <path d="M5 53L48 77L91 53" fill="none" stroke="#d3a26b" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M5 53L48 30L91 53" fill="none" stroke="#e1b77d" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M8 53L48 32L88 53" fill="none" stroke="#f4d19a" stroke-width="1" opacity=".7"/>
+ <g fill="#f4d295" stroke="#765033" stroke-width="1"><circle cx="6" cy="53" r="2.8"/><circle cx="48" cy="31" r="2.8"/><circle cx="90" cy="53" r="2.8"/><circle cx="48" cy="77" r="2.8"/></g>
+ <g fill="#d9b78a" opacity=".6"><circle cx="27" cy="54" r="1.1"/><circle cx="41" cy="45" r="1.2"/><circle cx="65" cy="54" r="1.1"/><circle cx="52" cy="62" r="1.1"/></g>
+</g><g transform="translate(48 66) scale(1) translate(-48 -66)"><g stroke="#397f7c" stroke-width="2.2"><path d="M48 70L48 20M48 51L22 31M49 52L76 25" fill="none" stroke="#368f84" stroke-width="5"/><g fill="#6bd4bf" stroke="#2d8078" stroke-width="2"><path d="M48 20L31 8 37 -9 53 -3 60 14Z"/><path d="M22 31L5 22 10 4 28 10 36 25Z"/><path d="M76 25L68 7 84 -6 98 12 89 32Z"/><path d="M48 52L34 40 39 23 56 27 62 44Z"/></g><g fill="#ecffef" opacity=".9"><path d="M42 8l7-11 3 14Z"/><path d="M13 20l7-10 3 12Z"/><path d="M82 13l8-9 1 12Z"/></g><circle cx="48" cy="49" r="18" fill="none" stroke="#9cf5e7" stroke-width="2" opacity=".6"/></g></g><g fill="#fff3c0" opacity=".75"><circle cx="31" cy="35" r="1.6"/><circle cx="77" cy="15" r="1.3"/></g></g></svg>
