@@ -83,6 +83,15 @@ func _run_smoke() -> void:
 	var farm: Control = ui.get("farm_art")
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
+	var character_atlas := load("res://assets/characters_atlas.svg") as Texture2D
+	if character_atlas == null or character_atlas.get_width() < 1024 or character_atlas.get_height() < 768:
+		push_error("SMOKE: the four-row illustrated character atlas did not load.")
+		quit(1)
+		return
+	if int(farm.call("character_frame_at", 0.0, 1.2)) != 0 or int(farm.call("character_frame_at", 1.0, 1.2)) != 1 or int(farm.call("character_frame_at", 3.0, 1.2)) != 3:
+		push_error("SMOKE: the farmer/animal sprite animation cycle is not advancing through its frames.")
+		quit(1)
+		return
 	# The well, orchard tree and waterwheel shown in the reference are not
 	# decorative: their world hitboxes must open the corresponding actions.
 	var tapped_entities: Array[String] = []
