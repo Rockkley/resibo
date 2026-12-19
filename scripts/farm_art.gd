@@ -95,6 +95,7 @@ var touch_positions: Dictionary = {}
 var touch_origins: Dictionary = {}
 var touch_dragged: Dictionary = {}
 var animal_state: Dictionary = {}
+var render_settings: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -106,17 +107,19 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	animation_time += delta
 	elapsed_since_draw += delta
-	# Decorative animation runs at 30 Hz; crop growth itself is timestamp based.
-	if elapsed_since_draw >= 1.0 / 30.0:
-		elapsed_since_draw = fposmod(elapsed_since_draw, 1.0 / 30.0)
+	# Animation quality can be reduced on slower devices without changing farm timers.
+	var frame_interval := 0.5 if bool(render_settings.get("reduce_animations", false)) else 1.0 / 30.0
+	if elapsed_since_draw >= frame_interval:
+		elapsed_since_draw = fposmod(elapsed_since_draw, frame_interval)
 		current_time = int(Time.get_unix_time_from_system())
 		queue_redraw()
 
-func set_farm_state(next_plots: Array, next_buildings: Dictionary, next_unlocked: Dictionary, selected: int, selected_building: String, mode: String, area_id: String, next_animals: Dictionary = {}) -> void:
+func set_farm_state(next_plots: Array, next_buildings: Dictionary, next_unlocked: Dictionary, selected: int, selected_building: String, mode: String, area_id: String, next_animals: Dictionary = {}, next_settings: Dictionary = {}) -> void:
 	plots = next_plots.duplicate(true)
 	buildings = next_buildings.duplicate(true)
 	unlocked_areas = next_unlocked.duplicate(true)
 	animal_state = next_animals.duplicate(true)
+	render_settings = next_settings.duplicate(true)
 	selected_index = selected
 	selected_building_id = selected_building
 	placement_mode = mode
@@ -179,7 +182,7 @@ func _draw() -> void:
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 	draw_texture_rect(WORLD_TEXTURE, Rect2(Vector2.ZERO, WORLD_SIZE), false)
 	# Construction cells only appear during an active placement action.
-	if placement_mode != "":
+	if placement_mode != "" and bool(render_settings.get("show_build_grid", true)):
 		_draw_placement_grid()
 	_draw_world_objects()
 	_draw_world_ambience()
@@ -322,6 +325,8 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 		draw_polyline(_closed_diamond(center + Vector2(0, 28), 134, 68), Color("#ffe3a0"), 3.0, true)
 
 func _draw_world_ambience() -> void:
+	if bool(render_settings.get("reduce_animations", false)):
+		return
 	# Rotating sails on the windmill tower and a working waterwheel.
 	_draw_rotor(Vector2(823, 266), 104, animation_time * 0.42, 10.0, 8.0, Color("#e8d1a0"), Color("#785538"))
 	_draw_waterwheel(Vector2(1465, 522), 76, animation_time * 0.34)
