@@ -54,10 +54,9 @@ const CROP_SECONDS := {
 	"Sunflower": 3000, "Grape": 4200, "Moonberry": 5400, "Crystalroot": 7200
 }
 const CROP_ARCHETYPE := {
-	"Turnip": 0, "Potato": 0, "Crystalroot": 0,
-	"Carrot": 1,
-	"Wheat": 2, "Corn": 2, "Sunflower": 2,
-	"Tomato": 3, "Strawberry": 3, "Moonberry": 3, "Grape": 3, "Pumpkin": 3
+	"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
+	"Tomato": 4, "Corn": 5, "Pumpkin": 6, "Strawberry": 7,
+	"Sunflower": 8, "Grape": 9, "Moonberry": 10, "Crystalroot": 11
 }
 const CROP_TINTS := {
 	"Turnip": Color("#fff4e2"), "Carrot": Color("#ffd0a0"), "Potato": Color("#ddc39d"),
@@ -260,22 +259,26 @@ func _draw_plot(index: int, center: Vector2) -> void:
 		draw_polyline(_closed_diamond(center + Vector2(0, -70), 240, 130), Color("#ffe6a0"), 4.0, true)
 
 func _draw_empty_bed(center: Vector2) -> void:
-	# Raised bed with visible soil, wooden side faces and corner joints.
-	_draw_ellipse(center + Vector2(0, 14), Vector2(58, 17), Color(0.12, 0.19, 0.12, 0.24))
-	var top := _diamond(center + Vector2(0, -7), 116, 58)
-	draw_colored_polygon(PackedVector2Array([top[3], top[2], top[2] + Vector2(0, 15), top[3] + Vector2(0, 15)]), Color("#87532f"))
-	draw_colored_polygon(PackedVector2Array([top[2], top[1], top[1] + Vector2(0, 15), top[2] + Vector2(0, 15)]), Color("#a56a3d"))
-	draw_colored_polygon(top, Color("#6e472f"))
-	draw_colored_polygon(_diamond(center + Vector2(0, -11), 106, 48), Color("#503528"))
-	for furrow in range(3):
-		var y := -25.0 + float(furrow) * 14.0
-		draw_line(center + Vector2(-34, y), center + Vector2(34, y), Color("#8a5c3b", 0.72), 2.0)
-	var frame := _closed_diamond(center + Vector2(0, -11), 116, 58)
-	draw_polyline(frame, Color("#d3a064"), 8.0, true)
-	draw_polyline(frame, Color("#80502e"), 2.0, true)
-	for bolt in [Vector2(-56, -11), Vector2(0, -40), Vector2(56, -11)]:
-		draw_circle(center + bolt, 3.0, Color("#f0c77c"))
-
+	# Larger, grounded raised bed with wooden bevels, dark tilled soil and metal corner caps.
+	_draw_ellipse(center + Vector2(0, 19), Vector2(88, 24), Color(0.08, 0.14, 0.09, 0.28))
+	var top := _diamond(center + Vector2(0, -8), 180, 92)
+	draw_colored_polygon(PackedVector2Array([top[3], top[2], top[2] + Vector2(0, 23), top[3] + Vector2(0, 23)]), Color("#77472a"))
+	draw_colored_polygon(PackedVector2Array([top[2], top[1], top[1] + Vector2(0, 23), top[2] + Vector2(0, 23)]), Color("#a36a3b"))
+	draw_colored_polygon(top, Color("#765034"))
+	draw_colored_polygon(_diamond(center + Vector2(0, -14), 164, 76), Color("#473026"))
+	draw_colored_polygon(_diamond(center + Vector2(0, -19), 150, 68), Color("#60402d"))
+	for furrow in range(4):
+		var y := -42.0 + float(furrow) * 15.0
+		draw_line(center + Vector2(-55, y), center + Vector2(55, y), Color("#9b6d45", 0.72), 2.5, true)
+		draw_line(center + Vector2(-54, y + 2), center + Vector2(54, y + 2), Color("#352820", 0.48), 1.2, true)
+	var frame := _closed_diamond(center + Vector2(0, -14), 180, 92)
+	draw_polyline(frame, Color("#deb27a"), 11.0, true)
+	draw_polyline(frame, Color("#80502f"), 2.2, true)
+	draw_line(center + Vector2(-90, -14), center + Vector2(0, 32), Color("#f1cc91"), 2.0, true)
+	draw_line(center + Vector2(0, -60), center + Vector2(90, -14), Color("#f1cc91"), 2.0, true)
+	for bolt in [Vector2(-88, -14), Vector2(0, -60), Vector2(88, -14), Vector2(0, 32)]:
+		draw_circle(center + bolt, 5.0, Color("#694329"))
+		draw_circle(center + bolt + Vector2(-1, -1), 2.5, Color("#f3d39a"))
 
 func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) -> void:
 	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
@@ -284,7 +287,7 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 	var slot := int(plot.get("slot", index))
 	var sprite_size := 220.0 if slot >= 0 and slot < STATIC_BED_GROUND_POINTS.size() else 116.0
 	var destination := Rect2(center + Vector2(-sprite_size * 0.5, -sprite_size + 3.0), Vector2(sprite_size, sprite_size))
-	draw_texture_rect_region(CROP_ATLAS, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
+	draw_texture_rect_region(CROP_ATLAS, destination, source, Color.WHITE, false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	var factor := sprite_size / 220.0
 	if remaining > 0:
@@ -313,13 +316,13 @@ func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
 	var source := Rect2(float(sprite_col % 3) * 256.0, float(floori(float(sprite_col) / 3.0)) * 256.0, 256.0, 256.0)
-	var draw_size := Vector2(128, 132)
+	var draw_size := Vector2(196, 210)
 	var bob := 0.0
-	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + 32 + bob), draw_size)
+	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + 38 + bob), draw_size)
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
 	draw_texture_rect_region(OBJECTS_ATLAS, destination, source, tint, false, true)
 	if building_id == "Mill":
-		_draw_rotor(center + Vector2(0, -101), 76.0, animation_time * 0.72, 8.0, 6.0, Color("#e7d5ac"), Color("#765237"))
+		_draw_rotor(center + Vector2(0, -164), 86.0, animation_time * 0.72, 8.0, 6.0, Color("#e7d5ac"), Color("#765237"))
 	if bool(buildings[building_id].get("running", false)):
 		var puff := 0.45 + sin(animation_time * 3.5) * 0.12
 		draw_circle(center + Vector2(34, -draw_size.y - 10), 5, Color(0.91, 0.96, 0.88, puff))
