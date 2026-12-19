@@ -1,7 +1,7 @@
 # Rust & Roots — Design & technical notes
 
 ## Visual direction
-Landscape Android farming sim. The farm uses an original illustrated isometric landscape, separate six-building sprite atlas, and twelve crop-growth frames. Crop sprites include the raised bed itself—wooden frame, soil, side walls, bolts and plant—so the plant's base remains grounded. Three growth stages are selected from absolute crop timestamps.
+Landscape Android farming sim. The farm uses an original illustrated isometric landscape, separate six-building sprite atlas, twelve individually mapped crop illustrations with three growth stages, an illustrated farmer portrait and a 4×4 character animation atlas for the farmer, dog, cow and hens. Crop sprites include the raised bed itself—wooden frame, soil, side walls, bolts and plant—so the plant's base remains grounded. Three growth stages are selected from absolute crop timestamps.
 
 ## Camera and placement
 A wide isometric farm map is panned by drag and zoomed by pinch or on-screen controls. The estate is divided into parcels on an isometric construction grid. Open a parcel with land points earned from levelling up. Beds and workshops are paid for with coins and placed manually on highlighted empty cells. Occupied cells and adjacent cells are blocked to prevent overlap. Object sprites are sorted by ground depth.
