@@ -124,7 +124,7 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 	tapped_entities.clear()
-	farm.call("_handle_tap", camera_offset + Vector2(1466, 522) * camera_zoom)
+	farm.call("_handle_tap", camera_offset + Vector2(1475, 355) * camera_zoom)
 	if tapped_entities.is_empty() or tapped_entities.back() != "Waterwheel":
 		push_error("SMOKE: the waterwheel tap was intercepted by the workshop.")
 		quit(1)
