@@ -770,11 +770,11 @@ func _build_ui() -> void:
 
 	var popup := PanelContainer.new()
 	popup.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	popup.offset_left = -438
-	popup.offset_right = -94
-	popup.offset_top = -224
-	popup.offset_bottom = 224
-	popup.custom_minimum_size = Vector2(344, 448)
+	popup.offset_left = -492
+	popup.offset_right = -88
+	popup.offset_top = -232
+	popup.offset_bottom = 232
+	popup.custom_minimum_size = Vector2(404, 464)
 	popup.z_index = 30
 	_skin_panel(popup, Color("#5a402d"), Color("#e2bb7a"))
 	popup.visible = false
@@ -1641,9 +1641,9 @@ func _refresh_header() -> void:
 		var labels: Dictionary = ui["stat_labels"]
 		labels["level"].text = "УР. " + str(level)
 		labels["xp"].text = "XP " + str(xp) + "/" + str(threshold)
-		labels["coins"].text = "МОНЕТЫ " + str(coins)
-		labels["wood"].text = "ДЕРЕВО " + str(wood)
-		labels["gems"].text = "КРИСТАЛЛЫ " + str(gems)
+		labels["coins"].text = "● " + str(coins)
+		labels["wood"].text = "▰ " + str(wood)
+		labels["gems"].text = "◆ " + str(gems)
 		labels["land"].text = "ЗЕМЛЯ " + str(estate_points)
 	if ui.has("profile_button"):
 		ui["profile_button"].text = profile_name + "  ✎" if profile_name != "" else "Профиль фермера"
