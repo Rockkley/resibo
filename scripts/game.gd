@@ -719,17 +719,21 @@ func _build_ui() -> void:
 	toolbar_row.add_theme_constant_override("separation", 7)
 	toolbar_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	toolbar.add_child(toolbar_row)
+	ui["toolbar_buttons"] = {}
 	for item in [
-		{"caption": "⚒  СТРОИТЬ", "popup": "Build"},
-		{"caption": "▣  ИНВЕНТАРЬ", "popup": "Склад"},
-		{"caption": "▧  РЕЦЕПТЫ", "popup": "Recipes"},
-		{"caption": "▤  РЫНОК", "popup": "Рынок"},
-		{"caption": "♟  ПРОФИЛЬ", "popup": "Profile"}
+		{"id": "Seeds", "caption": "🌱  СЕМЕНА", "action": _open_seed_picker},
+		{"id": "Land", "caption": "⌖  ЗЕМЛЯ", "popup": "Map"},
+		{"id": "Workshops", "caption": "⚒  МАСТЕРСКИЕ", "popup": "Workshops"},
+		{"id": "Storage", "caption": "▣  СКЛАД", "popup": "Склад"},
+		{"id": "Market", "caption": "▤  РЫНОК", "popup": "Рынок"},
+		{"id": "Profile", "caption": "♟  ПРОФИЛЬ", "popup": "Profile"}
 	]:
-		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
+		var action: Callable = item["action"] if item.has("action") else _open_popup.bind(str(item["popup"]))
+		var nav_button := _button(toolbar_row, str(item["caption"]), action)
 		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nav_button.custom_minimum_size.y = 43
-		nav_button.add_theme_font_size_override("font_size", 11)
+		nav_button.add_theme_font_size_override("font_size", 10)
+		ui["toolbar_buttons"][str(item["id"])] = nav_button
 
 	var camera_controls := VBoxContainer.new()
 	camera_controls.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
@@ -770,11 +774,11 @@ func _build_ui() -> void:
 
 	var popup := PanelContainer.new()
 	popup.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	popup.offset_left = -492
+	popup.offset_left = -452
 	popup.offset_right = -88
-	popup.offset_top = -232
-	popup.offset_bottom = 232
-	popup.custom_minimum_size = Vector2(404, 464)
+	popup.offset_top = -250
+	popup.offset_bottom = 250
+	popup.custom_minimum_size = Vector2(364, 500)
 	popup.z_index = 30
 	_skin_panel(popup, Color("#5a402d"), Color("#e2bb7a"))
 	popup.visible = false
@@ -788,12 +792,17 @@ func _build_ui() -> void:
 	ui["building_status_labels"] = {}
 	ui["building_recipe_selection"] = ""
 	_refresh_farm()
+	if not plots.is_empty():
+		_open_popup("Plot")
 
 func _open_popup(kind: String) -> void:
 	if not ui.has("popup_panel"):
 		return
 	ui["popup_kind"] = kind
 	ui["popup_panel"].visible = true
+	if ui.has("farm_art"):
+		ui["farm_art"].offset_right = -380
+		ui["farm_art"].call_deferred("center_camera")
 	var body: VBoxContainer = ui["popup_body"]
 	_clear_children(body)
 	var heading := HBoxContainer.new()
@@ -1219,6 +1228,9 @@ func _close_popup() -> void:
 	if ui.has("popup_panel"):
 		ui["popup_panel"].visible = false
 		ui["popup_kind"] = ""
+	if ui.has("farm_art"):
+		ui["farm_art"].offset_right = -8
+		ui["farm_art"].call_deferred("center_camera")
 
 
 func _bar_style(color: Color) -> StyleBoxFlat:
@@ -1310,11 +1322,30 @@ func _on_plot_pressed(index: int) -> void:
 	_save_game()
 	var plot: Dictionary = plots[index]
 	if str(plot.get("crop", "")) == "":
-		status_text = "Выберите семена для этой грядки."
-		_open_popup("Seeds")
+		status_text = "Выбрана пустая грядка. Можно посадить выбранные семена или открыть каталог."
 	else:
-		status_text = "Выбрана грядка: " + str(plot.get("crop", "")) + "."
-		_open_popup("Plot")
+		status_text = "Выбрана грядка: " + _crop_name(str(plot.get("crop", ""))) + "."
+	_open_popup("Plot")
+	_refresh()
+
+func _open_seed_picker() -> void:
+	if plots.is_empty():
+		status_text = "Сначала постройте грядку."
+		_refresh()
+		return
+	if selected_plot < 0 or selected_plot >= plots.size() or str(plots[selected_plot].get("crop", "")) != "":
+		var empty_index := -1
+		for i in range(plots.size()):
+			if str(plots[i].get("crop", "")) == "":
+				empty_index = i
+				break
+		if empty_index < 0:
+			status_text = "Свободных грядок нет. Соберите созревший урожай."
+			_refresh()
+			return
+		selected_plot = empty_index
+		_save_game()
+	_open_popup("Seeds")
 	_refresh()
 
 func _on_building_pressed(building_id: String) -> void:
@@ -1659,19 +1690,23 @@ func _refresh_farm() -> void:
 
 func _build_plot_details(content: VBoxContainer) -> void:
 	if selected_plot < 0 or selected_plot >= plots.size():
-		_label(content, "Select a garden bed first.", 12)
+		_label(content, "Сначала выберите грядку на карте.", 12)
 		return
 	var plot: Dictionary = plots[selected_plot]
 	var crop_id := str(plot.get("crop", ""))
-	if crop_id == "":
-		_label(content, "This bed is empty. Choose seeds from the crop menu.", 12)
-		_button(content, "Выбрать семена", _open_popup.bind("Seeds"))
-		return
-	var title := _label(content, "ГРЯДКА " + str(selected_plot + 1) + " · " + _crop_name(crop_id).to_upper(), 14)
+	var title_text := "ГРЯДКА " + str(selected_plot + 1) + (" · ПУСТАЯ" if crop_id == "" else " · " + _crop_name(crop_id).to_upper())
+	var title := _label(content, title_text, 14)
 	title.add_theme_color_override("font_color", Color("#e9c17b"))
 	ui["plot_detail_info"] = _label(content, "", 12)
-	ui["plot_detail_action"] = _button(content, "", _act_on_selected_plot)
+	if crop_id == "":
+		ui["plot_detail_action"] = _button(content, "", _plant_selected_seed)
+		ui["plot_detail_seed_button"] = _button(content, "ВЫБРАТЬ ДРУГИЕ СЕМЕНА", _open_popup.bind("Seeds"))
+	else:
+		ui["plot_detail_action"] = _button(content, "", _act_on_selected_plot)
+		ui["plot_detail_seed_button"] = null
 	ui["plot_detail_action"].custom_minimum_size.y = 42
+	if ui["plot_detail_seed_button"] != null:
+		ui["plot_detail_seed_button"].custom_minimum_size.y = 38
 	_refresh_plot_panel()
 
 func _refresh_plot_panel() -> void:
@@ -1680,20 +1715,28 @@ func _refresh_plot_panel() -> void:
 	var plot: Dictionary = plots[selected_plot]
 	var crop_id := str(plot.get("crop", ""))
 	if crop_id == "":
-		ui["plot_detail_info"].text = "Empty bed. Choose a seed to plant here."
-		ui["plot_detail_action"].text = "Выбрать семена"
-		ui["plot_detail_action"].disabled = false
+		var seed: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
+		var can_plant := int(seed["level"]) <= level and coins >= int(seed["seed"])
+		ui["plot_detail_info"].text = "Грядка готова к посадке.\n\nВыбрано: " + _crop_name(selected_crop) + "\nРост: " + _format_time(int(seed["seconds"])) + "\nОпыт за сбор: +" + str(CROP_XP.get(selected_crop, 1)) + " XP\nПродажа: " + str(seed["sell"]) + " монет\nСемена: " + str(seed["seed"]) + " монет."
+		ui["plot_detail_action"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
+		ui["plot_detail_action"].disabled = not can_plant
+		if ui.get("plot_detail_seed_button") != null:
+			ui["plot_detail_seed_button"].visible = true
 		return
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))
 	if remaining == 0:
-		ui["plot_detail_info"].text = crop_id + " is fully grown and ready to harvest. Harvested crops are stored in your barn."
+		ui["plot_detail_info"].text = _crop_name(crop_id) + " созрела. Урожай можно собрать и отправить на склад."
 		ui["plot_detail_action"].text = "СОБРАТЬ " + _crop_name(crop_id).to_upper()
 		ui["plot_detail_action"].disabled = false
 	else:
-		var stage := "Seedling" if remaining > int(CROPS[crop_id]["seconds"]) * 0.66 else ("Growing" if remaining > 0 else "Mature")
-		ui["plot_detail_info"].text = stage + " · " + _format_time(remaining) + " until harvest. Growth continues while the game is closed."
-		ui["plot_detail_action"].text = "РАСТЁТ · " + _format_time(remaining)
+		var duration := maxi(1, int(CROPS[crop_id]["seconds"]))
+		var progress := clampf(1.0 - float(remaining) / float(duration), 0.0, 1.0)
+		var stage := "Всходы" if progress < 0.34 else ("Растёт" if progress < 0.72 else "Почти готово")
+		ui["plot_detail_info"].text = stage + " · до урожая " + _format_time(remaining) + ". Рост продолжается, даже когда игра закрыта."
+		ui["plot_detail_action"].text = "РОСТ · " + _format_time(remaining)
 		ui["plot_detail_action"].disabled = true
+	if ui.get("plot_detail_seed_button") != null:
+		ui["plot_detail_seed_button"].visible = false
 
 func _build_seed_list(content: VBoxContainer) -> void:
 	if selected_plot < 0 or selected_plot >= plots.size():
