@@ -73,6 +73,29 @@ func _run_smoke() -> void:
 	var farm: Control = ui.get("farm_art")
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
+	# The well, orchard tree and waterwheel shown in the reference are not
+	# decorative: their world hitboxes must open the corresponding actions.
+	var tapped_entities: Array[String] = []
+	farm.entity_pressed.connect(func(entity_id: String): tapped_entities.append(entity_id))
+	var camera_offset: Vector2 = farm.get("camera_offset")
+	var camera_zoom: float = float(farm.get("zoom"))
+	farm.call("_handle_tap", camera_offset + Vector2(280, 705) * camera_zoom)
+	if tapped_entities.is_empty() or tapped_entities.back() != "Well":
+		push_error("SMOKE: the visible well did not receive taps.")
+		quit(1)
+		return
+	tapped_entities.clear()
+	farm.call("_handle_tap", camera_offset + Vector2(112, 748) * camera_zoom)
+	if tapped_entities.is_empty() or tapped_entities.back() != "Tree":
+		push_error("SMOKE: the orchard tree did not receive taps.")
+		quit(1)
+		return
+	tapped_entities.clear()
+	farm.call("_handle_tap", camera_offset + Vector2(1466, 522) * camera_zoom)
+	if tapped_entities.is_empty() or tapped_entities.back() != "Waterwheel":
+		push_error("SMOKE: the waterwheel tap was intercepted by the workshop.")
+		quit(1)
+		return
 	relaunched.set("level", 2)
 	relaunched.call("_on_plot_pressed", 0)
 	relaunched.call("_select_crop", "Carrot")
