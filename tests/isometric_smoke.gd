@@ -80,6 +80,42 @@ func _run_smoke() -> void:
 			quit(1)
 			return
 
+	var farm_texture := load("res://assets/farm_world.svg") as Texture2D
+	var crop_atlas := load("res://assets/crops_growth.svg") as Texture2D
+	var buildings_atlas := load("res://assets/farm_buildings.svg") as Texture2D
+	if farm_texture == null or farm_texture.get_width() != 1600 or farm_texture.get_height() != 900:
+		push_error("SMOKE: the full isometric farm landscape did not load at 1600x900.")
+		quit(1)
+		return
+	if crop_atlas == null or crop_atlas.get_width() != 1152 or crop_atlas.get_height() != 288:
+		push_error("SMOKE: the 12-species / 3-stage crop atlas has the wrong dimensions.")
+		quit(1)
+		return
+	if buildings_atlas == null or buildings_atlas.get_width() != 768 or buildings_atlas.get_height() != 512:
+		push_error("SMOKE: the six-building illustration atlas did not load.")
+		quit(1)
+		return
+
+	relaunched.get("ui")["expand_seed_list"] = true
+	relaunched.call("_open_popup", "Seeds")
+	await process_frame
+	ui = relaunched.get("ui")
+	var all_seed_buttons: Dictionary = ui.get("seed_card_buttons", {})
+	if all_seed_buttons.size() != 12:
+		push_error("SMOKE: expanding the seed picker did not show all twelve crops.")
+		quit(1)
+		return
+	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot"]:
+		var seed_button: Button = all_seed_buttons[crop_id]
+		var seed_image: TextureRect = seed_button.get_parent().get_child(0) as TextureRect
+		var sprite_texture := seed_image.texture as AtlasTexture
+		var expected_sprite := int(relaunched.call("_crop_sprite_index", crop_id))
+		if sprite_texture == null or int(sprite_texture.region.position.x / 96.0) != expected_sprite or int(sprite_texture.region.position.y / 96.0) != 2:
+			push_error("SMOKE: incorrect crop image or mature-stage region for " + crop_id)
+			quit(1)
+			return
+	relaunched.get("ui")["expand_seed_list"] = false
+
 	var farm: Control = ui.get("farm_art")
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
