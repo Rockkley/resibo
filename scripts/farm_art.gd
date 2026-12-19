@@ -12,12 +12,12 @@ const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 const WORLD_SIZE := Vector2(1600.0, 900.0)
 const STATIC_BED_GROUND_POINTS := [Vector2(800, 516), Vector2(605, 594), Vector2(995, 594), Vector2(415, 699), Vector2(800, 729), Vector2(1180, 724)]
 const STATIC_BUILDING_HOTSPOTS := {
-	"Mill": Rect2(665, 160, 315, 260),
-	"Bakery": Rect2(990, 170, 340, 280),
+	"Mill": Rect2(650, 175, 335, 370),
+	"Bakery": Rect2(980, 165, 355, 395),
 	"ArcaneStill": Rect2(1345, 300, 245, 330)
 }
 const STATIC_ENTITY_HOTSPOTS := {
-	"Farmhouse": Rect2(90, 145, 510, 290),
+	"Farmhouse": Rect2(85, 135, 520, 420),
 	"Barn": Rect2(5, 340, 250, 290),
 	"Farmer": Rect2(900, 555, 115, 155),
 	"Dog": Rect2(1000, 620, 120, 105),
@@ -322,7 +322,7 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
 	draw_texture_rect_region(OBJECTS_ATLAS, destination, source, tint, false, true)
 	if building_id == "Mill":
-		_draw_rotor(center + Vector2(0, -164), 86.0, animation_time * 0.72, 8.0, 6.0, Color("#e7d5ac"), Color("#765237"))
+		_draw_rotor(center + Vector2(0, -118), 86.0, animation_time * 0.72, 8.0, 6.0, Color("#e7d5ac"), Color("#765237"))
 	if bool(buildings[building_id].get("running", false)):
 		var puff := 0.45 + sin(animation_time * 3.5) * 0.12
 		draw_circle(center + Vector2(34, -draw_size.y - 10), 5, Color(0.91, 0.96, 0.88, puff))
@@ -587,8 +587,8 @@ func _area_for_cell(cell: Vector2i) -> String:
 
 func _scenery_blockers() -> Array[Rect2]:
 	return [
-		Rect2(70, 145, 560, 420), Rect2(0, 340, 255, 290),
-		Rect2(650, 160, 330, 410), Rect2(980, 165, 355, 405),
+		Rect2(70, 135, 560, 430), Rect2(0, 340, 255, 290),
+		Rect2(650, 175, 335, 380), Rect2(980, 165, 355, 405),
 		Rect2(1345, 300, 245, 330), Rect2(1350, 130, 250, 750),
 		Rect2(675, 350, 250, 180), Rect2(480, 450, 250, 180),
 		Rect2(870, 450, 250, 180), Rect2(290, 560, 250, 180),
@@ -735,7 +735,7 @@ func _handle_tap(screen_point: Vector2) -> void:
 			continue
 		var cell := Vector2i(int(building.get("cell_x", -99)), int(building.get("cell_y", -99)))
 		var center := _grid_to_world(cell)
-		if Rect2(center + Vector2(-90, -165), Vector2(180, 190)).has_point(world_point):
+		if Rect2(center + Vector2(-112, -180), Vector2(224, 220)).has_point(world_point):
 			building_pressed.emit(str(building_id))
 			return
 	if placement_mode != "":
