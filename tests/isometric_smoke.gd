@@ -132,16 +132,31 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
-	relaunched.call("_begin_building_placement", "Mill")
-	var mill_cell: Vector2i = relaunched.call("_find_free_cell_in_area", "Meadow")
-	if mill_cell == Vector2i(-1, -1):
-		push_error("SMOKE: no free workshop placement tile found.")
+	relaunched.call("_on_building_pressed", "Mill")
+	await process_frame
+	ui = relaunched.get("ui")
+	if str(ui.get("popup_kind", "")) != "RestoreBuilding":
+		push_error("SMOKE: tapping the illustrated windmill did not open its restoration panel.")
 		quit(1)
 		return
-	relaunched.call("_on_cell_pressed", mill_cell, "Meadow")
+	relaunched.call("_restore_static_building", "Mill")
 	var buildings: Dictionary = relaunched.get("buildings")
-	if not buildings.has("Mill"):
-		push_error("SMOKE: mill was not purchased and placed.")
+	if not buildings.has("Mill") or not bool(buildings["Mill"].get("backdrop", false)):
+		push_error("SMOKE: the landmark windmill was not restored in place.")
+		quit(1)
+		return
+
+	# A separate workshop is bought and placed manually on a highlighted tile.
+	relaunched.call("_begin_building_placement", "OilPress")
+	var oil_cell: Vector2i = relaunched.call("_find_free_cell_in_area", "Meadow")
+	if oil_cell == Vector2i(-1, -1):
+		push_error("SMOKE: no free manual workshop tile found.")
+		quit(1)
+		return
+	relaunched.call("_on_cell_pressed", oil_cell, "Meadow")
+	buildings = relaunched.get("buildings")
+	if not buildings.has("OilPress") or int(buildings["OilPress"].get("cell_x", -1)) != oil_cell.x:
+		push_error("SMOKE: a new production building was not placed on the chosen tile.")
 		quit(1)
 		return
 
@@ -178,6 +193,65 @@ func _run_smoke() -> void:
 	relaunched.call("_sell_product", "Flour")
 	relaunched.call("_sell_product", "Cornmeal")
 
+
+	# Clickable farm residents and animated utility objects have real gameplay effects.
+	var dog_happiness_before := int(relaunched.get("animal_state").get("dog_happiness", 70))
+	relaunched.call("_on_farm_entity_pressed", "Dog")
+	relaunched.call("_care_for_animal", "pet")
+	if int(relaunched.get("animal_state").get("dog_happiness", 0)) <= dog_happiness_before:
+		push_error("SMOKE: petting the dog did not change its state.")
+		quit(1)
+		return
+	relaunched.call("_on_farm_entity_pressed", "Cow")
+	relaunched.call("_care_for_animal", "collect")
+	relaunched.call("_on_farm_entity_pressed", "Chicken")
+	relaunched.call("_care_for_animal", "collect")
+	inventory = relaunched.get("inventory")
+	if int(inventory.get("Milk", 0)) != 1 or int(inventory.get("Egg", 0)) != 2:
+		push_error("SMOKE: farm animals did not produce milk and eggs.")
+		quit(1)
+		return
+	relaunched.call("_on_farm_entity_pressed", "Tree")
+	relaunched.call("_harvest_orchard_tree")
+	inventory = relaunched.get("inventory")
+	if int(inventory.get("Apple", 0)) != 3:
+		push_error("SMOKE: the orchard tree did not yield apples.")
+		quit(1)
+		return
+
+	# The waterwheel shortens every active crop timer.
+	plots = relaunched.get("plots")
+	first_plot = plots[0]
+	first_plot["crop"] = "Carrot"
+	first_plot["ready_at"] = now + 240
+	plots[0] = first_plot
+	relaunched.set("plots", plots)
+	relaunched.call("_on_farm_entity_pressed", "Waterwheel")
+	relaunched.call("_use_waterwheel")
+	plots = relaunched.get("plots")
+	first_plot = plots[0]
+	if int(first_plot["ready_at"]) > now + 151:
+		push_error("SMOKE: the waterwheel did not accelerate crop growth.")
+		quit(1)
+		return
+	relaunched.call("_claim_mail_reward")
+	relaunched.call("_claim_neighbor_gift")
+	if not bool(relaunched.get("mail_claimed")) or int(relaunched.get("wood")) <= 0:
+		push_error("SMOKE: the mailbox and neighbour gift did not award resources.")
+		quit(1)
+		return
+	relaunched.call("_progress_task", "planted", 3)
+	relaunched.call("_claim_task", "plant_three")
+	if not relaunched.get("claimed_tasks").has("plant_three"):
+		push_error("SMOKE: completing a task did not award its reward.")
+		quit(1)
+		return
+	relaunched.call("_set_setting", "reduce_animations", true)
+	if not bool(relaunched.get("settings").get("reduce_animations", false)):
+		push_error("SMOKE: the reduced-animation setting was not saved.")
+		quit(1)
+		return
+
 	relaunched.call("_open_building_popup", "Mill")
 	await process_frame
 	ui = relaunched.get("ui")
@@ -197,5 +271,5 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
-	print("SMOKE: profile lobby, profile isolation, auto-resume, logout, offline growth, popups, camera, land points, manual placement, crop harvest, building recipes, production, storage and sales passed.")
+	print("SMOKE: profile lifecycle, offline growth, contextual seed confirmation, full-map landmarks, manual placement, building recipes, animal products, orchard, waterwheel, quests, mail, neighbours, settings, storage and sales passed.")
 	quit(0)
