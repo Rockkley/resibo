@@ -660,6 +660,11 @@ func _handle_tap(screen_point: Vector2) -> void:
 		if Rect2(center + Vector2(-122, -150), Vector2(244, 155)).has_point(world_point):
 			plot_pressed.emit(i)
 			return
+	# The waterwheel sits in front of the right-hand workshop. Its smaller
+	# dedicated hit target must win over the workshop's larger silhouette.
+	if Rect2(1408, 466, 116, 116).has_point(world_point):
+		entity_pressed.emit("Waterwheel")
+		return
 	for building_id in STATIC_BUILDING_HOTSPOTS.keys():
 		var bounds: Rect2 = STATIC_BUILDING_HOTSPOTS[building_id]
 		if bounds.has_point(world_point):
