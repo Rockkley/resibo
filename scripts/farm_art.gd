@@ -280,20 +280,21 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
 	var source := Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
-	var sway := sin(animation_time * 2.0 + float(index) * 0.8) * 1.4
-	# The complete crop-and-bed sprite is aligned to the actual bed's lower edge.
-	var destination := Rect2(center + Vector2(-110, -216 + sway), Vector2(220, 220))
+	var slot := int(plot.get("slot", index))
+	var sprite_size := 220.0 if slot >= 0 and slot < STATIC_BED_GROUND_POINTS.size() else 116.0
+	var destination := Rect2(center + Vector2(-sprite_size * 0.5, -sprite_size + 3.0), Vector2(sprite_size, sprite_size))
 	draw_texture_rect_region(CROP_ATLAS, destination, source, Color.WHITE, false, true)
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
+	var factor := sprite_size / 220.0
 	if remaining > 0:
 		var ratio := _growth_progress(plot, crop_id)
-		var bar_rect := Rect2(center + Vector2(-32, -10), Vector2(64, 5))
+		var bar_rect := Rect2(center + Vector2(-32.0 * factor, -10.0 * factor), Vector2(64.0 * factor, 5.0 * factor))
 		draw_rect(bar_rect, Color("#45372b"))
-		draw_rect(Rect2(bar_rect.position, Vector2(64.0 * ratio, 5)), Color("#8fc96a"))
+		draw_rect(Rect2(bar_rect.position, Vector2(64.0 * factor * ratio, 5.0 * factor)), Color("#8fc96a"))
 	else:
 		var glow := 0.45 + sin(animation_time * 3.0 + index) * 0.16
-		draw_circle(center + Vector2(76, -112), 13, Color(1.0, 0.83, 0.4, glow))
-		draw_circle(center + Vector2(76, -112), 5, Color("#fff0b5"))
+		draw_circle(center + Vector2(76.0 * factor, -112.0 * factor), 13.0 * factor, Color(1.0, 0.83, 0.4, glow))
+		draw_circle(center + Vector2(76.0 * factor, -112.0 * factor), 5.0 * factor, Color("#fff0b5"))
 
 func _growth_stage(plot: Dictionary, crop_id: String) -> int:
 	var ratio := _growth_progress(plot, crop_id)
