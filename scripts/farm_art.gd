@@ -581,8 +581,7 @@ func _handle_tap(screen_point: Vector2) -> void:
 	for i in range(plots.size()):
 		var plot: Dictionary = plots[i]
 		var center := _plot_world_position(plot, i)
-		var bed_bounds := Rect2(center + Vector2(-122, -150), Vector2(244, 155))
-		if bed_bounds.has_point(world_point):
+		if Rect2(center + Vector2(-122, -150), Vector2(244, 155)).has_point(world_point):
 			plot_pressed.emit(i)
 			return
 	for building_id in buildings.keys():
@@ -593,36 +592,6 @@ func _handle_tap(screen_point: Vector2) -> void:
 		var center := _grid_to_world(cell)
 		if Rect2(center + Vector2(-90, -165), Vector2(180, 190)).has_point(world_point):
 			building_pressed.emit(str(building_id))
-			return
-	if placement_mode != "":
-		var delta := world_point - GRID_ORIGIN
-		var u := delta.x / GRID_STEP_X
-		var v := delta.y / GRID_STEP_Y
-		var col := int(round((u + v) * 0.5))
-		var row := int(round((v - u) * 0.5))
-		var cell := Vector2i(col, row)
-		var area_id := _area_for_cell(cell)
-		if area_id != "" and _cell_is_free(cell):
-			cell_pressed.emit(cell, area_id)
-
-
-
-	var world_point := (screen_point - camera_offset) / zoom
-	for building_id in buildings.keys():
-		var building: Dictionary = buildings[building_id]
-		var cell := Vector2i(int(building.get("cell_x", -99)), int(building.get("cell_y", -99)))
-		var center := _grid_to_world(cell)
-		var bounds := Rect2(center + Vector2(-78, -158), Vector2(156, 196))
-		if bounds.has_point(world_point):
-			building_pressed.emit(str(building_id))
-			return
-	for i in range(plots.size()):
-		var plot: Dictionary = plots[i]
-		var cell := Vector2i(int(plot.get("cell_x", -99)), int(plot.get("cell_y", -99)))
-		var center := _grid_to_world(cell)
-		var crop_bounds := Rect2(center + Vector2(-78, -108), Vector2(156, 144))
-		if crop_bounds.has_point(world_point):
-			plot_pressed.emit(i)
 			return
 	if placement_mode != "":
 		var delta := world_point - GRID_ORIGIN
