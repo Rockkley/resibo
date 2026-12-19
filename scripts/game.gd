@@ -925,7 +925,7 @@ func _open_popup(kind: String) -> void:
 func _build_profile_panel(content: VBoxContainer) -> void:
 	_label(content, "Фермер: " + profile_name + " · уровень " + str(level), 12)
 	var editor := LineEdit.new()
-	editor.placeholder_text = "Farmer name"
+	editor.placeholder_text = "Имя фермера"
 	editor.text = profile_name
 	content.add_child(editor)
 	ui["profile_edit"] = editor
@@ -1932,7 +1932,7 @@ func _refresh_build_menu() -> void:
 		if not bool(unlocked_areas.get(area_id, false)) or _beds_in_area(area_id) >= int(area["capacity"]):
 			continue
 		var price := _bed_cost(area_id)
-		var bed_button := _button(list, str(area["name"]) + " · Place garden bed · " + str(price) + " монет", _build_bed.bind(area_id))
+		var bed_button := _button(list, str(area["name"]) + " · ПОСТАВИТЬ ГРЯДКУ · " + str(price) + " монет", _build_bed.bind(area_id))
 		bed_button.disabled = coins < price or wood < 8 or _find_free_cell_in_area(area_id) == Vector2i(-1, -1)
 	_label(list, "ПРОИЗВОДСТВЕННЫЕ ЗДАНИЯ", 13)
 	for building_id in RECIPES.keys():
@@ -1959,14 +1959,14 @@ func _refresh_workshops() -> void:
 		_label(list, "Пока ни одна мастерская не работает.", 12)
 	for building_id in buildings.keys():
 		var recipe: Dictionary = RECIPES[str(building_id)]
-		var button := _button(list, str(recipe["name"]) + " · " + _building_status(str(building_id)), _open_building_popup.bind(str(building_id)))
+		var button := _button(list, _building_title(str(building_id)) + " · " + _building_status(str(building_id)), _open_building_popup.bind(str(building_id)))
 		button.custom_minimum_size.y = 42
 	for building_id in RECIPES.keys():
 		if buildings.has(building_id):
 			continue
 		var recipe: Dictionary = RECIPES[building_id]
 		var is_landmark := BACKDROP_BUILDINGS.has(str(building_id))
-		var label_text := ("ВОССТАНОВИТЬ " if is_landmark else "КУПИТЬ И РАЗМЕСТИТЬ ") + str(recipe["name"]) + " · " + str(recipe["cost"]) + " монет"
+		var label_text := ("ВОССТАНОВИТЬ " if is_landmark else "КУПИТЬ И РАЗМЕСТИТЬ ") + _building_title(str(building_id)) + " · " + str(recipe["cost"]) + " монет"
 		var action: Callable
 		if is_landmark:
 			action = _restore_static_building.bind(str(building_id))
@@ -2009,7 +2009,7 @@ func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 			var heading := _label(body, _product_name(str(recipe["product"])), 13)
 			heading.add_theme_color_override("font_color", Color("#f0d294"))
 			_label(body, _format_inputs(recipe["inputs"]) + "  →  " + _product_name(str(recipe["product"])), 10)
-			_label(body, _format_time(int(recipe["seconds"])) + "  ·  Sale value " + str(recipe["value"]) + " монет", 10)
+			_label(body, _format_time(int(recipe["seconds"])) + "  ·  Цена продажи: " + str(recipe["value"]) + " монет", 10)
 			var start := _button(body, "НАЧАТЬ ПРОИЗВОДСТВО" if can_make else "НУЖНО: " + _format_inputs(recipe["inputs"]), _start_production.bind(building_id, str(recipe["id"])))
 			start.disabled = not can_make
 			start.custom_minimum_size.y = 36
@@ -2057,7 +2057,7 @@ func _refresh_storage() -> void:
 		if count > 0:
 			goods_found = true
 			var price := _product_price(product_id)
-			_label(list, str(PRODUCT_NAMES[product_id]) + "   × " + str(count) + "   ·   " + str(price) + " монет за штуку", 13)
+			_label(list, _product_name(str(product_id)) + "   × " + str(count) + "   ·   " + str(price) + " монет за штуку", 13)
 	if not goods_found:
 		_label(list, "Пока нет готовых товаров. Построй мастерскую и запусти производство.", 11)
 
@@ -2074,7 +2074,7 @@ func _refresh_market() -> void:
 			continue
 		var row := HBoxContainer.new()
 		list.add_child(row)
-		var info := _label(row, crop_id + " × " + str(count) + "   ·   " + str(int(CROPS[crop_id]["sell"]) * count) + " монет", 13)
+		var info := _label(row, _crop_name(crop_id) + " × " + str(count) + "   ·   " str(int(CROPS[crop_id]["sell"]) * count) + " монет", 13)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_button(row, "Продать всё", _sell_crop.bind(crop_id))
 	_label(list, "ГОТОВЫЕ ТОВАРЫ", 14)
@@ -2084,9 +2084,9 @@ func _refresh_market() -> void:
 			continue
 		var row := HBoxContainer.new()
 		list.add_child(row)
-		var info := _label(row, str(PRODUCT_NAMES[product_id]) + " × " + str(count) + "   ·   " + str(_product_price(product_id) * count) + " coins", 13)
+		var info := _label(row, _product_name(str(product_id)) + " × " + str(count) + "   ·   " + str(_product_price(product_id) * count) + " монет", 13)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_button(row, "Sell all", _sell_product.bind(product_id))
+		_button(row, "Продать всё", _sell_product.bind(product_id))
 	if _inventory_is_empty():
 		_label(list, "Пока нечего продавать. Сначала собери урожай или забери готовый товар.", 12)
 
