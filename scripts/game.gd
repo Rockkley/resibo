@@ -600,9 +600,19 @@ func _build_ui() -> void:
 	var title := _label(profile_stack, "RUST & ROOTS", 16)
 	title.add_theme_color_override("font_color", Color("#f0cf91"))
 	var profile := _button(profile_stack, profile_name + "  ✎", func(): _open_popup("Profile"))
-	profile.custom_minimum_size = Vector2(140, 20)
+	profile.custom_minimum_size = Vector2(140, 18)
 	profile.add_theme_font_size_override("font_size", 10)
 	ui["profile_button"] = profile
+	var xp_bar := ProgressBar.new()
+	xp_bar.min_value = 0
+	xp_bar.max_value = _xp_to_next()
+	xp_bar.value = xp
+	xp_bar.show_percentage = false
+	xp_bar.custom_minimum_size = Vector2(140, 6)
+	xp_bar.add_theme_stylebox_override("background", _bar_style(Color("#4a382a")))
+	xp_bar.add_theme_stylebox_override("fill", _bar_style(Color("#4ba6bd")))
+	profile_stack.add_child(xp_bar)
+	ui["xp_bar"] = xp_bar
 
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 6)
@@ -934,7 +944,7 @@ func _build_quests_panel(content: VBoxContainer) -> void:
 		var key := str(task["key"])
 		var progress := mini(int(task["target"]), int(quest_progress.get(key, 0)))
 		var card := PanelContainer.new()
-		_skin_panel(card, Color("#6b5037"), Color("#c49a60"))
+		_skin_panel(card, Color("#795538"), Color("#c49a60"))
 		content.add_child(card)
 		var body := VBoxContainer.new()
 		body.add_theme_constant_override("separation", 4)
@@ -977,7 +987,7 @@ func _build_achievements_panel(content: VBoxContainer) -> void:
 func _build_mail_panel(content: VBoxContainer) -> void:
 	_label(content, "Letters from the village and farm notices appear here.", 11)
 	var card := PanelContainer.new()
-	_skin_panel(card, Color("#6b5037"), Color("#c49a60"))
+	_skin_panel(card, Color("#795538"), Color("#c49a60"))
 	content.add_child(card)
 	var body := VBoxContainer.new()
 	card.add_child(body)
@@ -994,7 +1004,7 @@ func _build_neighbors_panel(content: VBoxContainer) -> void:
 		{"name": "Lina", "role": "Market baker", "gift": "A village market tip"}
 	]:
 		var row := PanelContainer.new()
-		_skin_panel(row, Color("#6b5037"), Color("#c49a60"))
+		_skin_panel(row, Color("#795538"), Color("#c49a60"))
 		content.add_child(row)
 		var stack := VBoxContainer.new()
 		row.add_child(stack)
@@ -1050,7 +1060,7 @@ func _build_recipes_panel(content: VBoxContainer) -> void:
 	_label(content, "Recipes are grouped by the building that can make them. Restore or build the workshop, then tap it on the farm to start production.", 10)
 	for building_id in BUILDING_RECIPES.keys():
 		var group := PanelContainer.new()
-		_skin_panel(group, Color("#6b5037"), Color("#c49a60"))
+		_skin_panel(group, Color("#795538"), Color("#c49a60"))
 		content.add_child(group)
 		var stack := VBoxContainer.new()
 		group.add_child(stack)
@@ -1084,6 +1094,12 @@ func _close_popup() -> void:
 		ui["popup_kind"] = ""
 
 
+func _bar_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(5)
+	return style
+
 func _label(parent: Node, value: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = value
@@ -1106,8 +1122,8 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	button.add_theme_constant_override("shadow_offset_x", 0)
 	button.add_theme_constant_override("shadow_offset_y", 1)
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#425c49")
-	normal.border_color = Color("#b99258")
+	normal.bg_color = Color("#765438")
+	normal.border_color = Color("#d8b477")
 	normal.set_border_width_all(2)
 	normal.set_corner_radius_all(10)
 	normal.content_margin_left = 12
@@ -1119,12 +1135,12 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	normal.shadow_offset = Vector2(0, 2)
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate()
-	hover.bg_color = Color("#5c7957")
-	hover.border_color = Color("#e7c580")
+	hover.bg_color = Color("#957046")
+	hover.border_color = Color("#f3d79b")
 	hover.shadow_size = 6
 	button.add_theme_stylebox_override("hover", hover)
 	var pressed := normal.duplicate()
-	pressed.bg_color = Color("#2d4438")
+	pressed.bg_color = Color("#553a29")
 	pressed.border_color = Color("#9b7849")
 	pressed.shadow_size = 1
 	pressed.shadow_offset = Vector2(0, 1)
@@ -1134,7 +1150,7 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	focus.set_border_width_all(3)
 	button.add_theme_stylebox_override("focus", focus)
 	var disabled := normal.duplicate()
-	disabled.bg_color = Color("#39483e")
+	disabled.bg_color = Color("#514437")
 	disabled.border_color = Color("#6b725e")
 	disabled.shadow_size = 0
 	button.add_theme_stylebox_override("disabled", disabled)
@@ -1501,6 +1517,9 @@ func _refresh_header() -> void:
 		labels["land"].text = "✦ " + str(estate_points)
 	if ui.has("profile_button"):
 		ui["profile_button"].text = profile_name + "  ✎" if profile_name != "" else "Farmer profile"
+	if ui.has("xp_bar"):
+		ui["xp_bar"].max_value = _xp_to_next()
+		ui["xp_bar"].value = xp
 
 func _refresh_farm() -> void:
 	if ui.has("farm_art"):
@@ -1579,7 +1598,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 
 		var card := PanelContainer.new()
 		var card_style := StyleBoxFlat.new()
-		card_style.bg_color = Color("#3b5144") if crop_id != selected_crop else Color("#6a7447")
+		card_style.bg_color = Color("#79583a") if crop_id != selected_crop else Color("#987044")
 		card_style.border_color = Color("#d2ad6b") if crop_id != selected_crop else Color("#f7d77e")
 		card_style.set_border_width_all(2 if crop_id != selected_crop else 3)
 		card_style.set_corner_radius_all(12)
@@ -1641,8 +1660,8 @@ func _refresh_seed_selection() -> void:
 		card_button.text = "SELECTED" if selected else "SELECT"
 		var panel: PanelContainer = panels[crop_id]
 		var style := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-		style.bg_color = Color("#5a704b") if selected else Color("#3b5144")
-		style.border_color = Color("#f5d17f") if selected else Color("#a98a58")
+		style.bg_color = Color("#5a704b") if selected else Color("#79583a")
+		style.border_color = Color("#f1c978") if selected else Color("#a98a58")
 		style.set_border_width_all(3 if selected else 1)
 		panel.add_theme_stylebox_override("panel", style)
 
@@ -1672,7 +1691,7 @@ func _refresh_land() -> void:
 		var unlocked := bool(unlocked_areas.get(area_id, false))
 		var beds := _beds_in_area(area_id)
 		var card := PanelContainer.new()
-		_skin_panel(card, Color("#385540"), Color("#97784b"))
+		_skin_panel(card, Color("#77563a"), Color("#97784b"))
 		list.add_child(card)
 		var body := VBoxContainer.new()
 		body.add_theme_constant_override("separation", 5)
@@ -1766,7 +1785,7 @@ func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 			var recipe: Dictionary = recipe_data
 			var can_make := _has_inputs(recipe["inputs"])
 			var card := PanelContainer.new()
-			_skin_panel(card, Color("#405f49"), Color("#997b50"))
+			_skin_panel(card, Color("#886342"), Color("#997b50"))
 			content.add_child(card)
 			var body := VBoxContainer.new()
 			body.add_theme_constant_override("separation", 4)
