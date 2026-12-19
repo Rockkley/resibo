@@ -168,6 +168,45 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
+	for actor in [
+		{"id": "Farmer", "point": Vector2(950, 660)},
+		{"id": "Dog", "point": Vector2(1032, 684)},
+		{"id": "Cow", "point": Vector2(1200, 790)},
+		{"id": "Chicken", "point": Vector2(425, 720)}
+	]:
+		tapped_entities.clear()
+		farm.call("_handle_tap", camera_offset + actor["point"] * camera_zoom)
+		if tapped_entities.is_empty() or tapped_entities.back() != str(actor["id"]):
+			push_error("SMOKE: visible actor did not receive taps: " + str(actor["id"]))
+			quit(1)
+			return
+
+	relaunched.call("_on_farm_entity_pressed", "Dog")
+	if str(relaunched.get("ui").get("popup_kind", "")) != "Animal" or str(relaunched.get("selected_animal_id")) != "Dog":
+		push_error("SMOKE: dog did not open animal-care controls.")
+		quit(1)
+		return
+	var happiness_before := int(relaunched.get("animal_state").get("dog_happiness", 70))
+	relaunched.call("_care_for_animal", "pet")
+	if int(relaunched.get("animal_state").get("dog_happiness", 0)) <= happiness_before:
+		push_error("SMOKE: petting the dog did not increase happiness.")
+		quit(1)
+		return
+	relaunched.set("selected_animal_id", "Cow")
+	relaunched.call("_care_for_animal", "collect")
+	var animal_inventory: Dictionary = relaunched.get("inventory")
+	if int(animal_inventory.get("Milk", 0)) != 1:
+		push_error("SMOKE: cow did not produce milk.")
+		quit(1)
+		return
+	relaunched.set("selected_animal_id", "Chicken")
+	relaunched.call("_care_for_animal", "collect")
+	animal_inventory = relaunched.get("inventory")
+	if int(animal_inventory.get("Egg", 0)) != 2:
+		push_error("SMOKE: hens did not produce two eggs.")
+		quit(1)
+		return
+
 	relaunched.set("level", 2)
 	relaunched.call("_on_plot_pressed", 0)
 	ui = relaunched.get("ui")
