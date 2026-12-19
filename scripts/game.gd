@@ -1762,7 +1762,11 @@ func _refresh_workshops() -> void:
 		var recipe: Dictionary = RECIPES[building_id]
 		var is_landmark := BACKDROP_BUILDINGS.has(str(building_id))
 		var label_text := ("RESTORE " if is_landmark else "BUY & PLACE ") + str(recipe["name"]) + " · " + str(recipe["cost"]) + " coins"
-		var action := _restore_static_building.bind(str(building_id)) if is_landmark else _begin_building_placement.bind(str(building_id))
+		var action: Callable
+		if is_landmark:
+			action = _restore_static_building.bind(str(building_id))
+		else:
+			action = _begin_building_placement.bind(str(building_id))
 		var button := _button(list, label_text, action)
 		var wood_cost := maxi(8, int(ceil(float(recipe["cost"]) / 100.0))) if is_landmark else maxi(10, int(ceil(float(recipe["cost"]) / 150.0)))
 		button.disabled = level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost
