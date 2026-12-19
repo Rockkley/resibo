@@ -1113,16 +1113,19 @@ func _build_waterwheel_panel(content: VBoxContainer) -> void:
 
 func _build_well_panel(content: VBoxContainer) -> void:
 	_label(content, "Колодец хранит небольшой запас чистой воды. Полей выбранную грядку, чтобы ускорить её рост на одну минуту.", 11)
+	var now := int(Time.get_unix_time_from_system())
 	var charges := int(animal_state.get("well_water", 3))
 	_label(content, "Запас воды: " + str(charges) + " / 3", 12)
 	var ready := false
 	if selected_plot >= 0 and selected_plot < plots.size():
 		var plot: Dictionary = plots[selected_plot]
-		ready = str(plot.get("crop", "")) != "" and int(plot.get("ready_at", 0)) > int(Time.get_unix_time_from_system())
+		ready = str(plot.get("crop", "")) != "" and int(plot.get("ready_at", 0)) > now
 	var water_button := _button(content, "ПОЛИТЬ ВЫБРАННУЮ ГРЯДКУ", _use_well_water)
 	water_button.disabled = charges <= 0 or not ready
-	var refill := _button(content, "НАПОЛНИТЬ ВЕДРО · 1 МИНУТА", _refill_well)
-	refill.disabled = charges >= 3
+	var refill_wait := maxi(0, int(animal_state.get("well_refill_ready_at", 0)) - now)
+	var refill_label := "ПОПОЛНИТЬ ЗАПАС ВОДЫ" if refill_wait == 0 else "НОВАЯ ВОДА ЧЕРЕЗ " + _format_time(refill_wait)
+	var refill := _button(content, refill_label, _refill_well)
+	refill.disabled = charges >= 3 or refill_wait > 0
 
 func _use_well_water() -> void:
 	if selected_plot < 0 or selected_plot >= plots.size():
@@ -1146,13 +1149,20 @@ func _use_well_water() -> void:
 	_refresh()
 
 func _refill_well() -> void:
+	var now := int(Time.get_unix_time_from_system())
 	var charges := int(animal_state.get("well_water", 3))
+	var ready_at := int(animal_state.get("well_refill_ready_at", 0))
 	if charges >= 3:
 		status_text = "Ведро уже наполнено."
 		_refresh()
 		return
+	if ready_at > now:
+		status_text = "Новый запас воды будет готов через " + _format_time(ready_at - now) + "."
+		_refresh()
+		return
 	animal_state["well_water"] = 3
-	status_text = "Колодец наполнен. В запасе три порции воды."
+	animal_state["well_refill_ready_at"] = now + 600
+	status_text = "Колодец наполнен. Следующее пополнение через десять минут."
 	_save_game()
 	_refresh()
 
