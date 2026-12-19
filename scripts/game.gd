@@ -633,6 +633,10 @@ func _build_ui() -> void:
 		chip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		chip_label.add_theme_color_override("font_color", Color("#f7e7ca"))
 		ui["stat_labels"][str(stat["key"])] = chip_label
+		if str(stat["key"]) in ["coins", "wood", "gems"]:
+			var add_button := _button(stats, "+", _open_popup.bind("ResourceShop"))
+			add_button.custom_minimum_size = Vector2(24, 28)
+			add_button.add_theme_font_size_override("font_size", 12)
 
 	var top_actions := HBoxContainer.new()
 	top_actions.add_theme_constant_override("separation", 4)
@@ -781,7 +785,8 @@ func _open_popup(kind: String) -> void:
 		"Settings": "Game settings",
 		"Animal": selected_animal_id,
 		"Waterwheel": "Waterwheel",
-		"Orchard": "Orchard"
+		"Orchard": "Orchard",
+		"ResourceShop": "Farm resource exchange"
 	}.get(kind, kind))
 	var title := _label(heading, title_text, 16)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -841,6 +846,8 @@ func _open_popup(kind: String) -> void:
 			_build_waterwheel_panel(content)
 		"Orchard":
 			_build_orchard_panel(content)
+		"ResourceShop":
+			_build_resource_shop_panel(content)
 
 	var panel: PanelContainer = ui["popup_panel"]
 	panel.scale = Vector2(0.96, 0.96)
@@ -882,6 +889,43 @@ func _build_restore_building_panel(content: VBoxContainer, building_id: String) 
 	var restore := _button(content, "RESTORE " + str(recipe["name"]).to_upper(), _restore_static_building.bind(building_id))
 	restore.custom_minimum_size.y = 44
 	restore.disabled = level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost
+
+func _build_resource_shop_panel(content: VBoxContainer) -> void:
+	_label(content, "Exchange farm resources. These are in-game trades, not real-money purchases.", 10)
+	var coins_to_wood := _button(content, "100 COINS  →  10 WOOD", _exchange_coins_for_wood)
+	coins_to_wood.disabled = coins < 100
+	var coins_to_gems := _button(content, "500 COINS  →  2 GEMS", _exchange_coins_for_gems)
+	coins_to_gems.disabled = coins < 500
+	var wood_to_coins := _button(content, "20 WOOD  →  60 COINS", _exchange_wood_for_coins)
+	wood_to_coins.disabled = wood < 20
+	_label(content, "Current balance: " + str(coins) + " coins · " + str(wood) + " wood · " + str(gems) + " gems", 10)
+
+func _exchange_coins_for_wood() -> void:
+	if coins < 100:
+		return
+	coins -= 100
+	wood += 10
+	status_text = "Exchanged 100 coins for 10 wood."
+	_save_game()
+	_refresh()
+
+func _exchange_coins_for_gems() -> void:
+	if coins < 500:
+		return
+	coins -= 500
+	gems += 2
+	status_text = "Exchanged 500 coins for 2 gems."
+	_save_game()
+	_refresh()
+
+func _exchange_wood_for_coins() -> void:
+	if wood < 20:
+		return
+	wood -= 20
+	coins += 60
+	status_text = "Exchanged 20 wood for 60 coins."
+	_save_game()
+	_refresh()
 
 func _build_quests_panel(content: VBoxContainer) -> void:
 	_label(content, "Complete farm work to earn coins, building materials and XP.", 11)
