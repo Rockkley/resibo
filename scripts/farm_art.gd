@@ -327,14 +327,15 @@ func _draw_building(building_id: String, center: Vector2) -> void:
 		draw_polyline(_closed_diamond(center + Vector2(0, 28), 134, 68), Color("#ffe3a0"), 3.0, true)
 
 func _draw_world_ambience() -> void:
+	# Interactive landmarks remain visible even when optional ambience is reduced.
+	_draw_well(Vector2(280, 705), animation_time)
+	_draw_orchard_fruit(Vector2(112, 748), animation_time)
 	if bool(render_settings.get("reduce_animations", false)):
 		_draw_farm_characters()
 		return
 	# Rotating sails on the windmill tower and a working waterwheel.
 	_draw_rotor(Vector2(823, 266), 104, animation_time * 0.42, 10.0, 8.0, Color("#e8d1a0"), Color("#785538"))
 	_draw_waterwheel(Vector2(1465, 522), 76, animation_time * 0.34)
-	_draw_well(Vector2(280, 705), animation_time)
-	_draw_orchard_fruit(Vector2(112, 748), animation_time)
 	_draw_fire_glow(Vector2(1240, 390), animation_time)
 	_draw_fire_glow(Vector2(1218, 423), animation_time + 0.7)
 	_draw_floating_pollen(animation_time)
