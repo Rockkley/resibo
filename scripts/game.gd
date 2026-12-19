@@ -1798,7 +1798,7 @@ func _refresh_seed_selection() -> void:
 	if not ui.has("seed_preview_info"):
 		return
 	var crop: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
-	ui["seed_preview_info"].text = _crop_name(selected_crop) + "  ·  рост " + _format_time(int(crop["seconds"])) + "  ·  XP +" + str(CROP_XP.get(selected_crop, 1)) + "  ·  продажа " + str(crop["sell"]) + " монет  ·  семена " + str(crop["seed"]) + " монет.
+	ui["seed_preview_info"].text = _crop_name(selected_crop) + "  ·  рост " + _format_time(int(crop["seconds"])) + "  ·  XP +" + str(CROP_XP.get(selected_crop, 1)) + "  ·  продажа " + str(crop["sell"]) + " монет  ·  семена " + str(crop["seed"]) + " монет."
 	ui["seed_plant_button"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
 	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
 	var cards: Dictionary = ui.get("seed_card_buttons", {})
