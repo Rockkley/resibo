@@ -391,6 +391,21 @@ func _area_cells(area_id: String) -> Array[Vector2i]:
 			result.append(Vector2i(col, row))
 	return result
 
+func _cell_blocked_by_scenery(cell: Vector2i) -> bool:
+	var point := Vector2(800.0 + float(cell.x - cell.y) * 65.0, 58.0 + float(cell.x + cell.y) * 32.0)
+	var blockers := [
+		Rect2(70, 145, 560, 420), Rect2(0, 340, 255, 290),
+		Rect2(650, 160, 330, 410), Rect2(980, 165, 355, 405),
+		Rect2(1345, 300, 245, 330), Rect2(1350, 130, 250, 750),
+		Rect2(675, 350, 250, 180), Rect2(480, 450, 250, 180),
+		Rect2(870, 450, 250, 180), Rect2(290, 560, 250, 180),
+		Rect2(675, 590, 250, 180), Rect2(1060, 585, 250, 180)
+	]
+	for rect in blockers:
+		if rect.has_point(point):
+			return true
+	return false
+
 func _cell_conflicts(cell: Vector2i, ignore_plot_index: int = -1) -> bool:
 	for i in range(plots.size()):
 		if i == ignore_plot_index:
@@ -494,12 +509,13 @@ func _place_bed_at(cell: Vector2i, area_id: String) -> void:
 		_cancel_placement()
 		return
 	var price := _bed_cost(area_id)
-	if coins < price:
-		status_text = "Not enough coins to build this garden bed."
+	if coins < price or wood < 8:
+		status_text = "Not enough coins or wood to build this garden bed."
 		_cancel_placement()
 		return
 	coins -= price
-	plots.append(_new_plot(area_id, cell.x, cell.y))
+	wood -= 8
+	plots.append(_new_plot(area_id, cell.x, cell.y, -1))
 	selected_plot = plots.size() - 1
 	placement_mode = ""
 	placement_area = ""
@@ -512,11 +528,13 @@ func _place_building_at(cell: Vector2i, area_id: String) -> void:
 		_cancel_placement()
 		return
 	var recipe: Dictionary = RECIPES[pending_building_id]
-	if coins < int(recipe["cost"]):
-		status_text = "Not enough coins to build this workshop."
+	var wood_cost := maxi(10, int(ceil(float(recipe["cost"]) / 150.0)))
+	if coins < int(recipe["cost"]) or wood < wood_cost:
+		status_text = "Not enough coins or wood to build this workshop."
 		_cancel_placement()
 		return
 	coins -= int(recipe["cost"])
+	wood -= wood_cost
 	var recipe_list: Array = BUILDING_RECIPES[pending_building_id]
 	var first_recipe: Dictionary = recipe_list[0]
 	buildings[pending_building_id] = {
@@ -1401,7 +1419,7 @@ func _refresh() -> void:
 		ui["cancel_placement"].visible = placement_mode != ""
 	var kind := str(ui.get("popup_kind", ""))
 	match kind:
-		"Land":
+		"Land", "Map":
 			_refresh_land()
 		"Build":
 			_refresh_build_menu()
@@ -1415,17 +1433,21 @@ func _refresh() -> void:
 			_refresh_market()
 		"Plot":
 			_refresh_plot_panel()
+		"Quests", "Achievements", "Mail", "Neighbors", "Settings", "Animal", "Waterwheel", "Orchard", "RestoreBuilding", "Recipes":
+			_open_popup(kind)
 
 func _refresh_header() -> void:
 	var threshold := _xp_to_next()
 	if ui.has("stat_labels"):
 		var labels: Dictionary = ui["stat_labels"]
-		labels["level"].text = "LEVEL " + str(level)
+		labels["level"].text = "LV " + str(level)
 		labels["xp"].text = "XP " + str(xp) + "/" + str(threshold)
-		labels["coins"].text = "COINS " + str(coins)
-		labels["land"].text = "LAND " + str(estate_points)
+		labels["coins"].text = "● " + str(coins)
+		labels["wood"].text = "▰ " + str(wood)
+		labels["gems"].text = "◆ " + str(gems)
+		labels["land"].text = "✦ " + str(estate_points)
 	if ui.has("profile_button"):
-		ui["profile_button"].text = profile_name + "  ▾" if profile_name != "" else "Farmer profile"
+		ui["profile_button"].text = profile_name + "  ✎" if profile_name != "" else "Farmer profile"
 
 func _refresh_farm() -> void:
 	if ui.has("farm_art"):
@@ -1619,7 +1641,7 @@ func _refresh_land() -> void:
 func _refresh_build_menu() -> void:
 	var list: VBoxContainer = ui["build_list"]
 	_clear_children(list)
-	_label(list, "Buy with coins earned from sales, then choose a free tile on any unlocked parcel.", 11)
+	_label(list, "Choose what to build, then tap a highlighted free tile on the farm. Existing landmark workshops can be restored in place.", 11)
 	_label(list, "GARDEN BEDS", 13)
 	for area in AREAS:
 		var area_id := str(area["id"])
@@ -1627,36 +1649,44 @@ func _refresh_build_menu() -> void:
 			continue
 		var price := _bed_cost(area_id)
 		var bed_button := _button(list, str(area["name"]) + " · Place garden bed · " + str(price) + " coins", _build_bed.bind(area_id))
-		bed_button.disabled = coins < price or _find_free_cell_in_area(area_id) == Vector2i(-1, -1)
+		bed_button.disabled = coins < price or wood < 8 or _find_free_cell_in_area(area_id) == Vector2i(-1, -1)
 	_label(list, "PRODUCTION BUILDINGS", 13)
 	for building_id in RECIPES.keys():
 		var recipe: Dictionary = RECIPES[building_id]
 		var built := buildings.has(building_id)
-		var button_text := str(recipe["name"]) + " · " + ("OPEN" if built else "BUY & PLACE · " + str(recipe["cost"]) + " coins")
+		var is_landmark := BACKDROP_BUILDINGS.has(str(building_id))
+		var button_text := str(recipe["name"]) + " · " + ("OPEN" if built else ("RESTORE · " + str(recipe["cost"]) + " coins" if is_landmark else "BUY & PLACE · " + str(recipe["cost"]) + " coins"))
 		var action: Callable
 		if built:
 			action = _open_building_popup.bind(str(building_id))
+		elif is_landmark:
+			action = _restore_static_building.bind(str(building_id))
 		else:
 			action = _begin_building_placement.bind(str(building_id))
-		var building_button: Button = _button(list, button_text, action)
-		building_button.disabled = not built and (level < int(recipe["level"]) or coins < int(recipe["cost"]))
+		var building_button := _button(list, button_text, action)
+		var wood_cost := maxi(8, int(ceil(float(recipe["cost"]) / 100.0))) if is_landmark else maxi(10, int(ceil(float(recipe["cost"]) / 150.0)))
+		building_button.disabled = not built and (level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost or (not is_landmark and _find_free_cell_in_area("Home") == Vector2i(-1, -1)))
 
 func _refresh_workshops() -> void:
 	var list: VBoxContainer = ui["workshop_list"]
 	_clear_children(list)
-	_label(list, "Every workshop has its own recipes. Tap a built workshop on the farm to choose what it produces.", 11)
+	_label(list, "Tap a built workshop to select one of its own production recipes. Restore the windmill and bakery at their landmark locations.", 11)
 	if buildings.is_empty():
-		_label(list, "No workshops yet. Buy one in Build and place it on an unlocked parcel.", 12)
+		_label(list, "No workshops are operating yet.", 12)
 	for building_id in buildings.keys():
 		var recipe: Dictionary = RECIPES[str(building_id)]
 		var button := _button(list, str(recipe["name"]) + " · " + _building_status(str(building_id)), _open_building_popup.bind(str(building_id)))
-		button.custom_minimum_size.y = 44
+		button.custom_minimum_size.y = 42
 	for building_id in RECIPES.keys():
 		if buildings.has(building_id):
 			continue
 		var recipe: Dictionary = RECIPES[building_id]
-		var button := _button(list, "BUY & PLACE " + str(recipe["name"]) + " · " + str(recipe["cost"]) + " coins", _begin_building_placement.bind(str(building_id)))
-		button.disabled = level < int(recipe["level"]) or coins < int(recipe["cost"])
+		var is_landmark := BACKDROP_BUILDINGS.has(str(building_id))
+		var label_text := ("RESTORE " if is_landmark else "BUY & PLACE ") + str(recipe["name"]) + " · " + str(recipe["cost"]) + " coins"
+		var action := _restore_static_building.bind(str(building_id)) if is_landmark else _begin_building_placement.bind(str(building_id))
+		var button := _button(list, label_text, action)
+		var wood_cost := maxi(8, int(ceil(float(recipe["cost"]) / 100.0))) if is_landmark else maxi(10, int(ceil(float(recipe["cost"]) / 150.0)))
+		button.disabled = level < int(recipe["level"]) or coins < int(recipe["cost"]) or wood < wood_cost
 
 func _build_building_menu(content: VBoxContainer, building_id: String) -> void:
 	if not buildings.has(building_id):
