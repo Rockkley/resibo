@@ -1717,7 +1717,24 @@ func _build_plot_details(content: VBoxContainer) -> void:
 	var title_text := "ГРЯДКА " + str(selected_plot + 1) + (" · ПУСТАЯ" if crop_id == "" else " · " + _crop_name(crop_id).to_upper())
 	var title := _label(content, title_text, 14)
 	title.add_theme_color_override("font_color", Color("#e9c17b"))
+	var crop_preview := TextureRect.new()
+	crop_preview.custom_minimum_size = Vector2(116, 104)
+	crop_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crop_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	crop_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(crop_preview)
+	ui["plot_crop_preview"] = crop_preview
 	ui["plot_detail_info"] = _label(content, "", 12)
+	var growth_bar := ProgressBar.new()
+	growth_bar.min_value = 0
+	growth_bar.max_value = 1000
+	growth_bar.value = 0
+	growth_bar.show_percentage = false
+	growth_bar.custom_minimum_size = Vector2(0, 9)
+	growth_bar.add_theme_stylebox_override("background", _bar_style(Color("#3b4431")))
+	growth_bar.add_theme_stylebox_override("fill", _bar_style(Color("#9acb68")))
+	content.add_child(growth_bar)
+	ui["plot_growth_bar"] = growth_bar
 	if crop_id == "":
 		ui["plot_detail_action"] = _button(content, "", _plant_selected_seed)
 		ui["plot_detail_seed_button"] = _button(content, "ВЫБРАТЬ ДРУГИЕ СЕМЕНА", _open_popup.bind("Seeds"))
@@ -1737,26 +1754,39 @@ func _refresh_plot_panel() -> void:
 	if crop_id == "":
 		var seed: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
 		var can_plant := int(seed["level"]) <= level and coins >= int(seed["seed"])
+		ui["plot_crop_preview"].texture = _make_crop_preview(selected_crop, 2)
+		ui["plot_growth_bar"].visible = false
 		ui["plot_detail_info"].text = "Грядка готова к посадке.\n\nВыбрано: " + _crop_name(selected_crop) + "\nРост: " + _format_time(int(seed["seconds"])) + "\nОпыт за сбор: +" + str(CROP_XP.get(selected_crop, 1)) + " XP\nПродажа: " + str(seed["sell"]) + " монет\nСемена: " + str(seed["seed"]) + " монет."
 		ui["plot_detail_action"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
 		ui["plot_detail_action"].disabled = not can_plant
 		if ui.get("plot_detail_seed_button") != null:
 			ui["plot_detail_seed_button"].visible = true
 		return
+	var duration := maxi(1, int(CROPS[crop_id]["seconds"]))
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - int(Time.get_unix_time_from_system()))
+	var progress := clampf(1.0 - float(remaining) / float(duration), 0.0, 1.0)
+	var stage_index := 0 if progress < 0.34 else (1 if progress < 0.72 else 2)
+	ui["plot_crop_preview"].texture = _make_crop_preview(crop_id, stage_index)
+	ui["plot_growth_bar"].visible = true
+	ui["plot_growth_bar"].value = progress * 1000.0
 	if remaining == 0:
 		ui["plot_detail_info"].text = _crop_name(crop_id) + " созрела. Урожай можно собрать и отправить на склад."
 		ui["plot_detail_action"].text = "СОБРАТЬ " + _crop_name(crop_id).to_upper()
 		ui["plot_detail_action"].disabled = false
 	else:
-		var duration := maxi(1, int(CROPS[crop_id]["seconds"]))
-		var progress := clampf(1.0 - float(remaining) / float(duration), 0.0, 1.0)
 		var stage := "Всходы" if progress < 0.34 else ("Растёт" if progress < 0.72 else "Почти готово")
 		ui["plot_detail_info"].text = stage + " · до урожая " + _format_time(remaining) + ". Рост продолжается, даже когда игра закрыта."
 		ui["plot_detail_action"].text = "РОСТ · " + _format_time(remaining)
 		ui["plot_detail_action"].disabled = true
 	if ui.get("plot_detail_seed_button") != null:
 		ui["plot_detail_seed_button"].visible = false
+
+func _make_crop_preview(crop_id: String, stage: int) -> AtlasTexture:
+	var texture := AtlasTexture.new()
+	texture.atlas = CROP_PREVIEW_ATLAS
+	texture.region = Rect2(float(_crop_sprite_index(crop_id)) * 96.0, float(clampi(stage, 0, 2)) * 96.0, 96.0, 96.0)
+	return texture
+
 
 func _crop_sprite_index(crop_id: String) -> int:
 	return int(CROP_SPRITE_INDEX.get(crop_id, 0))
@@ -1836,9 +1866,20 @@ func _build_seed_list(content: VBoxContainer) -> void:
 	var preview := PanelContainer.new()
 	_skin_panel(preview, Color("#425b42"), Color("#d4b177"))
 	content.add_child(preview)
+	var preview_row := HBoxContainer.new()
+	preview_row.add_theme_constant_override("separation", 8)
+	preview.add_child(preview_row)
+	var seed_preview_image := TextureRect.new()
+	seed_preview_image.custom_minimum_size = Vector2(104, 96)
+	seed_preview_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	seed_preview_image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	seed_preview_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_row.add_child(seed_preview_image)
+	ui["seed_preview_image"] = seed_preview_image
 	var preview_body := VBoxContainer.new()
+	preview_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_body.add_theme_constant_override("separation", 4)
-	preview.add_child(preview_body)
+	preview_row.add_child(preview_body)
 	ui["seed_preview_info"] = _label(preview_body, "", 10)
 	ui["seed_plant_button"] = _button(preview_body, "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper(), _plant_selected_seed)
 	ui["seed_plant_button"].custom_minimum_size.y = 40
@@ -1859,7 +1900,8 @@ func _refresh_seed_selection() -> void:
 	if not ui.has("seed_preview_info"):
 		return
 	var crop: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
-	ui["seed_preview_info"].text = _crop_name(selected_crop) + "  ·  рост " + _format_time(int(crop["seconds"])) + "  ·  XP +" + str(CROP_XP.get(selected_crop, 1)) + "  ·  продажа " + str(crop["sell"]) + " монет  ·  семена " + str(crop["seed"]) + " монет."
+	ui["seed_preview_image"].texture = _make_crop_preview(selected_crop, 2)
+	ui["seed_preview_info"].text = _crop_name(selected_crop) + "\n\nРост: " + _format_time(int(crop["seconds"])) + "\nОпыт: +" + str(CROP_XP.get(selected_crop, 1)) + " XP\nПродажа: " + str(crop["sell"]) + " монет\nСемена: " + str(crop["seed"]) + " монет."
 	ui["seed_plant_button"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
 	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
 	var cards: Dictionary = ui.get("seed_card_buttons", {})
