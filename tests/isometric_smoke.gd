@@ -336,6 +336,15 @@ func _run_smoke() -> void:
 	first_plot["ready_at"] = now - 1
 	plots[0] = first_plot
 	relaunched.set("plots", plots)
+	relaunched.call("_refresh_plot_panel")
+	ui = relaunched.get("ui")
+	var ripe_preview: AtlasTexture = (ui.get("plot_crop_preview") as TextureRect).texture as AtlasTexture
+	var ripe_bar: ProgressBar = ui.get("plot_growth_bar")
+	var harvest_button: Button = ui.get("plot_detail_action")
+	if ripe_preview == null or ripe_preview.region.position != Vector2(96, 192) or ripe_bar.value != 1000.0 or harvest_button == null or not harvest_button.text.begins_with("СОБРАТЬ"):
+		push_error("SMOKE: a mature crop did not show its final artwork, full progress and harvest action.")
+		quit(1)
+		return
 	var xp_before_harvest := int(relaunched.get("xp"))
 	relaunched.call("_harvest_plot", 0)
 	var inventory: Dictionary = relaunched.get("inventory")
