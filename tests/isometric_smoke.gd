@@ -271,6 +271,14 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 	relaunched.call("_select_crop", "Carrot")
+	var crop_indices: Dictionary = {}
+	for crop_id in relaunched.get("CROPS").keys():
+		var sprite_index := int(relaunched.call("_crop_sprite_index", str(crop_id)))
+		if sprite_index < 0 or sprite_index >= 12 or crop_indices.has(sprite_index):
+			push_error("SMOKE: crop artwork atlas indices are not unique for all twelve crops.")
+			quit(1)
+			return
+		crop_indices[sprite_index] = str(crop_id)
 	var plots: Array = relaunched.get("plots")
 	var first_plot: Dictionary = plots[0]
 	if str(first_plot.get("crop", "")) != "":
@@ -284,11 +292,26 @@ func _run_smoke() -> void:
 		push_error("SMOKE: the selected crop was not reflected in the bed planting action.")
 		quit(1)
 		return
+	var seed_preview: TextureRect = ui.get("plot_crop_preview")
+	var seed_atlas: AtlasTexture = seed_preview.texture as AtlasTexture
+	if seed_atlas == null or seed_atlas.region.position != Vector2(96, 192):
+		push_error("SMOKE: the selected carrot did not use its own mature crop illustration.")
+		quit(1)
+		return
 	plot_plant_button.emit_signal("pressed")
 	plots = relaunched.get("plots")
 	first_plot = plots[0]
 	if str(first_plot.get("crop", "")) != "Carrot":
 		push_error("SMOKE: confirming the seed choice did not plant the crop.")
+		quit(1)
+		return
+	relaunched.call("_open_popup", "Plot")
+	ui = relaunched.get("ui")
+	var planted_preview: TextureRect = ui.get("plot_crop_preview")
+	var planted_atlas: AtlasTexture = planted_preview.texture as AtlasTexture
+	var planted_growth: ProgressBar = ui.get("plot_growth_bar")
+	if planted_atlas == null or planted_atlas.region.position != Vector2(96, 0) or planted_growth == null or not planted_growth.visible:
+		push_error("SMOKE: a newly planted crop did not show its first growth sprite and progress meter.")
 		quit(1)
 		return
 
@@ -298,6 +321,14 @@ func _run_smoke() -> void:
 	plots[0] = first_plot
 	relaunched.set("plots", plots)
 	relaunched.call("_reconcile_offline_timers")
+	relaunched.call("_refresh_plot_panel")
+	ui = relaunched.get("ui")
+	var growing_preview: AtlasTexture = (ui.get("plot_crop_preview") as TextureRect).texture as AtlasTexture
+	var growing_bar: ProgressBar = ui.get("plot_growth_bar")
+	if growing_preview == null or growing_preview.region.position != Vector2(96, 96) or absf(growing_bar.value - 500.0) > 2.0:
+		push_error("SMOKE: a crop at 50% growth did not display the middle sprite and matching progress.")
+		quit(1)
+		return
 	if bool(relaunched.call("_plot_ready", first_plot)) or int(first_plot["ready_at"]) - now != 120:
 		push_error("SMOKE: offline growth timer did not preserve remaining time.")
 		quit(1)
