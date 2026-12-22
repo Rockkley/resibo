@@ -3,7 +3,7 @@
 An original isometric 2D farming and production game for Android, built with Godot 4.3.
 
 ## Farm controls
-Drag to pan and pinch to zoom. The selected bed opens a contextual panel on the right. Empty beds show the selected seed, growing time, XP, sale value and seed price, plus separate actions to plant or open the crop catalog. Choosing a seed only changes the preview; planting requires a separate confirmation. Each of the fourteen crops has its own artwork and three visible growth stages, including cabbage and beet. The selected bed panel shows a large crop preview and live progress meter; the image changes as the crop grows, and the action switches to harvest when mature. Growing beds show their timer, and every placed workshop opens its own recipe list. The reference navigation provides Build, Inventory, Recipes, Market and Profile; seeds open from a selected bed and land remains on the left map rail.
+Drag to pan and pinch to zoom. The selected bed opens a contextual panel on the right. Empty beds show the selected seed, growing time, XP, sale value and seed price, plus separate actions to plant or open the crop catalog. Choosing a seed only changes the preview; planting requires a separate confirmation. Each of the fourteen crops has its own artwork and three visible growth stages, including cabbage and beet. The selected bed panel shows a large crop preview and live progress meter; the image changes as the crop grows, and the action switches to harvest when mature. Growing beds show their timer, and every placed workshop opens its own recipe list. The reference navigation provides Build, Inventory, Recipes, Market and Profile, each using its own reference-style illustrated icon; seeds open from a selected bed and land remains on the left map rail.
 
 ## Land and construction
 Unlock additional parcels with land points earned by levelling up. Buy beds and production buildings using coins earned from sales. Choose the placement tile manually from highlighted free cells. The game blocks occupied and adjacent cells to prevent objects overlapping.
@@ -22,3 +22,10 @@ The farm is a landscape isometric world with illustrated buildings, raised beds,
 
 ## Build
 GitHub Actions starts the scene, runs profile and gameplay integration tests, exports and signs the Android APK, and uploads the artifact.
+
+
+## Reference art integration — 0.15.0
+
+- Separate SVG sprite atlases provide individual resource, navigation, construction, inventory, recipe, market, profile and camera icons.
+- The six reference vegetables have dedicated illustrated seed sprites; growth remains driven by the existing three-stage crop atlases.
+- A foliage/water shader adds subtle movement to the rendered farm scene while crop stage transitions and interactive systems continue to run independently.
