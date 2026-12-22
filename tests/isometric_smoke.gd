@@ -60,13 +60,13 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 	var toolbar_buttons: Dictionary = ui.get("toolbar_buttons", {})
-	for tab_id in ["Seeds", "Land", "Workshops", "Storage", "Market", "Profile"]:
+	for tab_id in ["Build", "Inventory", "Recipes", "Market", "Profile"]:
 		if not toolbar_buttons.has(tab_id):
 			push_error("SMOKE: reference navigation tab is missing: " + tab_id)
 			quit(1)
 			return
-	if str(ui.get("popup_kind", "")) != "Plot" or not bool(ui["popup_panel"].visible):
-		push_error("SMOKE: the selected garden-bed details panel was not visible at startup.")
+	if str(ui.get("popup_kind", "")) != "Seeds" or not bool(ui["popup_panel"].visible):
+		push_error("SMOKE: the seed catalog was not opened with the selected empty bed at startup.")
 		quit(1)
 		return
 
@@ -82,13 +82,18 @@ func _run_smoke() -> void:
 
 	var farm_texture := load("res://assets/farm_world.svg") as Texture2D
 	var crop_atlas := load("res://assets/crops_growth.svg") as Texture2D
+	var extra_crop_atlas := load("res://assets/crops_extra.svg") as Texture2D
 	var buildings_atlas := load("res://assets/farm_buildings.svg") as Texture2D
 	if farm_texture == null or farm_texture.get_width() != 1600 or farm_texture.get_height() != 900:
 		push_error("SMOKE: the full isometric farm landscape did not load at 1600x900.")
 		quit(1)
 		return
 	if crop_atlas == null or crop_atlas.get_width() != 1152 or crop_atlas.get_height() != 288:
-		push_error("SMOKE: the 12-species / 3-stage crop atlas has the wrong dimensions.")
+		push_error("SMOKE: the original crop atlas has the wrong dimensions.")
+		quit(1)
+		return
+	if extra_crop_atlas == null or extra_crop_atlas.get_width() != 192 or extra_crop_atlas.get_height() != 288:
+		push_error("SMOKE: the cabbage and beet three-stage crop atlas did not load.")
 		quit(1)
 		return
 	if buildings_atlas == null or buildings_atlas.get_width() != 768 or buildings_atlas.get_height() != 512:
@@ -103,16 +108,18 @@ func _run_smoke() -> void:
 	await process_frame
 	ui = relaunched.get("ui")
 	var all_seed_buttons: Dictionary = ui.get("seed_card_buttons", {})
-	if all_seed_buttons.size() != 12:
-		push_error("SMOKE: expanding the seed picker did not show all twelve crops.")
+	if all_seed_buttons.size() != 14:
+		push_error("SMOKE: expanding the seed picker did not show all fourteen crops.")
 		quit(1)
 		return
-	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot"]:
+	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot", "Cabbage", "Beet"]:
 		var seed_button: Button = all_seed_buttons[crop_id]
 		var seed_image: TextureRect = seed_button.get_parent().get_child(0) as TextureRect
 		var sprite_texture := seed_image.texture as AtlasTexture
 		var expected_sprite := int(relaunched.call("_crop_sprite_index", crop_id))
-		if sprite_texture == null or int(sprite_texture.region.position.x / 96.0) != expected_sprite or int(sprite_texture.region.position.y / 96.0) != 2:
+		var expected_column := expected_sprite if expected_sprite < 12 else expected_sprite - 12
+		var expected_atlas_width := 1152 if expected_sprite < 12 else 192
+		if sprite_texture == null or sprite_texture.atlas.get_width() != expected_atlas_width or int(sprite_texture.region.position.x / 96.0) != expected_column or int(sprite_texture.region.position.y / 96.0) != 2:
 			push_error("SMOKE: incorrect crop image or mature-stage region for " + crop_id)
 			quit(1)
 			return
@@ -134,12 +141,12 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 	var crop_sprite_indexes: Array[int] = []
-	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot"]:
+	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot", "Cabbage", "Beet"]:
 		crop_sprite_indexes.append(int(relaunched.call("_crop_sprite_index", crop_id)))
 	crop_sprite_indexes.sort()
-	for sprite_index in range(12):
+	for sprite_index in range(14):
 		if crop_sprite_indexes[sprite_index] != sprite_index:
-			push_error("SMOKE: seed catalog does not map each crop to a unique illustration.")
+			push_error("SMOKE: seed catalog does not map each of the fourteen crops to a unique illustration.")
 			quit(1)
 			return
 	if int(farm.call("character_frame_at", 0.0, 1.2)) != 0 or int(farm.call("character_frame_at", 1.0, 1.2)) != 1 or int(farm.call("character_frame_at", 3.0, 1.2)) != 3:
@@ -274,11 +281,21 @@ func _run_smoke() -> void:
 	var crop_indices: Dictionary = {}
 	for crop_id in relaunched.get("CROPS").keys():
 		var sprite_index := int(relaunched.call("_crop_sprite_index", str(crop_id)))
-		if sprite_index < 0 or sprite_index >= 12 or crop_indices.has(sprite_index):
-			push_error("SMOKE: crop artwork atlas indices are not unique for all twelve crops.")
+		if sprite_index < 0 or sprite_index >= 14 or crop_indices.has(sprite_index):
+			push_error("SMOKE: crop artwork atlas indices are not unique for all fourteen crops.")
 			quit(1)
 			return
 		crop_indices[sprite_index] = str(crop_id)
+	var cabbage_preview := relaunched.call("_make_crop_preview", "Cabbage", 2) as AtlasTexture
+	var beet_preview := relaunched.call("_make_crop_preview", "Beet", 2) as AtlasTexture
+	if cabbage_preview == null or cabbage_preview.atlas.get_width() != 192 or cabbage_preview.region.position != Vector2(0, 192):
+		push_error("SMOKE: cabbage did not resolve to the correct extension atlas stage.")
+		quit(1)
+		return
+	if beet_preview == null or beet_preview.atlas.get_width() != 192 or beet_preview.region.position != Vector2(96, 192):
+		push_error("SMOKE: beet did not resolve to the correct extension atlas stage.")
+		quit(1)
+		return
 	var plots: Array = relaunched.get("plots")
 	var first_plot: Dictionary = plots[0]
 	if str(first_plot.get("crop", "")) != "":
@@ -562,5 +579,5 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
-	print("SMOKE: profile lifecycle, offline growth, contextual seed confirmation, full-map landmarks, manual placement, building recipes, animal products, orchard, waterwheel, quests, mail, neighbours, settings, storage and sales passed.")
+	print("SMOKE: profiles, fourteen crop sprites and growth stages, seed picker, production recipes, landmarks, animals, construction, economy, save system and UI passed.")
 	quit(0)
