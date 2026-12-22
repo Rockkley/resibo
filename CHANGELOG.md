@@ -22,9 +22,9 @@
 
 ## 0.16.0 — Independent world objects
 
-- Extracted the eight oak tree instances from the painted farm background into a reusable standalone SVG sprite.
-- Removed the embedded tree instances from the background illustration.
-- Added eight independently rendered tree instances with individual phase offsets and subtle wind-driven sway.
+- Extracted eight oak tree instances and eight wooden fence segments from the painted farm background into reusable standalone SVG sprites.
+- Removed embedded tree and fence instances from the background illustration.
+- Added eight independently rendered trees with individual phase offsets and subtle wind-driven sway, plus eight independently rendered fence segments with preserved rotations.
 - Kept tree positioning in world coordinates and applied the active camera transform and zoom to every sprite.
 - Added smoke checks for the extracted asset, all eight instances and the absence of baked-in tree placements.
 - Android version: 0.16.0 (version code 18).
