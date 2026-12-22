@@ -39,3 +39,7 @@ This document records the reusable assets extracted or reconstructed from the su
 - `assets/farm_ambient.gdshader`: foliage wind and water shimmer over the rendered farm canvas.
 
 The world base remains a painted environment layer; interactive beds, placed production buildings, animated characters, waterwheel, well, smoke, firelight, particles and crop growth are rendered or updated independently by `scripts/farm_art.gd`. Fully separating every house, fence, tree cluster, flower bed and waterfall fragment into individual editor-managed nodes remains a separate art-production task; this version does not pretend that the background illustration itself has been completely sliced into hundreds of pieces.
+
+## 0.16.0 — First world-object extraction
+
+The eight oak instances are no longer baked into `farm_world.svg`. Their shared artwork is stored in `assets/tree_oak.svg`; each instance is positioned and animated independently by `_draw_decomposed_trees()` in `scripts/farm_art.gd`. Each instance has its own scale and sway phase. The background remains responsible for terrain, river, paths, architecture and decorative details not yet extracted.
