@@ -65,6 +65,36 @@ func _run_smoke() -> void:
 			push_error("SMOKE: reference navigation tab is missing: " + tab_id)
 			quit(1)
 			return
+	var expected_toolbar_icons := {"Build": "build", "Inventory": "inventory", "Recipes": "recipes", "Market": "market", "Profile": "profile"}
+	var reference_ui_indexes: Dictionary = relaunched.get("REFERENCE_UI_ICON_INDEX")
+	for tab_id in expected_toolbar_icons.keys():
+		var nav_button: Button = toolbar_buttons[tab_id]
+		var nav_icon := nav_button.icon as AtlasTexture
+		var sprite_index := int(reference_ui_indexes[expected_toolbar_icons[tab_id]])
+		var expected_region := Vector2(float(sprite_index % 6) * 200.0, float(floori(float(sprite_index) / 6.0)) * 200.0)
+		if nav_icon == null or nav_icon.atlas.get_width() != 1200 or nav_icon.region.position != expected_region:
+			push_error("SMOKE: bottom navigation does not use the correct reference sprite: " + str(tab_id))
+			quit(1)
+			return
+	var side_buttons: Dictionary = ui.get("left_rail_buttons", {})
+	var top_buttons: Dictionary = ui.get("top_action_buttons", {})
+	var camera_buttons: Dictionary = ui.get("camera_buttons", {})
+	for entry in [
+		[side_buttons, "Quests", "tasks"], [side_buttons, "Map", "map"], [side_buttons, "Achievements", "trophy"],
+		[top_buttons, "Mail", "mail"], [top_buttons, "Neighbors", "friends"], [top_buttons, "Settings", "settings"],
+		[camera_buttons, "camera_plus", "camera_plus"], [camera_buttons, "camera_minus", "camera_minus"], [camera_buttons, "camera_pan", "camera_pan"]
+	]:
+		var button_collection: Dictionary = entry[0]
+		var action_id: String = str(entry[1])
+		var icon_id: String = str(entry[2])
+		var action_button: Button = button_collection.get(action_id)
+		var sprite_index := int(reference_ui_indexes[icon_id])
+		var expected_region := Vector2(float(sprite_index % 6) * 200.0, float(floori(float(sprite_index) / 6.0)) * 200.0)
+		var action_icon := action_button.icon as AtlasTexture if action_button != null else null
+		if action_icon == null or action_icon.region.position != expected_region:
+			push_error("SMOKE: an interactive reference UI control is missing its independent sprite: " + action_id)
+			quit(1)
+			return
 	if str(ui.get("popup_kind", "")) != "Seeds" or not bool(ui["popup_panel"].visible):
 		push_error("SMOKE: the seed catalog was not opened with the selected empty bed at startup.")
 		quit(1)
