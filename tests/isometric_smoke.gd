@@ -83,6 +83,8 @@ func _run_smoke() -> void:
 	var farm_texture := load("res://assets/farm_world.svg") as Texture2D
 	var crop_atlas := load("res://assets/crops_growth.svg") as Texture2D
 	var extra_crop_atlas := load("res://assets/crops_extra.svg") as Texture2D
+	var reference_ui_atlas := load("res://assets/reference_ui_atlas.svg") as Texture2D
+	var reference_seed_atlas := load("res://assets/reference_seed_icons.svg") as Texture2D
 	var buildings_atlas := load("res://assets/farm_buildings.svg") as Texture2D
 	if farm_texture == null or farm_texture.get_width() != 1600 or farm_texture.get_height() != 900:
 		push_error("SMOKE: the full isometric farm landscape did not load at 1600x900.")
@@ -94,6 +96,14 @@ func _run_smoke() -> void:
 		return
 	if extra_crop_atlas == null or extra_crop_atlas.get_width() != 192 or extra_crop_atlas.get_height() != 288:
 		push_error("SMOKE: the cabbage and beet three-stage crop atlas did not load.")
+		quit(1)
+		return
+	if reference_ui_atlas == null or reference_ui_atlas.get_width() != 1200 or reference_ui_atlas.get_height() != 600:
+		push_error("SMOKE: the reference UI icon atlas did not load at 1200x600.")
+		quit(1)
+		return
+	if reference_seed_atlas == null or reference_seed_atlas.get_width() != 720 or reference_seed_atlas.get_height() != 128:
+		push_error("SMOKE: the six reference seed sprites did not load at 720x128.")
 		quit(1)
 		return
 	if buildings_atlas == null or buildings_atlas.get_width() != 768 or buildings_atlas.get_height() != 512:
@@ -116,11 +126,21 @@ func _run_smoke() -> void:
 		var seed_button: Button = all_seed_buttons[crop_id]
 		var seed_image: TextureRect = seed_button.get_parent().get_child(0) as TextureRect
 		var sprite_texture := seed_image.texture as AtlasTexture
-		var expected_sprite := int(relaunched.call("_crop_sprite_index", crop_id))
-		var expected_column := expected_sprite if expected_sprite < 12 else expected_sprite - 12
-		var expected_atlas_width := 1152 if expected_sprite < 12 else 192
-		if sprite_texture == null or sprite_texture.atlas.get_width() != expected_atlas_width or int(sprite_texture.region.position.x / 96.0) != expected_column or int(sprite_texture.region.position.y / 96.0) != 2:
-			push_error("SMOKE: incorrect crop image or mature-stage region for " + crop_id)
+		var seed_icon_indexes: Dictionary = relaunched.get("REFERENCE_SEED_ICON_INDEX")
+		var expected_atlas_width := 0
+		var expected_x := 0.0
+		var expected_y := 0.0
+		if seed_icon_indexes.has(crop_id):
+			expected_atlas_width = 720
+			expected_x = float(seed_icon_indexes[crop_id]) * 120.0
+			expected_y = 0.0
+		else:
+			var expected_sprite := int(relaunched.call("_crop_sprite_index", crop_id))
+			expected_x = float(expected_sprite if expected_sprite < 12 else expected_sprite - 12) * 96.0
+			expected_y = 192.0
+			expected_atlas_width = 1152 if expected_sprite < 12 else 192
+		if sprite_texture == null or sprite_texture.atlas.get_width() != expected_atlas_width or sprite_texture.region.position != Vector2(expected_x, expected_y):
+			push_error("SMOKE: incorrect reference crop icon or growth atlas region for " + crop_id)
 			quit(1)
 			return
 	ui = relaunched.get("ui")
@@ -327,8 +347,8 @@ func _run_smoke() -> void:
 		return
 	var seed_preview: TextureRect = ui.get("plot_crop_preview")
 	var seed_atlas: AtlasTexture = seed_preview.texture as AtlasTexture
-	if seed_atlas == null or seed_atlas.region.position != Vector2(96, 192):
-		push_error("SMOKE: the selected carrot did not use its own mature crop illustration.")
+	if seed_atlas == null or seed_atlas.atlas.get_width() != 720 or seed_atlas.region.position != Vector2(0, 0):
+		push_error("SMOKE: the selected carrot did not use its separate reference seed sprite.")
 		quit(1)
 		return
 	plot_plant_button.emit_signal("pressed")
