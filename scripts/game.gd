@@ -729,6 +729,7 @@ func _build_ui() -> void:
 	var top_actions := HBoxContainer.new()
 	top_actions.add_theme_constant_override("separation", 4)
 	header_row.add_child(top_actions)
+	ui["top_action_buttons"] = {}
 	for action in [
 		{"icon": "mail", "popup": "Mail"},
 		{"icon": "friends", "popup": "Neighbors"},
@@ -737,6 +738,7 @@ func _build_ui() -> void:
 		var action_button := _button(top_actions, "", _open_popup.bind(str(action["popup"])))
 		_set_button_icon(action_button, str(action["icon"]))
 		action_button.custom_minimum_size = Vector2(42, 40)
+		ui["top_action_buttons"][str(action["popup"])] = action_button
 
 	# Left rail from the reference: tasks, map and achievements.
 	var left_rail := PanelContainer.new()
@@ -749,6 +751,7 @@ func _build_ui() -> void:
 	_skin_panel(left_rail, Color("#4a3427"), Color("#d2b273"))
 	add_child(left_rail)
 	var left_stack := VBoxContainer.new()
+	ui["left_rail_buttons"] = {}
 	left_stack.add_theme_constant_override("separation", 7)
 	left_rail.add_child(left_stack)
 	for action in [
@@ -761,6 +764,7 @@ func _build_ui() -> void:
 		action_button.custom_minimum_size = Vector2(62, 74)
 		action_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		action_button.add_theme_font_size_override("font_size", 9)
+		ui["left_rail_buttons"][str(action["popup"])] = action_button
 
 	# Bottom wood-and-leather action bar.
 	var toolbar := PanelContainer.new()
@@ -801,6 +805,7 @@ func _build_ui() -> void:
 	camera_controls.z_index = 12
 	camera_controls.add_theme_constant_override("separation", 5)
 	add_child(camera_controls)
+	ui["camera_buttons"] = {}
 	for item in [
 		{"icon": "camera_plus", "action": func(): ui["farm_art"].zoom_by(1.12)},
 		{"icon": "camera_minus", "action": func(): ui["farm_art"].zoom_by(0.89)},
@@ -809,6 +814,7 @@ func _build_ui() -> void:
 		var camera_button := _button(camera_controls, "", item["action"])
 		_set_button_icon(camera_button, str(item["icon"]))
 		camera_button.custom_minimum_size = Vector2(42, 38)
+		ui["camera_buttons"][str(item["icon"])] = camera_button
 
 	ui["cancel_placement"] = _button(self, "ОТМЕНИТЬ РАЗМЕЩЕНИЕ", _cancel_placement)
 	ui["cancel_placement"].set_anchors_preset(Control.PRESET_TOP_LEFT)
