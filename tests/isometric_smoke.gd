@@ -113,6 +113,9 @@ func _run_smoke() -> void:
 	var farm_texture := load("res://assets/farm_world.svg") as Texture2D
 	var oak_tree_texture := load("res://assets/tree_oak.svg") as Texture2D
 	var fence_texture := load("res://assets/fence_wood.svg") as Texture2D
+	var flower_texture := load("res://assets/flower_white.svg") as Texture2D
+	var grass_tuft_texture := load("res://assets/grass_tuft.svg") as Texture2D
+	var lantern_texture := load("res://assets/lantern_wood.svg") as Texture2D
 	var farm_art_script := load("res://scripts/farm_art.gd")
 	var crop_atlas := load("res://assets/crops_growth.svg") as Texture2D
 	var extra_crop_atlas := load("res://assets/crops_extra.svg") as Texture2D
@@ -144,6 +147,25 @@ func _run_smoke() -> void:
 	var world_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
 	if world_source.contains('href="#tree"') or world_source.contains('href="#fence"'):
 		push_error("SMOKE: trees or fence segments are still baked into the background illustration.")
+		quit(1)
+		return
+	if world_source.contains('href="#flower"') or world_source.contains('href="#grassTuft"') or world_source.contains('href="#lamp"'):
+		push_error("SMOKE: decorative flora or lanterns are still baked into the background illustration.")
+		quit(1)
+		return
+	var flower_instances: Array = farm_art_script.get_script_constant_map().get("FLOWER_INSTANCES", [])
+	var grass_instances: Array = farm_art_script.get_script_constant_map().get("GRASS_TUFT_INSTANCES", [])
+	var lantern_instances: Array = farm_art_script.get_script_constant_map().get("LANTERN_INSTANCES", [])
+	if flower_texture == null or flower_texture.get_width() != 96 or flower_texture.get_height() != 96 or flower_instances.size() != 12:
+		push_error("SMOKE: the twelve independent flower sprites are not configured correctly.")
+		quit(1)
+		return
+	if grass_tuft_texture == null or grass_tuft_texture.get_width() != 72 or grass_tuft_texture.get_height() != 72 or grass_instances.size() != 5:
+		push_error("SMOKE: the five independent grass tuft sprites are not configured correctly.")
+		quit(1)
+		return
+	if lantern_texture == null or lantern_texture.get_width() != 96 or lantern_texture.get_height() != 128 or lantern_instances.size() != 4:
+		push_error("SMOKE: the four independent lantern sprites are not configured correctly.")
 		quit(1)
 		return
 	if crop_atlas == null or crop_atlas.get_width() != 1152 or crop_atlas.get_height() != 288:
