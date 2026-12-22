@@ -6,6 +6,17 @@ signal cell_pressed(cell: Vector2i, area_id: String)
 signal entity_pressed(entity_id: String)
 
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
+const OAK_TREE_TEXTURE: Texture2D = preload("res://assets/tree_oak.svg")
+const OAK_TREE_INSTANCES := [
+	{"position": Vector2(90, 265), "scale": 1.16, "phase": 0.1},
+	{"position": Vector2(610, 155), "scale": 0.84, "phase": 1.2},
+	{"position": Vector2(930, 105), "scale": 0.82, "phase": 2.0},
+	{"position": Vector2(1320, 100), "scale": 0.9, "phase": 2.8},
+	{"position": Vector2(1550, 760), "scale": 1.02, "phase": 3.6},
+	{"position": Vector2(112, 748), "scale": 0.84, "phase": 4.2},
+	{"position": Vector2(310, 820), "scale": 0.78, "phase": 5.0},
+	{"position": Vector2(1250, 815), "scale": 0.82, "phase": 5.8}
+]
 const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const EXTRA_CROP_ATLAS: Texture2D = preload("res://assets/crops_extra.svg")
 const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
@@ -196,12 +207,28 @@ func _draw() -> void:
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 	draw_texture_rect(WORLD_TEXTURE, Rect2(Vector2.ZERO, WORLD_SIZE), false)
 	_draw_daylight_overlay()
+	_draw_decomposed_trees()
 	# Construction cells only appear during an active placement action.
 	if placement_mode != "" and bool(render_settings.get("show_build_grid", true)):
 		_draw_placement_grid()
 	_draw_world_objects()
 	_draw_world_ambience()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_decomposed_trees() -> void:
+	# Деревья извлечены из фоновой иллюстрации и теперь являются отдельными объектами.
+	# Лёгкое покачивание кроны задаётся вращением вокруг точки опоры ствола.
+	for tree in OAK_TREE_INSTANCES:
+		var position: Vector2 = tree["position"]
+		var tree_scale := float(tree["scale"])
+		var phase := float(tree["phase"])
+		var sway := sin(animation_time * 1.15 + phase) * 0.018
+		var destination := Rect2(position + Vector2(-60.0 * tree_scale, -130.0 * tree_scale), Vector2(120.0, 130.0) * tree_scale)
+		draw_set_transform(position, sway, Vector2(tree_scale, tree_scale))
+		draw_texture_rect(OAK_TREE_TEXTURE, Rect2(-60.0, -130.0, 120.0, 130.0), false)
+	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
+
 
 func _draw_locked_zones() -> void:
 	# The full world illustration already communicates each parcel boundary.
