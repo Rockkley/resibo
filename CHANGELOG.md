@@ -10,3 +10,12 @@
 - Updated farm panels and navigation to a warm wood-and-antique-gold palette while preserving the green primary planting action.
 - Expanded integration tests to cover the fourteen crop illustrations and updated navigation.
 - Android version: 0.14.0 (version code 16).
+
+## 0.15.0 — Reference sprite integration
+
+- Added a dedicated SVG icon atlas for resource counters, mail, neighbours, settings, quests, map, achievements, construction, inventory, recipes, market, profile and camera controls.
+- Added six independent vegetable seed illustrations (carrot, tomato, cabbage, corn, pumpkin and beet).
+- Replaced text glyphs in the main navigation and resource counters with atlas-backed sprites.
+- Added a canvas shader for wind-driven foliage and flowing-water shimmer.
+- Expanded interaction smoke tests to validate atlas dimensions, sprite regions and button-to-action wiring.
+- Android version: 0.15.0 (version code 17).
