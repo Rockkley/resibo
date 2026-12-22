@@ -234,16 +234,15 @@ func _run_smoke() -> void:
 		push_error("SMOKE: the farmer/animal sprite animation cycle is not advancing through its frames.")
 		quit(1)
 		return
-	var first_six_sprite_indexes := [1, 4, 12, 5, 6, 13]
+	var first_six_seed_ids := ["Carrot", "Tomato", "Cabbage", "Corn", "Pumpkin", "Beet"]
 	var seed_grid: GridContainer = all_seed_buttons["Carrot"].get_parent().get_parent().get_parent() as GridContainer
-	for seed_index in range(first_six_sprite_indexes.size()):
+	for seed_index in range(first_six_seed_ids.size()):
 		var seed_card: PanelContainer = seed_grid.get_child(seed_index) as PanelContainer
 		var seed_image: TextureRect = seed_card.get_child(0).get_child(0) as TextureRect
 		var displayed_seed: AtlasTexture = seed_image.texture as AtlasTexture
-		var atlas_index := int(displayed_seed.region.position.x / 96.0)
-		var mapped_index := atlas_index if displayed_seed.atlas.get_width() == 1152 else atlas_index + 12
-		if mapped_index != first_six_sprite_indexes[seed_index]:
-			push_error("SMOKE: the first six seed cards do not follow the reference order.")
+		var expected_region := Rect2(float(seed_index) * 120.0, 0.0, 120.0, 128.0)
+		if displayed_seed == null or displayed_seed.atlas.get_width() != 720 or displayed_seed.region != expected_region:
+			push_error("SMOKE: the first six seed cards do not use the matching reference sprite for " + first_six_seed_ids[seed_index] + ".")
 			quit(1)
 			return
 	if absf(float(farm.call("crop_stage_transition", 0.34, 0)) - 0.5) > 0.01 or absf(float(farm.call("crop_stage_transition", 0.72, 1)) - 0.5) > 0.01:
