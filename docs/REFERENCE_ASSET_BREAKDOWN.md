@@ -43,3 +43,5 @@ The world base remains a painted environment layer; interactive beds, placed pro
 ## 0.16.0 — First world-object extraction
 
 The eight oak instances are no longer baked into `farm_world.svg`. Their shared artwork is stored in `assets/tree_oak.svg`; each instance is positioned and animated independently by `_draw_decomposed_trees()` in `scripts/farm_art.gd`. Each instance has its own scale and sway phase. The background remains responsible for terrain, river, paths, architecture and decorative details not yet extracted.
+
+Wooden fence segments were also extracted into `assets/fence_wood.svg`. Eight segments are placed independently by `_draw_decomposed_fences()`, retaining the original world coordinates and rotation. Both trees and fences are removed from the static SVG background.
