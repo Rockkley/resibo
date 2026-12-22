@@ -253,8 +253,8 @@ func _run_smoke() -> void:
 		push_error("SMOKE: the standalone stone bridge sprite did not load at 260x140.")
 		quit(1)
 		return
-	var world_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
-	if world_source.contains("M1125 805") or world_source.contains("M1137 797") or world_source.contains("M1135 777"):
+	var bridge_world_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
+	if bridge_world_source.contains("M1125 805") or bridge_world_source.contains("M1137 797") or bridge_world_source.contains("M1135 777"):
 		push_error("SMOKE: the bridge geometry is still baked into the farm background.")
 		quit(1)
 		return
