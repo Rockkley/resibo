@@ -164,7 +164,7 @@ func _run_smoke() -> void:
 		push_error("SMOKE: the five independent grass tuft sprites are not configured correctly.")
 		quit(1)
 		return
-	if lantern_texture == null or lantern_texture.get_width() != 96 or lantern_texture.get_height() != 128 or lantern_instances.size() != 4:
+	if lantern_texture == null or lantern_texture.get_width() != 72 or lantern_texture.get_height() != 128 or lantern_instances.size() != 4:
 		push_error("SMOKE: the four independent lantern sprites are not configured correctly.")
 		quit(1)
 		return
