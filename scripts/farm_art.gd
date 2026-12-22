@@ -106,6 +106,11 @@ var render_settings: Dictionary = {}
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	var ambience := ShaderMaterial.new()
+	ambience.shader = preload("res://assets/farm_ambient.gdshader")
+	ambience.set_shader_parameter("foliage_amount", 0.00145)
+	ambience.set_shader_parameter("water_amount", 0.0011)
+	material = ambience
 	current_time = int(Time.get_unix_time_from_system())
 	current_time_precise = Time.get_unix_time_from_system()
 	call_deferred("center_camera")
