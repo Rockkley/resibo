@@ -292,14 +292,14 @@ func _draw_decomposed_flora() -> void:
 		var flower_phase := float(flower["phase"])
 		var flower_sway := 0.0 if reduce_motion else sin(animation_time * 1.0 + flower_phase) * 0.028
 		draw_set_transform(camera_offset + flower_position * zoom, flower_sway, Vector2.ONE * zoom * flower_scale)
-		draw_texture_rect(FLOWER_TEXTURE, Rect2(-32.0, -64.0, 64.0, 64.0), false)
+		draw_texture_rect(FLOWER_TEXTURE, Rect2(-24.0, -34.0, 48.0, 48.0), false)
 	for tuft in GRASS_TUFT_INSTANCES:
 		var tuft_position: Vector2 = tuft["position"]
 		var tuft_scale := float(tuft["scale"])
 		var tuft_phase := float(tuft["phase"])
 		var tuft_sway := 0.0 if reduce_motion else sin(animation_time * 0.72 + tuft_phase) * 0.035
 		draw_set_transform(camera_offset + tuft_position * zoom, tuft_sway, Vector2.ONE * zoom * tuft_scale)
-		draw_texture_rect(GRASS_TUFT_TEXTURE, Rect2(-30.0, -48.0, 60.0, 48.0), false)
+		draw_texture_rect(GRASS_TUFT_TEXTURE, Rect2(-18.0, -33.0, 36.0, 36.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 
 
@@ -313,7 +313,7 @@ func _draw_decomposed_lanterns() -> void:
 		draw_circle(glow_center, 43.0, Color(1.0, 0.62, 0.24, flicker * 0.34))
 		draw_circle(glow_center, 21.0, Color(1.0, 0.74, 0.34, flicker * 0.52))
 		draw_set_transform(camera_offset + position * zoom, 0.0, Vector2.ONE * zoom)
-		draw_texture_rect(LANTERN_TEXTURE, Rect2(-30.0, -80.0, 60.0, 80.0), false)
+		draw_texture_rect(LANTERN_TEXTURE, Rect2(-22.5, -76.0, 45.0, 80.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 
 
