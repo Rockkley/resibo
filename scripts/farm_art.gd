@@ -91,6 +91,7 @@ var placement_valid_cells: Array[Vector2i] = []
 var zoom := INITIAL_ZOOM
 var camera_offset := Vector2.ZERO
 var current_time := 0
+var current_time_precise := 0.0
 var animation_time := 0.0
 var elapsed_since_draw := 0.0
 var mouse_down := false
@@ -106,6 +107,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	current_time = int(Time.get_unix_time_from_system())
+	current_time_precise = Time.get_unix_time_from_system()
 	call_deferred("center_camera")
 	set_process(true)
 
@@ -117,6 +119,7 @@ func _process(delta: float) -> void:
 	if elapsed_since_draw >= frame_interval:
 		elapsed_since_draw = fposmod(elapsed_since_draw, frame_interval)
 		current_time = int(Time.get_unix_time_from_system())
+		current_time_precise = Time.get_unix_time_from_system()
 		queue_redraw()
 
 func set_farm_state(next_plots: Array, next_buildings: Dictionary, next_unlocked: Dictionary, selected: int, selected_building: String, mode: String, area_id: String, next_animals: Dictionary = {}, next_settings: Dictionary = {}) -> void:
@@ -134,6 +137,7 @@ func set_farm_state(next_plots: Array, next_buildings: Dictionary, next_unlocked
 
 func set_clock_now(timestamp: int) -> void:
 	current_time = timestamp
+	current_time_precise = float(timestamp)
 	queue_redraw()
 
 func _rebuild_valid_cells() -> void:
@@ -357,7 +361,8 @@ func _growth_stage(plot: Dictionary, crop_id: String) -> int:
 func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 	var duration := maxi(1, int(CROP_SECONDS.get(crop_id, 120)))
 	var planted_at := int(plot.get("planted_at", int(plot.get("ready_at", 0)) - duration))
-	return clampf(float(current_time - planted_at) / float(duration), 0.0, 1.0)
+	var now := current_time_precise if current_time_precise > 0.0 else float(current_time)
+	return clampf((now - float(planted_at)) / float(duration), 0.0, 1.0)
 
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
