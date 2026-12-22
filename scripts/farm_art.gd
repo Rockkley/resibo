@@ -224,8 +224,7 @@ func _draw_decomposed_trees() -> void:
 		var tree_scale := float(tree["scale"])
 		var phase := float(tree["phase"])
 		var sway := sin(animation_time * 1.15 + phase) * 0.018
-		var destination := Rect2(position + Vector2(-60.0 * tree_scale, -130.0 * tree_scale), Vector2(120.0, 130.0) * tree_scale)
-		draw_set_transform(position, sway, Vector2(tree_scale, tree_scale))
+		draw_set_transform(camera_offset + position * zoom, sway, Vector2.ONE * zoom * tree_scale)
 		draw_texture_rect(OAK_TREE_TEXTURE, Rect2(-60.0, -130.0, 120.0, 130.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 
