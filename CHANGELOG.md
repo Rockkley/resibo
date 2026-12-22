@@ -19,3 +19,12 @@
 - Added a canvas shader for wind-driven foliage and flowing-water shimmer.
 - Expanded interaction smoke tests to validate atlas dimensions, sprite regions and button-to-action wiring.
 - Android version: 0.15.0 (version code 17).
+
+## 0.16.0 — Independent world objects
+
+- Extracted the eight oak tree instances from the painted farm background into a reusable standalone SVG sprite.
+- Removed the embedded tree instances from the background illustration.
+- Added eight independently rendered tree instances with individual phase offsets and subtle wind-driven sway.
+- Kept tree positioning in world coordinates and applied the active camera transform and zoom to every sprite.
+- Added smoke checks for the extracted asset, all eight instances and the absence of baked-in tree placements.
+- Android version: 0.16.0 (version code 18).
