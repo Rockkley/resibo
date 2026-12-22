@@ -45,3 +45,10 @@ The world base remains a painted environment layer; interactive beds, placed pro
 The eight oak instances are no longer baked into `farm_world.svg`. Their shared artwork is stored in `assets/tree_oak.svg`; each instance is positioned and animated independently by `_draw_decomposed_trees()` in `scripts/farm_art.gd`. Each instance has its own scale and sway phase. The background remains responsible for terrain, river, paths, architecture and decorative details not yet extracted.
 
 Wooden fence segments were also extracted into `assets/fence_wood.svg`. Eight segments are placed independently by `_draw_decomposed_fences()`, retaining the original world coordinates and rotation. Both trees and fences are removed from the static SVG background.
+
+## 0.17.0 — Independent environment props
+
+- `assets/flower_white.svg`: reusable flowering plant sprite. Twelve instances retain the coordinates and relative sizes from the source illustration.
+- `assets/grass_tuft.svg`: reusable grass clump sprite. Five instances retain their source positions and scales.
+- `assets/lantern_wood.svg`: standalone wooden lantern sprite. Four instances preserve the original lamp positions; their warm light halos are rendered separately and flicker subtly.
+- The flower, grass-tuft and lantern uses were removed from `assets/farm_world.svg`. The runtime draws these props in world coordinates, applying the active camera transform and zoom.
