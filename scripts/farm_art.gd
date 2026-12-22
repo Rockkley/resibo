@@ -287,18 +287,18 @@ func _draw_decomposed_flora() -> void:
 	# Цветы и травяные куртины вынесены из карты и теперь имеют отдельные фазы ветра.
 	var reduce_motion := bool(render_settings.get("reduce_animations", false))
 	for flower in FLOWER_INSTANCES:
-		var position: Vector2 = flower["position"]
+		var flower_position: Vector2 = flower["position"]
 		var flower_scale := float(flower["scale"])
-		var phase := float(flower["phase"])
-		var sway := 0.0 if reduce_motion else sin(animation_time * 1.0 + phase) * 0.028
-		draw_set_transform(camera_offset + position * zoom, sway, Vector2.ONE * zoom * flower_scale)
+		var flower_phase := float(flower["phase"])
+		var flower_sway := 0.0 if reduce_motion else sin(animation_time * 1.0 + flower_phase) * 0.028
+		draw_set_transform(camera_offset + flower_position * zoom, flower_sway, Vector2.ONE * zoom * flower_scale)
 		draw_texture_rect(FLOWER_TEXTURE, Rect2(-32.0, -64.0, 64.0, 64.0), false)
 	for tuft in GRASS_TUFT_INSTANCES:
-		var position: Vector2 = tuft["position"]
+		var tuft_position: Vector2 = tuft["position"]
 		var tuft_scale := float(tuft["scale"])
-		var phase := float(tuft["phase"])
-		var sway := 0.0 if reduce_motion else sin(animation_time * 0.72 + phase) * 0.035
-		draw_set_transform(camera_offset + position * zoom, sway, Vector2.ONE * zoom * tuft_scale)
+		var tuft_phase := float(tuft["phase"])
+		var tuft_sway := 0.0 if reduce_motion else sin(animation_time * 0.72 + tuft_phase) * 0.035
+		draw_set_transform(camera_offset + tuft_position * zoom, tuft_sway, Vector2.ONE * zoom * tuft_scale)
 		draw_texture_rect(GRASS_TUFT_TEXTURE, Rect2(-30.0, -48.0, 60.0, 48.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 
