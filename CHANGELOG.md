@@ -37,3 +37,11 @@
 - Added gentle animated light halos and flicker to the four lanterns after the daylight overlay.
 - Extended smoke tests to verify all prop textures, instance counts and the absence of baked-in decorative placements.
 - Android version: 0.17.0 (version code 19).
+
+## 0.18.0 — Independent groundcover
+
+- Extracted forty-two moss/undergrowth details from the painted landscape into a reusable sprite with independent world-space instances and subtle wind motion.
+- Extracted twenty-six small pink, gold and lavender wildflowers into three reusable color variants.
+- Removed all forty-two moss clumps and twenty-six flower placements from the background SVG.
+- Extended smoke tests to validate all groundcover assets, instance counts and static-background removal.
+- Android version: 0.18.0 (version code 20).

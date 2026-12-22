@@ -52,3 +52,9 @@ Wooden fence segments were also extracted into `assets/fence_wood.svg`. Eight se
 - `assets/grass_tuft.svg`: reusable grass clump sprite. Five instances retain their source positions and scales.
 - `assets/lantern_wood.svg`: standalone wooden lantern sprite. Four instances preserve the original lamp positions; their warm light halos are rendered separately and flicker subtly.
 - The flower, grass-tuft and lantern uses were removed from `assets/farm_world.svg`. The runtime draws these props in world coordinates, applying the active camera transform and zoom.
+
+## 0.18.0 — Independent groundcover
+
+- `assets/moss_clump.svg`: one reusable moss/low-undergrowth sprite used by 42 independently positioned instances. Each keeps its source scale and receives a small, independent wind phase.
+- `assets/wildflower_pink.svg`, `assets/wildflower_gold.svg` and `assets/wildflower_lavender.svg`: three reusable variants for 26 small wildflowers distributed around the landscape.
+- The source positions were removed from `assets/farm_world.svg`; the renderer applies the active camera transform, zoom and reduced-motion setting.

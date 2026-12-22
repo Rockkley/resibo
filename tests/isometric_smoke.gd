@@ -116,6 +116,10 @@ func _run_smoke() -> void:
 	var flower_texture := load("res://assets/flower_white.svg") as Texture2D
 	var grass_tuft_texture := load("res://assets/grass_tuft.svg") as Texture2D
 	var lantern_texture := load("res://assets/lantern_wood.svg") as Texture2D
+	var moss_texture := load("res://assets/moss_clump.svg") as Texture2D
+	var wildflower_pink_texture := load("res://assets/wildflower_pink.svg") as Texture2D
+	var wildflower_gold_texture := load("res://assets/wildflower_gold.svg") as Texture2D
+	var wildflower_lavender_texture := load("res://assets/wildflower_lavender.svg") as Texture2D
 	var farm_art_script := load("res://scripts/farm_art.gd")
 	var crop_atlas := load("res://assets/crops_growth.svg") as Texture2D
 	var extra_crop_atlas := load("res://assets/crops_extra.svg") as Texture2D
@@ -151,6 +155,24 @@ func _run_smoke() -> void:
 		return
 	if world_source.contains('href="#flower"') or world_source.contains('href="#grassTuft"') or world_source.contains('href="#lamp"'):
 		push_error("SMOKE: decorative flora or lanterns are still baked into the background illustration.")
+		quit(1)
+		return
+	if world_source.contains("translate(81 90)") or world_source.contains("translate(150 180)"):
+		push_error("SMOKE: moss or tiny wildflower placements are still baked into the background illustration.")
+		quit(1)
+		return
+	var moss_instances: Array = farm_art_script.get_script_constant_map().get("MOSS_INSTANCES", [])
+	var wildflower_instances: Array = farm_art_script.get_script_constant_map().get("WILDFLOWER_INSTANCES", [])
+	if moss_texture == null or moss_texture.get_width() != 48 or moss_texture.get_height() != 48 or moss_instances.size() != 42:
+		push_error("SMOKE: the forty-two independent moss clumps are not configured correctly.")
+		quit(1)
+		return
+	if wildflower_pink_texture == null or wildflower_gold_texture == null or wildflower_lavender_texture == null:
+		push_error("SMOKE: one or more independent wildflower color sprites did not load.")
+		quit(1)
+		return
+	if wildflower_pink_texture.get_width() != 24 or wildflower_pink_texture.get_height() != 32 or wildflower_gold_texture.get_width() != 24 or wildflower_gold_texture.get_height() != 32 or wildflower_lavender_texture.get_width() != 24 or wildflower_lavender_texture.get_height() != 32 or wildflower_instances.size() != 26:
+		push_error("SMOKE: the twenty-six independent tiny wildflowers are not configured correctly.")
 		quit(1)
 		return
 	var flower_instances: Array = farm_art_script.get_script_constant_map().get("FLOWER_INSTANCES", [])
