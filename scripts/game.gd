@@ -1957,10 +1957,13 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		var details := _label(card_body, _format_time(int(crop["seconds"])) + " · XP " + str(CROP_XP.get(crop_id, 1)) + " · " + str(crop["seed"]) + " мон.", 8)
 		details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		details.add_theme_color_override("font_color", Color("#59412f"))
+		details.visible = false
 		if not unlocked:
 			details.text = "УРОВЕНЬ " + str(crop["level"])
+			details.visible = true
 		if not affordable and unlocked:
 			details.text = "НУЖНО " + str(crop["seed"]) + " МОНЕТ"
+			details.visible = true
 		var choose := _button(card_body, "ВЫБРАНО" if selected else "ВЫБРАТЬ", _preview_seed.bind(crop_id))
 		choose.custom_minimum_size.y = 22
 		choose.add_theme_font_size_override("font_size", 8)
