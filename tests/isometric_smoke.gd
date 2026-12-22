@@ -178,6 +178,11 @@ func _run_smoke() -> void:
 	relaunched.set("ui", ui)
 
 	var farm: Control = ui.get("farm_art")
+	var ambience_material := farm.material as ShaderMaterial
+	if ambience_material == null or ambience_material.shader == null:
+		push_error("SMOKE: the farm does not have its live foliage/water ambience shader.")
+		quit(1)
+		return
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
 	var character_atlas := load("res://assets/characters_atlas.svg") as Texture2D
