@@ -306,13 +306,11 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 	if progress >= 0.28 and progress < 0.40:
 		from_stage = 0
 		to_stage = 1
-		var t := clampf((progress - 0.28) / 0.12, 0.0, 1.0)
-		blend = t * t * (3.0 - 2.0 * t)
+		blend = crop_stage_transition(progress, 0)
 	elif progress >= 0.66 and progress < 0.78:
 		from_stage = 1
 		to_stage = 2
-		var t := clampf((progress - 0.66) / 0.12, 0.0, 1.0)
-		blend = t * t * (3.0 - 2.0 * t)
+		blend = crop_stage_transition(progress, 1)
 
 	if from_stage >= 0:
 		var old_source := Rect2(float(atlas_column) * 96.0, float(from_stage) * 96.0, 96.0, 96.0)
@@ -341,6 +339,13 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 		var glow := 0.45 + sin(animation_time * 3.0 + index) * 0.16
 		draw_circle(center + Vector2(76.0 * factor, -112.0 * factor), 13.0 * factor, Color(1.0, 0.83, 0.4, glow))
 		draw_circle(center + Vector2(76.0 * factor, -112.0 * factor), 5.0 * factor, Color("#fff0b5"))
+
+func crop_stage_transition(progress: float, from_stage: int) -> float:
+	# S-кривая сглаживает смену спрайта в середине переходного окна.
+	var start := 0.28 if from_stage == 0 else 0.66
+	var t := clampf((progress - start) / 0.12, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
 func _growth_stage(plot: Dictionary, crop_id: String) -> int:
 	var ratio := _growth_progress(plot, crop_id)
 	if ratio < 0.34:
