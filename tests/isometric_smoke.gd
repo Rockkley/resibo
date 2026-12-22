@@ -247,6 +247,23 @@ func _run_smoke() -> void:
 	ui["expand_seed_list"] = false
 	relaunched.set("ui", ui)
 
+	# Каменный мост загружается отдельным спрайтом, а его исходная геометрия удалена из фоновой SVG.
+	var bridge_texture := load("res://assets/stone_bridge.svg") as Texture2D
+	if bridge_texture == null or bridge_texture.get_width() != 260 or bridge_texture.get_height() != 140:
+		push_error("SMOKE: the standalone stone bridge sprite did not load at 260x140.")
+		quit(1)
+		return
+	var world_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
+	if world_source.contains("M1125 805") or world_source.contains("M1137 797") or world_source.contains("M1135 777"):
+		push_error("SMOKE: the bridge geometry is still baked into the farm background.")
+		quit(1)
+		return
+	var art_source := FileAccess.get_file_as_string("res://scripts/farm_art.gd")
+	if not art_source.contains("_draw_decomposed_bridge") or not art_source.contains("STONE_BRIDGE_TEXTURE"):
+		push_error("SMOKE: the standalone bridge renderer is missing.")
+		quit(1)
+		return
+
 	var farm: Control = ui.get("farm_art")
 	var ambience_material := farm.material as ShaderMaterial
 	if ambience_material == null or ambience_material.shader == null:

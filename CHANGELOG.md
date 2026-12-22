@@ -45,3 +45,11 @@
 - Removed all forty-two moss clumps and twenty-six flower placements from the background SVG.
 - Extended smoke tests to validate all groundcover assets, instance counts and static-background removal.
 - Android version: 0.18.0 (version code 20).
+
+## 0.19.0 — Standalone stone bridge
+
+- Extracted the stone bridge crossing the lower stream into `assets/stone_bridge.svg`.
+- Preserved the original bridge geometry, color palette, world position and dimensions.
+- Removed the bridge paths from the static farm background and added a dedicated world-sprite draw pass.
+- Extended smoke coverage for the sprite dimensions, background cleanup and runtime renderer.
+- Android version: 0.19.0 (version code 21).

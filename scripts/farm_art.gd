@@ -6,6 +6,7 @@ signal cell_pressed(cell: Vector2i, area_id: String)
 signal entity_pressed(entity_id: String)
 
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
+const STONE_BRIDGE_TEXTURE: Texture2D = preload("res://assets/stone_bridge.svg")
 const OAK_TREE_TEXTURE: Texture2D = preload("res://assets/tree_oak.svg")
 const WOOD_FENCE_TEXTURE: Texture2D = preload("res://assets/fence_wood.svg")
 const FLOWER_TEXTURE: Texture2D = preload("res://assets/flower_white.svg")
@@ -329,6 +330,7 @@ func _draw() -> void:
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
 	draw_texture_rect(WORLD_TEXTURE, Rect2(Vector2.ZERO, WORLD_SIZE), false)
 	_draw_daylight_overlay()
+	_draw_decomposed_bridge()
 	_draw_decomposed_trees()
 	_draw_decomposed_fences()
 	_draw_decomposed_flora()
@@ -340,6 +342,12 @@ func _draw() -> void:
 	_draw_world_objects()
 	_draw_world_ambience()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_decomposed_bridge() -> void:
+	# Каменный мост вынесен из фоновой карты и рисуется отдельным объектом мира.
+	# Координаты и размеры спрайта сохраняют исходное положение над рекой.
+	draw_texture_rect(STONE_BRIDGE_TEXTURE, Rect2(1120.0, 690.0, 260.0, 140.0), false)
 
 
 func _draw_decomposed_trees() -> void:

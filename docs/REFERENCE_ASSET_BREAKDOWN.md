@@ -58,3 +58,9 @@ Wooden fence segments were also extracted into `assets/fence_wood.svg`. Eight se
 - `assets/moss_clump.svg`: one reusable moss/low-undergrowth sprite used by 42 independently positioned instances. Each keeps its source scale and receives a small, independent wind phase.
 - `assets/wildflower_pink.svg`, `assets/wildflower_gold.svg` and `assets/wildflower_lavender.svg`: three reusable variants for 26 small wildflowers distributed around the landscape.
 - The source positions were removed from `assets/farm_world.svg`; the renderer applies the active camera transform, zoom and reduced-motion setting.
+
+## 0.19.0 — Standalone stone bridge
+
+- `assets/stone_bridge.svg`: the original lower-stream stone bridge, extracted as a 260 × 140 world sprite without changing its vector geometry or palette.
+- `_draw_decomposed_bridge()` renders the bridge at its original world-space offset (1120, 690), after the base landscape and daylight layer.
+- The bridge's original paths are removed from `assets/farm_world.svg`; the river and surrounding banks remain part of the base landscape.
