@@ -8,6 +8,36 @@ signal entity_pressed(entity_id: String)
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
 const OAK_TREE_TEXTURE: Texture2D = preload("res://assets/tree_oak.svg")
 const WOOD_FENCE_TEXTURE: Texture2D = preload("res://assets/fence_wood.svg")
+const FLOWER_TEXTURE: Texture2D = preload("res://assets/flower_white.svg")
+const GRASS_TUFT_TEXTURE: Texture2D = preload("res://assets/grass_tuft.svg")
+const LANTERN_TEXTURE: Texture2D = preload("res://assets/lantern_wood.svg")
+const FLOWER_INSTANCES := [
+	{"position": Vector2(84, 412), "scale": 1.1, "phase": 0.2},
+	{"position": Vector2(116, 425), "scale": 0.8, "phase": 1.0},
+	{"position": Vector2(150, 399), "scale": 0.9, "phase": 1.7},
+	{"position": Vector2(570, 280), "scale": 0.8, "phase": 2.4},
+	{"position": Vector2(610, 288), "scale": 1.1, "phase": 3.1},
+	{"position": Vector2(660, 294), "scale": 0.8, "phase": 3.8},
+	{"position": Vector2(1330, 332), "scale": 0.8, "phase": 4.5},
+	{"position": Vector2(1370, 336), "scale": 1.1, "phase": 5.2},
+	{"position": Vector2(1400, 337), "scale": 0.8, "phase": 5.9},
+	{"position": Vector2(1260, 700), "scale": 0.8, "phase": 0.7},
+	{"position": Vector2(1305, 714), "scale": 1.1, "phase": 1.4},
+	{"position": Vector2(1350, 691), "scale": 0.7, "phase": 2.1}
+]
+const GRASS_TUFT_INSTANCES := [
+	{"position": Vector2(225, 700), "scale": 1.1, "phase": 0.4},
+	{"position": Vector2(280, 720), "scale": 0.8, "phase": 1.6},
+	{"position": Vector2(365, 740), "scale": 1.0, "phase": 2.8},
+	{"position": Vector2(1230, 820), "scale": 1.0, "phase": 4.0},
+	{"position": Vector2(1450, 700), "scale": 0.8, "phase": 5.2}
+]
+const LANTERN_INSTANCES := [
+	{"position": Vector2(345, 464), "phase": 0.2},
+	{"position": Vector2(705, 402), "phase": 1.7},
+	{"position": Vector2(1115, 512), "phase": 3.2},
+	{"position": Vector2(1320, 651), "phase": 4.7}
+]
 const WOOD_FENCE_INSTANCES := [
 	{"position": Vector2(350, 710), "rotation": 0.488692190558},
 	{"position": Vector2(440, 755), "rotation": 0.488692190558},
@@ -220,6 +250,8 @@ func _draw() -> void:
 	_draw_daylight_overlay()
 	_draw_decomposed_trees()
 	_draw_decomposed_fences()
+	_draw_decomposed_flora()
+	_draw_decomposed_lanterns()
 	# Construction cells only appear during an active placement action.
 	if placement_mode != "" and bool(render_settings.get("show_build_grid", true)):
 		_draw_placement_grid()
@@ -250,6 +282,40 @@ func _draw_decomposed_fences() -> void:
 		draw_set_transform(camera_offset + position * zoom, rotation, Vector2.ONE * zoom)
 		draw_texture_rect(WOOD_FENCE_TEXTURE, Rect2(-86.0, -50.0, 172.0, 100.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
+
+func _draw_decomposed_flora() -> void:
+	# Цветы и травяные куртины вынесены из карты и теперь имеют отдельные фазы ветра.
+	var reduce_motion := bool(render_settings.get("reduce_animations", false))
+	for flower in FLOWER_INSTANCES:
+		var position: Vector2 = flower["position"]
+		var flower_scale := float(flower["scale"])
+		var phase := float(flower["phase"])
+		var sway := 0.0 if reduce_motion else sin(animation_time * 1.0 + phase) * 0.028
+		draw_set_transform(camera_offset + position * zoom, sway, Vector2.ONE * zoom * flower_scale)
+		draw_texture_rect(FLOWER_TEXTURE, Rect2(-32.0, -64.0, 64.0, 64.0), false)
+	for tuft in GRASS_TUFT_INSTANCES:
+		var position: Vector2 = tuft["position"]
+		var tuft_scale := float(tuft["scale"])
+		var phase := float(tuft["phase"])
+		var sway := 0.0 if reduce_motion else sin(animation_time * 0.72 + phase) * 0.035
+		draw_set_transform(camera_offset + position * zoom, sway, Vector2.ONE * zoom * tuft_scale)
+		draw_texture_rect(GRASS_TUFT_TEXTURE, Rect2(-30.0, -48.0, 60.0, 48.0), false)
+	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
+
+
+func _draw_decomposed_lanterns() -> void:
+	# Светильники рисуются после сумеречного слоя, поэтому их огоньки остаются видимыми ночью.
+	for lantern in LANTERN_INSTANCES:
+		var position: Vector2 = lantern["position"]
+		var phase := float(lantern["phase"])
+		var flicker := 0.075 + sin(animation_time * 4.2 + phase) * 0.012
+		var glow_center := position + Vector2(0.0, -48.0)
+		draw_circle(glow_center, 43.0, Color(1.0, 0.62, 0.24, flicker * 0.34))
+		draw_circle(glow_center, 21.0, Color(1.0, 0.74, 0.34, flicker * 0.52))
+		draw_set_transform(camera_offset + position * zoom, 0.0, Vector2.ONE * zoom)
+		draw_texture_rect(LANTERN_TEXTURE, Rect2(-30.0, -80.0, 60.0, 80.0), false)
+	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
+
 
 
 func _draw_locked_zones() -> void:
