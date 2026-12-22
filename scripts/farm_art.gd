@@ -9,14 +9,14 @@ const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
 const OAK_TREE_TEXTURE: Texture2D = preload("res://assets/tree_oak.svg")
 const WOOD_FENCE_TEXTURE: Texture2D = preload("res://assets/fence_wood.svg")
 const WOOD_FENCE_INSTANCES := [
-	{"position": Vector2(350, 710), "rotation": deg_to_rad(28.0)},
-	{"position": Vector2(440, 755), "rotation": deg_to_rad(28.0)},
-	{"position": Vector2(530, 800), "rotation": deg_to_rad(28.0)},
-	{"position": Vector2(1010, 748), "rotation": deg_to_rad(-28.0)},
-	{"position": Vector2(1100, 700), "rotation": deg_to_rad(-28.0)},
-	{"position": Vector2(1190, 650), "rotation": deg_to_rad(-28.0)},
-	{"position": Vector2(1390, 570), "rotation": deg_to_rad(28.0)},
-	{"position": Vector2(1470, 615), "rotation": deg_to_rad(28.0)}
+	{"position": Vector2(350, 710), "rotation": 0.488692190558},
+	{"position": Vector2(440, 755), "rotation": 0.488692190558},
+	{"position": Vector2(530, 800), "rotation": 0.488692190558},
+	{"position": Vector2(1010, 748), "rotation": -0.488692190558},
+	{"position": Vector2(1100, 700), "rotation": -0.488692190558},
+	{"position": Vector2(1190, 650), "rotation": -0.488692190558},
+	{"position": Vector2(1390, 570), "rotation": 0.488692190558},
+	{"position": Vector2(1470, 615), "rotation": 0.488692190558}
 ]
 const OAK_TREE_INSTANCES := [
 	{"position": Vector2(90, 265), "scale": 1.16, "phase": 0.1},
