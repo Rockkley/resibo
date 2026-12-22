@@ -7,6 +7,7 @@ signal entity_pressed(entity_id: String)
 
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
 const CROP_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
+const EXTRA_CROP_ATLAS: Texture2D = preload("res://assets/crops_extra.svg")
 const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 const CHARACTERS_ATLAS: Texture2D = preload("res://assets/characters_atlas.svg")
 
@@ -52,18 +53,21 @@ const AREA_BOUNDS := {
 const CROP_SECONDS := {
 	"Turnip": 120, "Carrot": 240, "Potato": 420, "Wheat": 600,
 	"Tomato": 900, "Corn": 1200, "Pumpkin": 1800, "Strawberry": 2400,
-	"Sunflower": 3000, "Grape": 4200, "Moonberry": 5400, "Crystalroot": 7200
+	"Sunflower": 3000, "Grape": 4200, "Moonberry": 5400, "Crystalroot": 7200,
+	"Cabbage": 3600, "Beet": 4200
 }
 const CROP_ARCHETYPE := {
 	"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
 	"Tomato": 4, "Corn": 5, "Pumpkin": 6, "Strawberry": 7,
-	"Sunflower": 8, "Grape": 9, "Moonberry": 10, "Crystalroot": 11
+	"Sunflower": 8, "Grape": 9, "Moonberry": 10, "Crystalroot": 11,
+	"Cabbage": 12, "Beet": 13
 }
 const CROP_TINTS := {
 	"Turnip": Color("#fff4e2"), "Carrot": Color("#ffd0a0"), "Potato": Color("#ddc39d"),
 	"Tomato": Color("#ffc1af"), "Strawberry": Color("#ffd0e0"), "Moonberry": Color("#d1caff"),
 	"Wheat": Color("#fff0ba"), "Corn": Color("#ffdf83"), "Sunflower": Color("#ffe7a0"),
-	"Grape": Color("#d4bbf2"), "Crystalroot": Color("#b7f4e7"), "Pumpkin": Color("#ffca7d")
+	"Grape": Color("#d4bbf2"), "Crystalroot": Color("#b7f4e7"), "Pumpkin": Color("#ffca7d"),
+	"Cabbage": Color("#e1f0c7"), "Beet": Color("#f1c3d1")
 }
 const BUILDING_SPRITE := {
 	"JamKitchen": 0, "OilPress": 1, "Mill": 2,
@@ -87,6 +91,7 @@ var placement_valid_cells: Array[Vector2i] = []
 var zoom := INITIAL_ZOOM
 var camera_offset := Vector2.ZERO
 var current_time := 0
+var current_time_precise := 0.0
 var animation_time := 0.0
 var elapsed_since_draw := 0.0
 var mouse_down := false
@@ -101,7 +106,13 @@ var render_settings: Dictionary = {}
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	var ambience := ShaderMaterial.new()
+	ambience.shader = preload("res://assets/farm_ambient.gdshader")
+	ambience.set_shader_parameter("foliage_amount", 0.00145)
+	ambience.set_shader_parameter("water_amount", 0.0011)
+	material = ambience
 	current_time = int(Time.get_unix_time_from_system())
+	current_time_precise = Time.get_unix_time_from_system()
 	call_deferred("center_camera")
 	set_process(true)
 
@@ -113,6 +124,7 @@ func _process(delta: float) -> void:
 	if elapsed_since_draw >= frame_interval:
 		elapsed_since_draw = fposmod(elapsed_since_draw, frame_interval)
 		current_time = int(Time.get_unix_time_from_system())
+		current_time_precise = Time.get_unix_time_from_system()
 		queue_redraw()
 
 func set_farm_state(next_plots: Array, next_buildings: Dictionary, next_unlocked: Dictionary, selected: int, selected_building: String, mode: String, area_id: String, next_animals: Dictionary = {}, next_settings: Dictionary = {}) -> void:
@@ -130,6 +142,7 @@ func set_farm_state(next_plots: Array, next_buildings: Dictionary, next_unlocked
 
 func set_clock_now(timestamp: int) -> void:
 	current_time = timestamp
+	current_time_precise = float(timestamp)
 	queue_redraw()
 
 func _rebuild_valid_cells() -> void:
@@ -285,11 +298,45 @@ func _draw_empty_bed(center: Vector2) -> void:
 func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) -> void:
 	var archetype := int(CROP_ARCHETYPE.get(crop_id, 0))
 	var stage := _growth_stage(plot, crop_id)
-	var source := Rect2(archetype * 96.0, stage * 96.0, 96.0, 96.0)
+	var atlas: Texture2D = CROP_ATLAS if archetype < 12 else EXTRA_CROP_ATLAS
+	var atlas_column := archetype if archetype < 12 else archetype - 12
 	var slot := int(plot.get("slot", index))
 	var sprite_size := 220.0 if slot >= 0 and slot < STATIC_BED_GROUND_POINTS.size() else 116.0
-	var destination := Rect2(center + Vector2(-sprite_size * 0.5, -sprite_size + 3.0), Vector2(sprite_size, sprite_size))
-	draw_texture_rect_region(CROP_ATLAS, destination, source, CROP_TINTS.get(crop_id, Color.WHITE), false, true)
+	var progress := _growth_progress(plot, crop_id)
+	var wind := sin(animation_time * 2.15 + float(index) * 0.73)
+	var bob := wind * (1.1 + progress * 1.3)
+	var destination := Rect2(center + Vector2(-sprite_size * 0.5, -sprite_size + 3.0 + bob), Vector2(sprite_size, sprite_size))
+	var tint: Color = CROP_TINTS.get(crop_id, Color.WHITE)
+
+	# Плавно смешиваем соседние стадии роста, чтобы переход не выглядел резким.
+	var from_stage := -1
+	var to_stage := -1
+	var blend := 0.0
+	if progress >= 0.28 and progress < 0.40:
+		from_stage = 0
+		to_stage = 1
+		blend = crop_stage_transition(progress, 0)
+	elif progress >= 0.66 and progress < 0.78:
+		from_stage = 1
+		to_stage = 2
+		blend = crop_stage_transition(progress, 1)
+
+	if from_stage >= 0:
+		var old_source := Rect2(float(atlas_column) * 96.0, float(from_stage) * 96.0, 96.0, 96.0)
+		var new_source := Rect2(float(atlas_column) * 96.0, float(to_stage) * 96.0, 96.0, 96.0)
+		draw_texture_rect_region(atlas, destination, old_source, tint * Color(1.0, 1.0, 1.0, 1.0 - blend), false, true)
+		draw_texture_rect_region(atlas, destination, new_source, tint * Color(1.0, 1.0, 1.0, blend), false, true)
+	else:
+		var source := Rect2(float(atlas_column) * 96.0, float(stage) * 96.0, 96.0, 96.0)
+		draw_texture_rect_region(atlas, destination, source, tint, false, true)
+
+	# Лёгкая роса и колыхание над листьями поддерживают жизнь даже на короткой стадии.
+	if progress > 0.05:
+		var leaf_anchor := center + Vector2(0.0, -sprite_size * 0.67 + bob)
+		var sway := wind * (4.0 + progress * 3.0) * (sprite_size / 220.0)
+		draw_line(leaf_anchor + Vector2(-9.0, 0.0), leaf_anchor + Vector2(-15.0 + sway, -5.0), Color(0.73, 0.88, 0.52, 0.36), 1.5 * (sprite_size / 220.0), true)
+		draw_line(leaf_anchor + Vector2(9.0, 0.0), leaf_anchor + Vector2(15.0 + sway, -5.0), Color(0.73, 0.88, 0.52, 0.36), 1.5 * (sprite_size / 220.0), true)
+
 	var remaining := maxi(0, int(plot.get("ready_at", 0)) - current_time)
 	var factor := sprite_size / 220.0
 	if remaining > 0:
@@ -302,6 +349,12 @@ func _draw_crop(center: Vector2, crop_id: String, plot: Dictionary, index: int) 
 		draw_circle(center + Vector2(76.0 * factor, -112.0 * factor), 13.0 * factor, Color(1.0, 0.83, 0.4, glow))
 		draw_circle(center + Vector2(76.0 * factor, -112.0 * factor), 5.0 * factor, Color("#fff0b5"))
 
+func crop_stage_transition(progress: float, from_stage: int) -> float:
+	# S-кривая сглаживает смену спрайта в середине переходного окна.
+	var start := 0.28 if from_stage == 0 else 0.66
+	var t := clampf((progress - start) / 0.12, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
 func _growth_stage(plot: Dictionary, crop_id: String) -> int:
 	var ratio := _growth_progress(plot, crop_id)
 	if ratio < 0.34:
@@ -313,13 +366,14 @@ func _growth_stage(plot: Dictionary, crop_id: String) -> int:
 func _growth_progress(plot: Dictionary, crop_id: String) -> float:
 	var duration := maxi(1, int(CROP_SECONDS.get(crop_id, 120)))
 	var planted_at := int(plot.get("planted_at", int(plot.get("ready_at", 0)) - duration))
-	return clampf(float(current_time - planted_at) / float(duration), 0.0, 1.0)
+	var now := current_time_precise if current_time_precise > 0.0 else float(current_time)
+	return clampf((now - float(planted_at)) / float(duration), 0.0, 1.0)
 
 func _draw_building(building_id: String, center: Vector2) -> void:
 	var sprite_col := int(BUILDING_SPRITE.get(building_id, 0))
 	var source := Rect2(float(sprite_col % 3) * 256.0, float(floori(float(sprite_col) / 3.0)) * 256.0, 256.0, 256.0)
 	var draw_size := Vector2(196, 210)
-	var bob := 0.0
+	var bob := sin(animation_time * 1.15 + float(sprite_col) * 0.8) * 1.1
 	var destination := Rect2(center + Vector2(-draw_size.x * 0.5, -draw_size.y + 38 + bob), draw_size)
 	var tint: Color = BUILDING_TINT.get(building_id, Color.WHITE)
 	draw_texture_rect_region(OBJECTS_ATLAS, destination, source, tint, false, true)
@@ -386,6 +440,8 @@ func _draw_world_ambience() -> void:
 	_draw_floating_pollen(animation_time)
 	_draw_birds(animation_time)
 	_draw_fire_embers(animation_time)
+	_draw_river_current(animation_time)
+	_draw_fluttering_petals(animation_time)
 	for i in range(9):
 		var phase := animation_time * 0.7 + float(i) * 0.77
 		var water_point := Vector2(1440.0 + sin(phase) * 28.0, 420.0 + float(i) * 38.0)
@@ -451,6 +507,31 @@ func _draw_floating_pollen(time: float) -> void:
 		var alpha := 0.18 + 0.18 * (0.5 + 0.5 * sin(time * 1.7 + float(i)))
 		draw_circle(Vector2(x, y), 1.5 + float(i % 3) * 0.4, Color(1.0, 0.89, 0.59, alpha))
 
+
+func _draw_river_current(time_value: float) -> void:
+	# Тонкие световые дорожки движутся вниз по водопаду и реке.
+	for i in range(15):
+		var phase := fposmod(time_value * 0.34 + float(i) * 0.071, 1.0)
+		var x := 1410.0 + sin(time_value * 0.62 + float(i) * 1.4) * (13.0 + float(i % 4) * 4.0)
+		var y := 205.0 + phase * 385.0
+		var length := 12.0 + float(i % 4) * 5.0
+		var alpha := 0.12 + 0.13 * (0.5 + 0.5 * sin(time_value * 2.1 + float(i)))
+		draw_line(Vector2(x, y), Vector2(x + sin(time_value + float(i)) * 3.0, y + length), Color(0.82, 0.96, 1.0, alpha), 1.2 + float(i % 2) * 0.6, true)
+		if i % 3 == 0:
+			draw_arc(Vector2(x + 7.0, y + length), 4.0 + phase * 2.0, 0.0, TAU, 12, Color(0.91, 1.0, 1.0, alpha * 0.75), 1.0, true)
+
+func _draw_fluttering_petals(time_value: float) -> void:
+	# Лепестки проходят над садом по ветру, не перекрывая игровые объекты.
+	for i in range(9):
+		var phase := fposmod(time_value * 0.075 + float(i) * 0.113, 1.0)
+		var x := 255.0 + float((i * 149) % 1030) + sin(time_value * 0.8 + float(i) * 2.0) * 17.0
+		var y := 240.0 + float((i * 97) % 510) - phase * 28.0
+		var rotation := sin(time_value * 1.8 + float(i)) * 0.7
+		var tint := Color("#f6d6c8") if i % 2 == 0 else Color("#e8c8ee")
+		tint.a = 0.25 + 0.16 * (0.5 + 0.5 * sin(time_value * 2.0 + float(i)))
+		var side := Vector2(cos(rotation), sin(rotation)) * 3.2
+		draw_line(Vector2(x, y) - side, Vector2(x, y) + side, tint, 1.6, true)
+
 func _draw_rotor(hub: Vector2, radius: float, rotation: float, blade_width: float, hub_radius: float, blade_color: Color, outline_color: Color) -> void:
 	for blade_index in range(4):
 		var angle := rotation + float(blade_index) * TAU / 4.0
@@ -505,9 +586,9 @@ func _draw_character_sprite(row: int, frame: int, ground: Vector2, cell_size: Ve
 
 func _draw_farm_characters() -> void:
 	# Each animated actor is a separate, selectable sprite with a stable ground anchor.
-	var farmer_ground := Vector2(950, 660)
-	var dog_ground := Vector2(1032, 684)
-	var cow_ground := Vector2(1200, 790)
+	var farmer_ground := Vector2(950 + sin(animation_time * 0.31) * 7.0, 660 + sin(animation_time * 1.8) * 1.4)
+	var dog_ground := Vector2(1032 + sin(animation_time * 0.52 + 0.8) * 11.0, 684 + absf(sin(animation_time * 2.2)) * 1.2)
+	var cow_ground := Vector2(1200, 790 + sin(animation_time * 1.35) * 1.2)
 	var hen_one_ground := Vector2(425, 704)
 	var hen_two_ground := Vector2(485, 692)
 

@@ -1,0 +1,41 @@
+# Reference art decomposition
+
+This document records the reusable assets extracted or reconstructed from the supplied Rust & Roots reference and how the game consumes them.
+
+## UI sprite atlas
+
+`assets/reference_ui_atlas.svg` is a 6-column × 3-row atlas. Every cell is 200 × 200 pixels and is designed to be used as an independent `AtlasTexture`.
+
+| Cell | Sprite ID | Runtime use |
+|---:|---|---|
+| 0 | coin | Coin counter |
+| 1 | wood | Timber counter |
+| 2 | gem | Premium currency counter |
+| 3 | mail | Mail action |
+| 4 | friends | Neighbour/social action |
+| 5 | settings | Settings action |
+| 6 | tasks | Quest rail |
+| 7 | map | Map rail |
+| 8 | trophy | Achievement rail |
+| 9 | build | Construction navigation |
+| 10 | inventory | Inventory navigation |
+| 11 | recipes | Recipes navigation |
+| 12 | market | Market navigation |
+| 13 | profile | Profile navigation |
+| 14 | camera_plus | Zoom in |
+| 15 | camera_minus | Zoom out |
+| 16 | camera_pan | Recenter camera |
+
+## Seed and crop sprites
+
+`assets/reference_seed_icons.svg` is a six-cell 120 × 128 atlas for carrot, tomato, cabbage, corn, pumpkin and beet. The seed picker uses these independent vegetable sprites. The growing plants in the world continue to use `assets/crops_growth.svg` and `assets/crops_extra.svg`, which contain the timed three-stage crop artwork.
+
+## Existing world and character art
+
+- `assets/farm_world.svg`: illustrated farm landscape used as the world base layer.
+- `assets/farm_buildings.svg`: six independent production-building sprites for placed buildings.
+- `assets/characters_atlas.svg`: animated farmer and animal frames.
+- `assets/farmer_portrait.svg`: profile portrait.
+- `assets/farm_ambient.gdshader`: foliage wind and water shimmer over the rendered farm canvas.
+
+The world base remains a painted environment layer; interactive beds, placed production buildings, animated characters, waterwheel, well, smoke, firelight, particles and crop growth are rendered or updated independently by `scripts/farm_art.gd`. Fully separating every house, fence, tree cluster, flower bed and waterfall fragment into individual editor-managed nodes remains a separate art-production task; this version does not pretend that the background illustration itself has been completely sliced into hundreds of pieces.

@@ -60,13 +60,43 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 	var toolbar_buttons: Dictionary = ui.get("toolbar_buttons", {})
-	for tab_id in ["Seeds", "Land", "Workshops", "Storage", "Market", "Profile"]:
+	for tab_id in ["Build", "Inventory", "Recipes", "Market", "Profile"]:
 		if not toolbar_buttons.has(tab_id):
 			push_error("SMOKE: reference navigation tab is missing: " + tab_id)
 			quit(1)
 			return
-	if str(ui.get("popup_kind", "")) != "Plot" or not bool(ui["popup_panel"].visible):
-		push_error("SMOKE: the selected garden-bed details panel was not visible at startup.")
+	var expected_toolbar_icons := {"Build": "build", "Inventory": "inventory", "Recipes": "recipes", "Market": "market", "Profile": "profile"}
+	var reference_ui_indexes: Dictionary = relaunched.get("REFERENCE_UI_ICON_INDEX")
+	for tab_id in expected_toolbar_icons.keys():
+		var nav_button: Button = toolbar_buttons[tab_id]
+		var nav_icon := nav_button.icon as AtlasTexture
+		var sprite_index := int(reference_ui_indexes[expected_toolbar_icons[tab_id]])
+		var expected_region := Vector2(float(sprite_index % 6) * 200.0, float(floori(float(sprite_index) / 6.0)) * 200.0)
+		if nav_icon == null or nav_icon.atlas.get_width() != 1200 or nav_icon.region.position != expected_region:
+			push_error("SMOKE: bottom navigation does not use the correct reference sprite: " + str(tab_id))
+			quit(1)
+			return
+	var side_buttons: Dictionary = ui.get("left_rail_buttons", {})
+	var top_buttons: Dictionary = ui.get("top_action_buttons", {})
+	var camera_buttons: Dictionary = ui.get("camera_buttons", {})
+	for entry in [
+		[side_buttons, "Quests", "tasks"], [side_buttons, "Map", "map"], [side_buttons, "Achievements", "trophy"],
+		[top_buttons, "Mail", "mail"], [top_buttons, "Neighbors", "friends"], [top_buttons, "Settings", "settings"],
+		[camera_buttons, "camera_plus", "camera_plus"], [camera_buttons, "camera_minus", "camera_minus"], [camera_buttons, "camera_pan", "camera_pan"]
+	]:
+		var button_collection: Dictionary = entry[0]
+		var action_id: String = str(entry[1])
+		var icon_id: String = str(entry[2])
+		var action_button: Button = button_collection.get(action_id)
+		var sprite_index := int(reference_ui_indexes[icon_id])
+		var expected_region := Vector2(float(sprite_index % 6) * 200.0, float(floori(float(sprite_index) / 6.0)) * 200.0)
+		var action_icon := action_button.icon as AtlasTexture if action_button != null else null
+		if action_icon == null or action_icon.region.position != expected_region:
+			push_error("SMOKE: an interactive reference UI control is missing its independent sprite: " + action_id)
+			quit(1)
+			return
+	if str(ui.get("popup_kind", "")) != "Seeds" or not bool(ui["popup_panel"].visible):
+		push_error("SMOKE: the seed catalog was not opened with the selected empty bed at startup.")
 		quit(1)
 		return
 
@@ -82,13 +112,28 @@ func _run_smoke() -> void:
 
 	var farm_texture := load("res://assets/farm_world.svg") as Texture2D
 	var crop_atlas := load("res://assets/crops_growth.svg") as Texture2D
+	var extra_crop_atlas := load("res://assets/crops_extra.svg") as Texture2D
+	var reference_ui_atlas := load("res://assets/reference_ui_atlas.svg") as Texture2D
+	var reference_seed_atlas := load("res://assets/reference_seed_icons.svg") as Texture2D
 	var buildings_atlas := load("res://assets/farm_buildings.svg") as Texture2D
 	if farm_texture == null or farm_texture.get_width() != 1600 or farm_texture.get_height() != 900:
 		push_error("SMOKE: the full isometric farm landscape did not load at 1600x900.")
 		quit(1)
 		return
 	if crop_atlas == null or crop_atlas.get_width() != 1152 or crop_atlas.get_height() != 288:
-		push_error("SMOKE: the 12-species / 3-stage crop atlas has the wrong dimensions.")
+		push_error("SMOKE: the original crop atlas has the wrong dimensions.")
+		quit(1)
+		return
+	if extra_crop_atlas == null or extra_crop_atlas.get_width() != 192 or extra_crop_atlas.get_height() != 288:
+		push_error("SMOKE: the cabbage and beet three-stage crop atlas did not load.")
+		quit(1)
+		return
+	if reference_ui_atlas == null or reference_ui_atlas.get_width() != 1200 or reference_ui_atlas.get_height() != 600:
+		push_error("SMOKE: the reference UI icon atlas did not load at 1200x600.")
+		quit(1)
+		return
+	if reference_seed_atlas == null or reference_seed_atlas.get_width() != 720 or reference_seed_atlas.get_height() != 128:
+		push_error("SMOKE: the six reference seed sprites did not load at 720x128.")
 		quit(1)
 		return
 	if buildings_atlas == null or buildings_atlas.get_width() != 768 or buildings_atlas.get_height() != 512:
@@ -103,17 +148,29 @@ func _run_smoke() -> void:
 	await process_frame
 	ui = relaunched.get("ui")
 	var all_seed_buttons: Dictionary = ui.get("seed_card_buttons", {})
-	if all_seed_buttons.size() != 12:
-		push_error("SMOKE: expanding the seed picker did not show all twelve crops.")
+	if all_seed_buttons.size() != 14:
+		push_error("SMOKE: expanding the seed picker did not show all fourteen crops.")
 		quit(1)
 		return
-	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot"]:
+	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot", "Cabbage", "Beet"]:
 		var seed_button: Button = all_seed_buttons[crop_id]
 		var seed_image: TextureRect = seed_button.get_parent().get_child(0) as TextureRect
 		var sprite_texture := seed_image.texture as AtlasTexture
-		var expected_sprite := int(relaunched.call("_crop_sprite_index", crop_id))
-		if sprite_texture == null or int(sprite_texture.region.position.x / 96.0) != expected_sprite or int(sprite_texture.region.position.y / 96.0) != 2:
-			push_error("SMOKE: incorrect crop image or mature-stage region for " + crop_id)
+		var seed_icon_indexes: Dictionary = relaunched.get("REFERENCE_SEED_ICON_INDEX")
+		var expected_atlas_width := 0
+		var expected_x := 0.0
+		var expected_y := 0.0
+		if seed_icon_indexes.has(crop_id):
+			expected_atlas_width = 720
+			expected_x = float(seed_icon_indexes[crop_id]) * 120.0
+			expected_y = 0.0
+		else:
+			var expected_sprite := int(relaunched.call("_crop_sprite_index", crop_id))
+			expected_x = float(expected_sprite if expected_sprite < 12 else expected_sprite - 12) * 96.0
+			expected_y = 192.0
+			expected_atlas_width = 1152 if expected_sprite < 12 else 192
+		if sprite_texture == null or sprite_texture.atlas.get_width() != expected_atlas_width or sprite_texture.region.position != Vector2(expected_x, expected_y):
+			push_error("SMOKE: incorrect reference crop icon or growth atlas region for " + crop_id)
 			quit(1)
 			return
 	ui = relaunched.get("ui")
@@ -121,6 +178,12 @@ func _run_smoke() -> void:
 	relaunched.set("ui", ui)
 
 	var farm: Control = ui.get("farm_art")
+	var background_layer := farm.get("background_layer") as TextureRect
+	var ambience_material := background_layer.material as ShaderMaterial if background_layer != null else null
+	if background_layer == null or ambience_material == null or ambience_material.shader == null:
+		push_error("SMOKE: the farm background does not have its live foliage/water ambience shader.")
+		quit(1)
+		return
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
 	var character_atlas := load("res://assets/characters_atlas.svg") as Texture2D
@@ -134,16 +197,32 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 	var crop_sprite_indexes: Array[int] = []
-	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot"]:
+	for crop_id in ["Turnip", "Carrot", "Potato", "Wheat", "Tomato", "Corn", "Pumpkin", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot", "Cabbage", "Beet"]:
 		crop_sprite_indexes.append(int(relaunched.call("_crop_sprite_index", crop_id)))
 	crop_sprite_indexes.sort()
-	for sprite_index in range(12):
+	for sprite_index in range(14):
 		if crop_sprite_indexes[sprite_index] != sprite_index:
-			push_error("SMOKE: seed catalog does not map each crop to a unique illustration.")
+			push_error("SMOKE: seed catalog does not map each of the fourteen crops to a unique illustration.")
 			quit(1)
 			return
 	if int(farm.call("character_frame_at", 0.0, 1.2)) != 0 or int(farm.call("character_frame_at", 1.0, 1.2)) != 1 or int(farm.call("character_frame_at", 3.0, 1.2)) != 3:
 		push_error("SMOKE: the farmer/animal sprite animation cycle is not advancing through its frames.")
+		quit(1)
+		return
+	var first_six_sprite_indexes := [1, 4, 12, 5, 6, 13]
+	var seed_grid: GridContainer = all_seed_buttons["Carrot"].get_parent().get_parent().get_parent() as GridContainer
+	for seed_index in range(first_six_sprite_indexes.size()):
+		var seed_card: PanelContainer = seed_grid.get_child(seed_index) as PanelContainer
+		var seed_image: TextureRect = seed_card.get_child(0).get_child(0) as TextureRect
+		var displayed_seed: AtlasTexture = seed_image.texture as AtlasTexture
+		var atlas_index := int(displayed_seed.region.position.x / 96.0)
+		var mapped_index := atlas_index if displayed_seed.atlas.get_width() == 1152 else atlas_index + 12
+		if mapped_index != first_six_sprite_indexes[seed_index]:
+			push_error("SMOKE: the first six seed cards do not follow the reference order.")
+			quit(1)
+			return
+	if absf(float(farm.call("crop_stage_transition", 0.34, 0)) - 0.5) > 0.01 or absf(float(farm.call("crop_stage_transition", 0.72, 1)) - 0.5) > 0.01:
+		push_error("SMOKE: crop growth stage transitions are not smoothly interpolated.")
 		quit(1)
 		return
 	# The well, orchard tree and waterwheel shown in the reference are not
@@ -274,11 +353,21 @@ func _run_smoke() -> void:
 	var crop_indices: Dictionary = {}
 	for crop_id in relaunched.get("CROPS").keys():
 		var sprite_index := int(relaunched.call("_crop_sprite_index", str(crop_id)))
-		if sprite_index < 0 or sprite_index >= 12 or crop_indices.has(sprite_index):
-			push_error("SMOKE: crop artwork atlas indices are not unique for all twelve crops.")
+		if sprite_index < 0 or sprite_index >= 14 or crop_indices.has(sprite_index):
+			push_error("SMOKE: crop artwork atlas indices are not unique for all fourteen crops.")
 			quit(1)
 			return
 		crop_indices[sprite_index] = str(crop_id)
+	var cabbage_preview := relaunched.call("_make_crop_preview", "Cabbage", 2) as AtlasTexture
+	var beet_preview := relaunched.call("_make_crop_preview", "Beet", 2) as AtlasTexture
+	if cabbage_preview == null or cabbage_preview.atlas.get_width() != 192 or cabbage_preview.region.position != Vector2(0, 192):
+		push_error("SMOKE: cabbage did not resolve to the correct extension atlas stage.")
+		quit(1)
+		return
+	if beet_preview == null or beet_preview.atlas.get_width() != 192 or beet_preview.region.position != Vector2(96, 192):
+		push_error("SMOKE: beet did not resolve to the correct extension atlas stage.")
+		quit(1)
+		return
 	var plots: Array = relaunched.get("plots")
 	var first_plot: Dictionary = plots[0]
 	if str(first_plot.get("crop", "")) != "":
@@ -294,8 +383,8 @@ func _run_smoke() -> void:
 		return
 	var seed_preview: TextureRect = ui.get("plot_crop_preview")
 	var seed_atlas: AtlasTexture = seed_preview.texture as AtlasTexture
-	if seed_atlas == null or seed_atlas.region.position != Vector2(96, 192):
-		push_error("SMOKE: the selected carrot did not use its own mature crop illustration.")
+	if seed_atlas == null or seed_atlas.atlas.get_width() != 720 or seed_atlas.region.position != Vector2(0, 0):
+		push_error("SMOKE: the selected carrot did not use its separate reference seed sprite.")
 		quit(1)
 		return
 	plot_plant_button.emit_signal("pressed")
@@ -516,6 +605,44 @@ func _run_smoke() -> void:
 		push_error("SMOKE: completing a task did not award its reward.")
 		quit(1)
 		return
+
+	# Новые культуры включены в производственную цепочку, а не являются только декором.
+	relaunched.call("_begin_building_placement", "Preserves")
+	var preserves_cell: Vector2i = relaunched.call("_find_free_cell_in_area", "Meadow")
+	if preserves_cell == Vector2i(-1, -1):
+		push_error("SMOKE: no free tile was available for the preserving workshop.")
+		quit(1)
+		return
+	relaunched.call("_on_cell_pressed", preserves_cell, "Meadow")
+	var preserved_stock: Dictionary = relaunched.get("inventory")
+	preserved_stock["Cabbage"] = 2
+	preserved_stock["Beet"] = 2
+	preserved_stock["Carrot"] = 2
+	relaunched.set("inventory", preserved_stock)
+	relaunched.call("_start_production", "Preserves", "CabbagePickles")
+	var preserves_buildings: Dictionary = relaunched.get("buildings")
+	var preserves_state: Dictionary = preserves_buildings["Preserves"]
+	preserves_state["ready_at"] = now - 1
+	preserves_buildings["Preserves"] = preserves_state
+	relaunched.set("buildings", preserves_buildings)
+	relaunched.call("_claim_product", "Preserves")
+	preserved_stock = relaunched.get("inventory")
+	if int(preserved_stock.get("CabbagePickles", 0)) != 1:
+		push_error("SMOKE: cabbage did not flow through the preserving recipe.")
+		quit(1)
+		return
+	relaunched.call("_start_production", "Preserves", "BeetPickles")
+	preserves_buildings = relaunched.get("buildings")
+	preserves_state = preserves_buildings["Preserves"]
+	preserves_state["ready_at"] = now - 1
+	preserves_buildings["Preserves"] = preserves_state
+	relaunched.set("buildings", preserves_buildings)
+	relaunched.call("_claim_product", "Preserves")
+	preserved_stock = relaunched.get("inventory")
+	if int(preserved_stock.get("BeetPickles", 0)) != 1:
+		push_error("SMOKE: beet did not flow through the preserving recipe.")
+		quit(1)
+		return
 	# Resource plus buttons, exchanges and premium acceleration are functional.
 	relaunched.set("gems", 10)
 	plots = relaunched.get("plots")
@@ -562,5 +689,5 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
-	print("SMOKE: profile lifecycle, offline growth, contextual seed confirmation, full-map landmarks, manual placement, building recipes, animal products, orchard, waterwheel, quests, mail, neighbours, settings, storage and sales passed.")
+	print("SMOKE: profiles, fourteen crop sprites and growth stages, seed picker, production recipes, landmarks, animals, construction, economy, save system and UI passed.")
 	quit(0)
