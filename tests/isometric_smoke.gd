@@ -153,6 +153,22 @@ func _run_smoke() -> void:
 		push_error("SMOKE: the farmer/animal sprite animation cycle is not advancing through its frames.")
 		quit(1)
 		return
+	var first_six_sprite_indexes := [1, 4, 12, 5, 6, 13]
+	var seed_grid: GridContainer = all_seed_buttons["Carrot"].get_parent().get_parent().get_parent() as GridContainer
+	for seed_index in range(first_six_sprite_indexes.size()):
+		var seed_card: PanelContainer = seed_grid.get_child(seed_index) as PanelContainer
+		var seed_image: TextureRect = seed_card.get_child(0).get_child(0) as TextureRect
+		var displayed_seed: AtlasTexture = seed_image.texture as AtlasTexture
+		var atlas_index := int(displayed_seed.region.position.x / 96.0)
+		var mapped_index := atlas_index if displayed_seed.atlas.get_width() == 1152 else atlas_index + 12
+		if mapped_index != first_six_sprite_indexes[seed_index]:
+			push_error("SMOKE: the first six seed cards do not follow the reference order.")
+			quit(1)
+			return
+	if absf(float(farm.call("crop_stage_transition", 0.34, 0)) - 0.5) > 0.01 or absf(float(farm.call("crop_stage_transition", 0.72, 1)) - 0.5) > 0.01:
+		push_error("SMOKE: crop growth stage transitions are not smoothly interpolated.")
+		quit(1)
+		return
 	# The well, orchard tree and waterwheel shown in the reference are not
 	# decorative: their world hitboxes must open the corresponding actions.
 	var tapped_entities: Array[String] = []
@@ -531,6 +547,44 @@ func _run_smoke() -> void:
 	relaunched.call("_claim_task", "plant_three")
 	if not relaunched.get("claimed_tasks").has("plant_three"):
 		push_error("SMOKE: completing a task did not award its reward.")
+		quit(1)
+		return
+
+	# Новые культуры включены в производственную цепочку, а не являются только декором.
+	relaunched.call("_begin_building_placement", "Preserves")
+	var preserves_cell: Vector2i = relaunched.call("_find_free_cell_in_area", "Meadow")
+	if preserves_cell == Vector2i(-1, -1):
+		push_error("SMOKE: no free tile was available for the preserving workshop.")
+		quit(1)
+		return
+	relaunched.call("_on_cell_pressed", preserves_cell, "Meadow")
+	var preserved_stock: Dictionary = relaunched.get("inventory")
+	preserved_stock["Cabbage"] = 2
+	preserved_stock["Beet"] = 2
+	preserved_stock["Carrot"] = 2
+	relaunched.set("inventory", preserved_stock)
+	relaunched.call("_start_production", "Preserves", "CabbagePickles")
+	var preserves_buildings: Dictionary = relaunched.get("buildings")
+	var preserves_state: Dictionary = preserves_buildings["Preserves"]
+	preserves_state["ready_at"] = now - 1
+	preserves_buildings["Preserves"] = preserves_state
+	relaunched.set("buildings", preserves_buildings)
+	relaunched.call("_claim_product", "Preserves")
+	preserved_stock = relaunched.get("inventory")
+	if int(preserved_stock.get("CabbagePickles", 0)) != 1:
+		push_error("SMOKE: cabbage did not flow through the preserving recipe.")
+		quit(1)
+		return
+	relaunched.call("_start_production", "Preserves", "BeetPickles")
+	preserves_buildings = relaunched.get("buildings")
+	preserves_state = preserves_buildings["Preserves"]
+	preserves_state["ready_at"] = now - 1
+	preserves_buildings["Preserves"] = preserves_state
+	relaunched.set("buildings", preserves_buildings)
+	relaunched.call("_claim_product", "Preserves")
+	preserved_stock = relaunched.get("inventory")
+	if int(preserved_stock.get("BeetPickles", 0)) != 1:
+		push_error("SMOKE: beet did not flow through the preserving recipe.")
 		quit(1)
 		return
 	# Resource plus buttons, exchanges and premium acceleration are functional.
