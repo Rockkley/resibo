@@ -194,10 +194,9 @@ func _run_smoke() -> void:
 	relaunched.set("ui", ui)
 
 	var farm: Control = ui.get("farm_art")
-	var background_layer := farm.get("background_layer") as TextureRect
-	var ambience_material := background_layer.material as ShaderMaterial if background_layer != null else null
-	if background_layer == null or ambience_material == null or ambience_material.shader == null:
-		push_error("SMOKE: the farm background does not have its live foliage/water ambience shader.")
+	var ambience_material := farm.material as ShaderMaterial
+	if ambience_material == null or ambience_material.shader == null:
+		push_error("SMOKE: the farm canvas does not have its live foliage/water ambience shader.")
 		quit(1)
 		return
 	farm.call("zoom_by", 1.12)
