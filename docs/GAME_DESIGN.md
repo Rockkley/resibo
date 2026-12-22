@@ -25,3 +25,8 @@ The farm illustration is a single cached landscape layer. Interactive beds and w
 
 ## Validation
 CI starts the main scene and tests profile isolation/resume, explicit logout, offline crop time, popup windows, zoom, land-point unlocking, manual bed/building placement, seed preview/confirmation, crop harvest, multiple recipes per workshop, production, storage and sales. It also loads the character atlas and verifies that its idle animation advances through four frames. It also verifies that the orchard tree, stone well and waterwheel receive taps at their visible world positions before exporting Android.
+
+
+## 0.15.0 reference sprite pass
+
+The HUD uses individual SVG icon sprites for resource counters, mail, neighbours, settings, quests, map, achievements, construction, inventory, recipes, market, profile and camera controls. The seed picker uses six independently illustrated vegetable sprites from a dedicated atlas. The farm canvas applies a foliage/water shader so the landscape has continuous ambient movement in addition to the individual timed crop stages and animated world objects.
