@@ -924,7 +924,10 @@ func _open_popup(kind: String) -> void:
 			_build_resource_shop_panel(content)
 
 	var panel: PanelContainer = ui["popup_panel"]
-	_skin_panel(panel, Color("#846044"), Color("#edc77d")) if kind == "Seeds" else _skin_panel(panel, Color("#57402d"), Color("#e2c47e"))
+	if kind == "Seeds":
+		_skin_panel(panel, Color("#846044"), Color("#edc77d"))
+	else:
+		_skin_panel(panel, Color("#57402d"), Color("#e2c47e"))
 	panel.scale = Vector2(0.96, 0.96)
 	panel.modulate.a = 0.0
 	panel.pivot_offset = panel.size * 0.5
