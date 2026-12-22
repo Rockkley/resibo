@@ -28,3 +28,12 @@
 - Kept tree positioning in world coordinates and applied the active camera transform and zoom to every sprite.
 - Added smoke checks for the extracted asset, all eight instances and the absence of baked-in tree placements.
 - Android version: 0.16.0 (version code 18).
+
+## 0.17.0 — Independent flora and lanterns
+
+- Extracted twelve white flower props, five grass tufts and four wooden lanterns into standalone SVG resources.
+- Removed their baked instances and unused source definitions from the static farm background.
+- Added world-space instance data for independent placement and subtle per-instance wind sway.
+- Added gentle animated light halos and flicker to the four lanterns after the daylight overlay.
+- Extended smoke tests to verify all prop textures, instance counts and the absence of baked-in decorative placements.
+- Android version: 0.17.0 (version code 19).
