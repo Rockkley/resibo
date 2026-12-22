@@ -111,6 +111,8 @@ func _run_smoke() -> void:
 			return
 
 	var farm_texture := load("res://assets/farm_world.svg") as Texture2D
+	var oak_tree_texture := load("res://assets/tree_oak.svg") as Texture2D
+	var farm_art_script := load("res://scripts/farm_art.gd")
 	var crop_atlas := load("res://assets/crops_growth.svg") as Texture2D
 	var extra_crop_atlas := load("res://assets/crops_extra.svg") as Texture2D
 	var reference_ui_atlas := load("res://assets/reference_ui_atlas.svg") as Texture2D
@@ -118,6 +120,20 @@ func _run_smoke() -> void:
 	var buildings_atlas := load("res://assets/farm_buildings.svg") as Texture2D
 	if farm_texture == null or farm_texture.get_width() != 1600 or farm_texture.get_height() != 900:
 		push_error("SMOKE: the full isometric farm landscape did not load at 1600x900.")
+		quit(1)
+		return
+	if oak_tree_texture == null or oak_tree_texture.get_width() != 240 or oak_tree_texture.get_height() != 260:
+		push_error("SMOKE: the independently extracted oak sprite did not load at 240x260.")
+		quit(1)
+		return
+	var tree_instances: Array = farm_art_script.get_script_constant_map().get("OAK_TREE_INSTANCES", [])
+	if tree_instances.size() != 8:
+		push_error("SMOKE: the farm does not render all eight independent oak instances.")
+		quit(1)
+		return
+	var world_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
+	if world_source.contains('href="#tree"'):
+		push_error("SMOKE: tree instances are still baked into the background illustration.")
 		quit(1)
 		return
 	if crop_atlas == null or crop_atlas.get_width() != 1152 or crop_atlas.get_height() != 288:
