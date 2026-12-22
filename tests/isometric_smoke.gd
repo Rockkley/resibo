@@ -112,6 +112,7 @@ func _run_smoke() -> void:
 
 	var farm_texture := load("res://assets/farm_world.svg") as Texture2D
 	var oak_tree_texture := load("res://assets/tree_oak.svg") as Texture2D
+	var fence_texture := load("res://assets/fence_wood.svg") as Texture2D
 	var farm_art_script := load("res://scripts/farm_art.gd")
 	var crop_atlas := load("res://assets/crops_growth.svg") as Texture2D
 	var extra_crop_atlas := load("res://assets/crops_extra.svg") as Texture2D
@@ -131,9 +132,18 @@ func _run_smoke() -> void:
 		push_error("SMOKE: the farm does not render all eight independent oak instances.")
 		quit(1)
 		return
+	if fence_texture == null or fence_texture.get_width() != 172 or fence_texture.get_height() != 100:
+		push_error("SMOKE: the independently extracted wooden fence sprite did not load.")
+		quit(1)
+		return
+	var fence_instances: Array = farm_art_script.get_script_constant_map().get("WOOD_FENCE_INSTANCES", [])
+	if fence_instances.size() != 8:
+		push_error("SMOKE: the farm does not render all eight independent fence segments.")
+		quit(1)
+		return
 	var world_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
-	if world_source.contains('href="#tree"'):
-		push_error("SMOKE: tree instances are still baked into the background illustration.")
+	if world_source.contains('href="#tree"') or world_source.contains('href="#fence"'):
+		push_error("SMOKE: trees or fence segments are still baked into the background illustration.")
 		quit(1)
 		return
 	if crop_atlas == null or crop_atlas.get_width() != 1152 or crop_atlas.get_height() != 288:
