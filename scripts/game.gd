@@ -29,6 +29,14 @@ const TASKS := [
 const PROFILE_INDEX_PATH := "user://profiles.json"
 const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
 const EXTRA_CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_extra.svg")
+const REFERENCE_UI_ATLAS: Texture2D = preload("res://assets/reference_ui_atlas.svg")
+const REFERENCE_SEED_ATLAS: Texture2D = preload("res://assets/reference_seed_icons.svg")
+const REFERENCE_UI_ICON_INDEX := {
+	"coin": 0, "wood": 1, "gem": 2, "mail": 3, "friends": 4, "settings": 5,
+	"tasks": 6, "map": 7, "trophy": 8, "build": 9, "inventory": 10, "recipes": 11,
+	"market": 12, "profile": 13, "camera_plus": 14, "camera_minus": 15, "camera_pan": 16
+}
+const REFERENCE_SEED_ICON_INDEX := {"Carrot": 0, "Tomato": 1, "Cabbage": 2, "Corn": 3, "Pumpkin": 4, "Beet": 5}
 const FARMER_AVATAR: Texture2D = preload("res://assets/farmer_portrait.svg")
 const CROP_SPRITE_INDEX := {
 	"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
@@ -139,6 +147,8 @@ const CHAPTERS := [
 ]
 
 var profile_name := ""
+var reference_ui_atlas: Texture2D
+var reference_seed_atlas: Texture2D
 var coins := 120
 var wood := 142
 var gems := 12
@@ -174,6 +184,8 @@ var last_tree_harvest_at := 0
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	reference_ui_atlas = REFERENCE_UI_ATLAS
+	reference_seed_atlas = REFERENCE_SEED_ATLAS
 	_load_profile_catalog()
 	if active_profile_id != "":
 		_start_profile(active_profile_id)
@@ -676,9 +688,9 @@ func _build_ui() -> void:
 	for stat in [
 		{"key": "level", "caption": "УР. " + str(level)},
 		{"key": "xp", "caption": "XP " + str(xp) + "/" + str(_xp_to_next())},
-		{"key": "coins", "caption": "● " + str(coins)},
-		{"key": "wood", "caption": "▰ " + str(wood)},
-		{"key": "gems", "caption": "◆ " + str(gems)},
+		{"key": "coins", "caption": str(coins), "icon": "coin"},
+		{"key": "wood", "caption": str(wood), "icon": "wood"},
+		{"key": "gems", "caption": str(gems), "icon": "gem"},
 		{"key": "land", "caption": "✦ " + str(estate_points)}
 	]:
 		var chip := PanelContainer.new()
@@ -693,7 +705,18 @@ func _build_ui() -> void:
 		chip_style.content_margin_bottom = 3
 		chip.add_theme_stylebox_override("panel", chip_style)
 		stats.add_child(chip)
-		var chip_label := _label(chip, str(stat["caption"]), 10)
+		var chip_row := HBoxContainer.new()
+		chip_row.add_theme_constant_override("separation", 4)
+		chip.add_child(chip_row)
+		if stat.has("icon"):
+			var resource_icon := TextureRect.new()
+			resource_icon.texture = _reference_ui_icon(str(stat["icon"]))
+			resource_icon.custom_minimum_size = Vector2(21, 21)
+			resource_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			resource_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			resource_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			chip_row.add_child(resource_icon)
+		var chip_label := _label(chip_row, str(stat["caption"]), 10)
 		chip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		chip_label.add_theme_color_override("font_color", Color("#f7e7ca"))
@@ -707,13 +730,13 @@ func _build_ui() -> void:
 	top_actions.add_theme_constant_override("separation", 4)
 	header_row.add_child(top_actions)
 	for action in [
-		{"caption": "✉", "popup": "Mail"},
-		{"caption": "♟♟", "popup": "Neighbors"},
-		{"caption": "⚙", "popup": "Settings"}
+		{"icon": "mail", "popup": "Mail"},
+		{"icon": "friends", "popup": "Neighbors"},
+		{"icon": "settings", "popup": "Settings"}
 	]:
-		var action_button := _button(top_actions, str(action["caption"]), _open_popup.bind(str(action["popup"])))
+		var action_button := _button(top_actions, "", _open_popup.bind(str(action["popup"])))
+		_set_button_icon(action_button, str(action["icon"]))
 		action_button.custom_minimum_size = Vector2(42, 40)
-		action_button.add_theme_font_size_override("font_size", 16)
 
 	# Left rail from the reference: tasks, map and achievements.
 	var left_rail := PanelContainer.new()
@@ -729,13 +752,15 @@ func _build_ui() -> void:
 	left_stack.add_theme_constant_override("separation", 7)
 	left_rail.add_child(left_stack)
 	for action in [
-		{"caption": "▤\nЗАДАНИЯ", "popup": "Quests"},
-		{"caption": "⌖\nКАРТА", "popup": "Map"},
-		{"caption": "★\nНАГРАДЫ", "popup": "Achievements"}
+		{"icon": "tasks", "caption": "ЗАДАНИЯ", "popup": "Quests"},
+		{"icon": "map", "caption": "КАРТА", "popup": "Map"},
+		{"icon": "trophy", "caption": "ДОСТИЖЕНИЯ", "popup": "Achievements"}
 	]:
 		var action_button := _button(left_stack, str(action["caption"]), _open_popup.bind(str(action["popup"])))
-		action_button.custom_minimum_size = Vector2(62, 62)
-		action_button.add_theme_font_size_override("font_size", 10)
+		_set_button_icon(action_button, str(action["icon"]))
+		action_button.custom_minimum_size = Vector2(62, 74)
+		action_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		action_button.add_theme_font_size_override("font_size", 9)
 
 	# Bottom wood-and-leather action bar.
 	var toolbar := PanelContainer.new()
@@ -753,16 +778,18 @@ func _build_ui() -> void:
 	toolbar.add_child(toolbar_row)
 	ui["toolbar_buttons"] = {}
 	for item in [
-		{"id": "Build", "caption": "⚒\nСТРОИТЬ", "popup": "Build"},
-		{"id": "Inventory", "caption": "▣\nИНВЕНТАРЬ", "popup": "Склад"},
-		{"id": "Recipes", "caption": "▤\nРЕЦЕПТЫ", "popup": "Recipes"},
-		{"id": "Market", "caption": "▧\nРЫНОК", "popup": "Рынок"},
-		{"id": "Profile", "caption": "♟\nПРОФИЛЬ", "popup": "Profile"}
+		{"id": "Build", "caption": "СТРОИТЬ", "icon": "build", "popup": "Build"},
+		{"id": "Inventory", "caption": "ИНВЕНТАРЬ", "icon": "inventory", "popup": "Склад"},
+		{"id": "Recipes", "caption": "РЕЦЕПТЫ", "icon": "recipes", "popup": "Recipes"},
+		{"id": "Market", "caption": "РЫНОК", "icon": "market", "popup": "Рынок"},
+		{"id": "Profile", "caption": "ПРОФИЛЬ", "icon": "profile", "popup": "Profile"}
 	]:
 		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
+		_set_button_icon(nav_button, str(item["icon"]))
+		nav_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nav_button.custom_minimum_size.y = 49
-		nav_button.add_theme_font_size_override("font_size", 10)
+		nav_button.custom_minimum_size.y = 57
+		nav_button.add_theme_font_size_override("font_size", 9)
 		ui["toolbar_buttons"][str(item["id"])] = nav_button
 
 	var camera_controls := VBoxContainer.new()
@@ -775,13 +802,13 @@ func _build_ui() -> void:
 	camera_controls.add_theme_constant_override("separation", 5)
 	add_child(camera_controls)
 	for item in [
-		{"caption": "+", "action": func(): ui["farm_art"].zoom_by(1.12)},
-		{"caption": "−", "action": func(): ui["farm_art"].zoom_by(0.89)},
-		{"caption": "⌖", "action": func(): ui["farm_art"].center_camera()}
+		{"icon": "camera_plus", "action": func(): ui["farm_art"].zoom_by(1.12)},
+		{"icon": "camera_minus", "action": func(): ui["farm_art"].zoom_by(0.89)},
+		{"icon": "camera_pan", "action": func(): ui["farm_art"].center_camera()}
 	]:
-		var camera_button := _button(camera_controls, str(item["caption"]), item["action"])
+		var camera_button := _button(camera_controls, "", item["action"])
+		_set_button_icon(camera_button, str(item["icon"]))
 		camera_button.custom_minimum_size = Vector2(42, 38)
-		camera_button.add_theme_font_size_override("font_size", 17)
 
 	ui["cancel_placement"] = _button(self, "ОТМЕНИТЬ РАЗМЕЩЕНИЕ", _cancel_placement)
 	ui["cancel_placement"].set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -1282,6 +1309,38 @@ func _label(parent: Node, value: String, font_size: int) -> Label:
 	parent.add_child(label)
 	return label
 
+func _reference_ui_icon(icon_id: String) -> AtlasTexture:
+	var index := int(REFERENCE_UI_ICON_INDEX.get(icon_id, -1))
+	var texture := AtlasTexture.new()
+	texture.atlas = REFERENCE_UI_ATLAS
+	if index < 0:
+		texture.region = Rect2(0, 0, 1, 1)
+	else:
+		texture.region = Rect2(float(index % 6) * 200.0, float(floori(float(index) / 6.0)) * 200.0, 200.0, 200.0)
+	return texture
+
+func _reference_seed_icon(crop_id: String) -> AtlasTexture:
+	var index := int(REFERENCE_SEED_ICON_INDEX.get(crop_id, -1))
+	var texture := AtlasTexture.new()
+	texture.atlas = REFERENCE_SEED_ATLAS
+	if index < 0:
+		texture.region = Rect2(0, 0, 1, 1)
+	else:
+		texture.region = Rect2(float(index) * 120.0, 0.0, 120.0, 128.0)
+	return texture
+
+func _seed_icon_texture(crop_id: String) -> Texture2D:
+	if REFERENCE_SEED_ICON_INDEX.has(crop_id):
+		return _reference_seed_icon(crop_id)
+	return _make_crop_preview(crop_id, 2)
+
+func _set_button_icon(button: Button, icon_id: String) -> void:
+	button.icon = _reference_ui_icon(icon_id)
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	button.add_theme_constant_override("h_separation", 2)
+
 func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
@@ -1729,9 +1788,9 @@ func _refresh_header() -> void:
 		var labels: Dictionary = ui["stat_labels"]
 		labels["level"].text = "УР. " + str(level)
 		labels["xp"].text = "XP " + str(xp) + "/" + str(threshold)
-		labels["coins"].text = "● " + str(coins)
-		labels["wood"].text = "▰ " + str(wood)
-		labels["gems"].text = "◆ " + str(gems)
+		labels["coins"].text = str(coins)
+		labels["wood"].text = str(wood)
+		labels["gems"].text = str(gems)
 		labels["land"].text = "ЗЕМЛЯ " + str(estate_points)
 	if ui.has("profile_button"):
 		ui["profile_button"].text = profile_name + "  ✎" if profile_name != "" else "Профиль фермера"
@@ -1792,7 +1851,7 @@ func _refresh_plot_panel() -> void:
 	if crop_id == "":
 		var seed: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
 		var can_plant := int(seed["level"]) <= level and coins >= int(seed["seed"])
-		ui["plot_crop_preview"].texture = _make_crop_preview(selected_crop, 2)
+		ui["plot_crop_preview"].texture = _seed_icon_texture(selected_crop)
 		ui["plot_growth_bar"].visible = false
 		ui["plot_detail_info"].text = "Грядка готова к посадке.\n\nВыбрано: " + _crop_name(selected_crop) + "\nРост: " + _format_time(int(seed["seconds"])) + "\nОпыт за сбор: +" + str(CROP_XP.get(selected_crop, 1)) + " XP\nПродажа: " + str(seed["sell"]) + " монет\nСемена: " + str(seed["seed"]) + " монет."
 		ui["plot_detail_action"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
@@ -1877,10 +1936,10 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		var card_body := VBoxContainer.new()
 		card_body.add_theme_constant_override("separation", 2)
 		card.add_child(card_body)
-		var atlas_texture := _make_crop_preview(crop_id, 2)
+		var atlas_texture := _seed_icon_texture(crop_id)
 		var image := TextureRect.new()
 		image.texture = atlas_texture
-		image.custom_minimum_size = Vector2(62, 54)
+		image.custom_minimum_size = Vector2(68, 58)
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1942,7 +2001,7 @@ func _refresh_seed_selection() -> void:
 	if not ui.has("seed_preview_info"):
 		return
 	var crop: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
-	ui["seed_preview_image"].texture = _make_crop_preview(selected_crop, 2)
+	ui["seed_preview_image"].texture = _seed_icon_texture(selected_crop)
 	ui["seed_preview_info"].text = _crop_name(selected_crop) + "\n\nРост: " + _format_time(int(crop["seconds"])) + "\nОпыт: +" + str(CROP_XP.get(selected_crop, 1)) + " XP\nПродажа: " + str(crop["sell"]) + " монет\nСемена: " + str(crop["seed"]) + " монет."
 	ui["seed_plant_button"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
 	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
