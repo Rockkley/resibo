@@ -232,9 +232,6 @@
 </g>
 <!-- timber fencing around outer field -->
 <g opacity=".96">
- <use href="#fence" transform="translate(350 710) rotate(28)"/><use href="#fence" transform="translate(440 755) rotate(28)"/><use href="#fence" transform="translate(530 800) rotate(28)"/>
- <use href="#fence" transform="translate(1010 748) rotate(-28)"/><use href="#fence" transform="translate(1100 700) rotate(-28)"/><use href="#fence" transform="translate(1190 650) rotate(-28)"/>
- <use href="#fence" transform="translate(1390 570) rotate(28)"/><use href="#fence" transform="translate(1470 615) rotate(28)"/>
 </g>
 <!-- warm lanterns along the lane -->
 <g filter="url(#softGlow)" opacity=".25"><circle cx="350" cy="423" r="34" fill="#ffc86a"/><circle cx="700" cy="364" r="34" fill="#ffc86a"/><circle cx="1115" cy="470" r="34" fill="#ffc86a"/><circle cx="1320" cy="610" r="34" fill="#ffc86a"/></g>
