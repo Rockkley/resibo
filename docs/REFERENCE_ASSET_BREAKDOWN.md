@@ -64,3 +64,8 @@ Wooden fence segments were also extracted into `assets/fence_wood.svg`. Eight se
 - `assets/stone_bridge.svg`: the original lower-stream stone bridge, extracted as a 260 × 140 world sprite without changing its vector geometry or palette.
 - `_draw_decomposed_bridge()` renders the bridge at its original world-space offset (1120, 690), after the base landscape and daylight layer.
 - The bridge's original paths are removed from `assets/farm_world.svg`; the river and surrounding banks remain part of the base landscape.
+
+## 0.19.1 — Bridge geometry correction
+
+- Corrected `assets/stone_bridge.svg` to use the exact original four SVG path/group elements from the pre-extraction farm map, retaining their original world coordinates, fills, strokes and line widths.
+- The sprite uses `viewBox="1120 690 260 160"`; the runtime destination rectangle is now 260 × 160, preventing the lower part of the original bridge from being clipped.

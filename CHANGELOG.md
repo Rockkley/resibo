@@ -53,3 +53,10 @@
 - Removed the bridge paths from the static farm background and added a dedicated world-sprite draw pass.
 - Extended smoke coverage for the sprite dimensions, background cleanup and runtime renderer.
 - Android version: 0.19.0 (version code 21).
+
+## 0.19.1 — Bridge geometry correction
+
+- Restored the bridge's exact original SVG path geometry, stroke widths and colors from the pre-extraction world map.
+- Corrected the sprite viewport to 260 × 160 so the full lower edge and railing posts are retained.
+- Updated the runtime destination rectangle and smoke-test dimensions.
+- Android version: 0.19.1 (version code 22).

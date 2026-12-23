@@ -347,7 +347,7 @@ func _draw() -> void:
 func _draw_decomposed_bridge() -> void:
 	# Каменный мост вынесен из фоновой карты и рисуется отдельным объектом мира.
 	# Координаты и размеры спрайта сохраняют исходное положение над рекой.
-	draw_texture_rect(STONE_BRIDGE_TEXTURE, Rect2(1120.0, 690.0, 260.0, 140.0), false)
+	draw_texture_rect(STONE_BRIDGE_TEXTURE, Rect2(1120.0, 690.0, 260.0, 160.0), false)
 
 
 func _draw_decomposed_trees() -> void:

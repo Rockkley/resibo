@@ -249,7 +249,7 @@ func _run_smoke() -> void:
 
 	# Каменный мост загружается отдельным спрайтом, а его исходная геометрия удалена из фоновой SVG.
 	var bridge_texture := load("res://assets/stone_bridge.svg") as Texture2D
-	if bridge_texture == null or bridge_texture.get_width() != 260 or bridge_texture.get_height() != 140:
+	if bridge_texture == null or bridge_texture.get_width() != 260 or bridge_texture.get_height() != 160:
 		push_error("SMOKE: the standalone stone bridge sprite did not load at 260x140.")
 		quit(1)
 		return
