@@ -69,3 +69,8 @@ Wooden fence segments were also extracted into `assets/fence_wood.svg`. Eight se
 
 - Corrected `assets/stone_bridge.svg` to use the exact original four SVG path/group elements from the pre-extraction farm map, retaining their original world coordinates, fills, strokes and line widths.
 - The sprite uses `viewBox="1120 690 260 160"`; the runtime destination rectangle is now 260 × 160, preventing the lower part of the original bridge from being clipped.
+
+## 0.20.0 — Independent garden planters
+
+- `assets/garden_planters.svg` contains the two original herb and flower planters from the lower garden lane as a 200 × 140 reusable world sprite. Their source vector geometry and shadow filter are preserved.
+- `_draw_decomposed_planters()` renders the extracted artwork at its original world-space position (570, 690); the static background no longer contains either planter.

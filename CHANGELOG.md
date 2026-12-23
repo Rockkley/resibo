@@ -60,3 +60,10 @@
 - Corrected the sprite viewport to 260 × 160 so the full lower edge and railing posts are retained.
 - Updated the runtime destination rectangle and smoke-test dimensions.
 - Android version: 0.19.1 (version code 22).
+
+## 0.20.0 — Independent garden planters
+
+- Extracted the two lower-lane herb and flower planters into `assets/garden_planters.svg`, preserving the original vector paths, colors, outline widths and shared shadow treatment.
+- Removed the planter geometry from the static farm background and added a dedicated world-space draw pass at its original coordinates.
+- Extended smoke tests to validate the extracted sprite, background cleanup and renderer wiring.
+- Android version: 0.20.0 (version code 23).

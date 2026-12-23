@@ -249,8 +249,13 @@ func _run_smoke() -> void:
 
 	# Каменный мост загружается отдельным спрайтом, а его исходная геометрия удалена из фоновой SVG.
 	var bridge_texture := load("res://assets/stone_bridge.svg") as Texture2D
+	var planters_texture := load("res://assets/garden_planters.svg") as Texture2D
 	if bridge_texture == null or bridge_texture.get_width() != 260 or bridge_texture.get_height() != 160:
-		push_error("SMOKE: the standalone stone bridge sprite did not load at 260x140.")
+		push_error("SMOKE: the standalone stone bridge sprite did not load at 260x160.")
+		quit(1)
+		return
+	if planters_texture == null or planters_texture.get_width() != 200 or planters_texture.get_height() != 140:
+		push_error("SMOKE: the independent garden planter sprite did not load at 200x140.")
 		quit(1)
 		return
 	var bridge_world_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
@@ -258,8 +263,12 @@ func _run_smoke() -> void:
 		push_error("SMOKE: the bridge geometry is still baked into the farm background.")
 		quit(1)
 		return
+	if bridge_world_source.contains("M580 755") or bridge_world_source.contains("M705 795"):
+		push_error("SMOKE: garden planter geometry is still baked into the farm background.")
+		quit(1)
+		return
 	var art_source := FileAccess.get_file_as_string("res://scripts/farm_art.gd")
-	if not art_source.contains("_draw_decomposed_bridge") or not art_source.contains("STONE_BRIDGE_TEXTURE"):
+	if not art_source.contains("_draw_decomposed_bridge") or not art_source.contains("STONE_BRIDGE_TEXTURE") or not art_source.contains("_draw_decomposed_planters") or not art_source.contains("GARDEN_PLANTERS_TEXTURE"):
 		push_error("SMOKE: the standalone bridge renderer is missing.")
 		quit(1)
 		return

@@ -7,6 +7,7 @@ signal entity_pressed(entity_id: String)
 
 const WORLD_TEXTURE: Texture2D = preload("res://assets/farm_world.svg")
 const STONE_BRIDGE_TEXTURE: Texture2D = preload("res://assets/stone_bridge.svg")
+const GARDEN_PLANTERS_TEXTURE: Texture2D = preload("res://assets/garden_planters.svg")
 const OAK_TREE_TEXTURE: Texture2D = preload("res://assets/tree_oak.svg")
 const WOOD_FENCE_TEXTURE: Texture2D = preload("res://assets/fence_wood.svg")
 const FLOWER_TEXTURE: Texture2D = preload("res://assets/flower_white.svg")
@@ -331,6 +332,7 @@ func _draw() -> void:
 	draw_texture_rect(WORLD_TEXTURE, Rect2(Vector2.ZERO, WORLD_SIZE), false)
 	_draw_daylight_overlay()
 	_draw_decomposed_bridge()
+	_draw_decomposed_planters()
 	_draw_decomposed_trees()
 	_draw_decomposed_fences()
 	_draw_decomposed_flora()
@@ -348,6 +350,11 @@ func _draw_decomposed_bridge() -> void:
 	# Каменный мост вынесен из фоновой карты и рисуется отдельным объектом мира.
 	# Координаты и размеры спрайта сохраняют исходное положение над рекой.
 	draw_texture_rect(STONE_BRIDGE_TEXTURE, Rect2(1120.0, 690.0, 260.0, 160.0), false)
+
+
+func _draw_decomposed_planters() -> void:
+	# Две клумбы вынесены из фоновой иллюстрации без изменения исходной геометрии.
+	draw_texture_rect(GARDEN_PLANTERS_TEXTURE, Rect2(570.0, 690.0, 200.0, 140.0), false)
 
 
 func _draw_decomposed_trees() -> void:

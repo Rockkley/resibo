@@ -395,18 +395,8 @@
  <path d="M1010 748 1190 650 1198 667 1018 765Z"/>
  <path d="M545 466h53v43h-53Z"/><path d="M1233 555h47v54h-47Z"/>
 </g>
-<!-- Wild herbs and flower planters by the lower garden lane -->
-<g filter="url(#shadow)">
- <path d="M580 755 630 729 681 755 630 783Z" fill="#805637" stroke="#4d3528" stroke-width="4"/>
- <path d="M586 750 630 728 674 750 630 772Z" fill="#533c2b" stroke="#c38a4c" stroke-width="3"/>
- <g fill="#76ab58" stroke="#3e7842" stroke-width="2">
-  <path d="M606 748q-16-30-2-38 18 11 7 39Z"/><path d="M627 744q-4-36 13-39 15 21-9 42Z"/>
-  <path d="M647 751q8-31 25-25 2 21-22 30Z"/><path d="M620 752q-23-19-33-8 11 20 34 15Z"/>
- </g>
- <g fill="#e9a0bd" stroke="#9d5272" stroke-width="1.5"><circle cx="608" cy="709" r="4"/><circle cx="641" cy="707" r="4"/><circle cx="668" cy="723" r="4"/></g>
- <path d="M705 795h54v20h-54Z" fill="#9b643c" stroke="#593a28" stroke-width="4"/>
- <path d="M712 794q-5-19 8-24 13 8 10 24m8-1q5-24 20-19 9 16-12 24" fill="#6f9e4e"/>
-</g>
+<!-- Wild herbs and flower planters are rendered as an independent world prop. -->
+
 <!-- Tiny stones, clover and scattered petals catch the light -->
 <g opacity=".8">
  <path d="M670 802l18-8 20 9-18 9Z" fill="#b7a184" stroke="#76684e" stroke-width="2"/>
