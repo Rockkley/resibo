@@ -1,0 +1,69 @@
+# Changelog
+
+## 0.14.0 — Reference farm update
+
+- Reworked the bottom navigation to match the supplied reference: Build, Inventory, Recipes, Market and Profile.
+- Open the seed catalog when entering a fresh farm, with the first six choices ordered as carrot, tomato, cabbage, corn, pumpkin and beet.
+- Added cabbage and beet as fully playable crops with individual three-stage illustrations, growth times, seed costs, harvest values and XP.
+- Added cabbage and beet pickling recipes to the preserving workshop.
+- Added smooth cross-fades when crops change growth stages, subtle plant motion, moving water highlights and drifting petals.
+- Updated farm panels and navigation to a warm wood-and-antique-gold palette while preserving the green primary planting action.
+- Expanded integration tests to cover the fourteen crop illustrations and updated navigation.
+- Android version: 0.14.0 (version code 16).
+
+## 0.15.0 — Reference sprite integration
+
+- Added a dedicated SVG icon atlas for resource counters, mail, neighbours, settings, quests, map, achievements, construction, inventory, recipes, market, profile and camera controls.
+- Added six independent vegetable seed illustrations (carrot, tomato, cabbage, corn, pumpkin and beet).
+- Replaced text glyphs in the main navigation and resource counters with atlas-backed sprites.
+- Added a canvas shader for wind-driven foliage and flowing-water shimmer.
+- Expanded interaction smoke tests to validate atlas dimensions, sprite regions and button-to-action wiring.
+- Android version: 0.15.0 (version code 17).
+
+## 0.16.0 — Independent world objects
+
+- Extracted eight oak tree instances and eight wooden fence segments from the painted farm background into reusable standalone SVG sprites.
+- Removed embedded tree and fence instances from the background illustration.
+- Added eight independently rendered trees with individual phase offsets and subtle wind-driven sway, plus eight independently rendered fence segments with preserved rotations.
+- Kept tree positioning in world coordinates and applied the active camera transform and zoom to every sprite.
+- Added smoke checks for the extracted asset, all eight instances and the absence of baked-in tree placements.
+- Android version: 0.16.0 (version code 18).
+
+## 0.17.0 — Independent flora and lanterns
+
+- Extracted twelve white flower props, five grass tufts and four wooden lanterns into standalone SVG resources.
+- Removed their baked instances and unused source definitions from the static farm background.
+- Added world-space instance data for independent placement and subtle per-instance wind sway.
+- Added gentle animated light halos and flicker to the four lanterns after the daylight overlay.
+- Extended smoke tests to verify all prop textures, instance counts and the absence of baked-in decorative placements.
+- Android version: 0.17.0 (version code 19).
+
+## 0.18.0 — Independent groundcover
+
+- Extracted forty-two moss/undergrowth details from the painted landscape into a reusable sprite with independent world-space instances and subtle wind motion.
+- Extracted twenty-six small pink, gold and lavender wildflowers into three reusable color variants.
+- Removed all forty-two moss clumps and twenty-six flower placements from the background SVG.
+- Extended smoke tests to validate all groundcover assets, instance counts and static-background removal.
+- Android version: 0.18.0 (version code 20).
+
+## 0.19.0 — Standalone stone bridge
+
+- Extracted the stone bridge crossing the lower stream into `assets/stone_bridge.svg`.
+- Preserved the original bridge geometry, color palette, world position and dimensions.
+- Removed the bridge paths from the static farm background and added a dedicated world-sprite draw pass.
+- Extended smoke coverage for the sprite dimensions, background cleanup and runtime renderer.
+- Android version: 0.19.0 (version code 21).
+
+## 0.19.1 — Bridge geometry correction
+
+- Restored the bridge's exact original SVG path geometry, stroke widths and colors from the pre-extraction world map.
+- Corrected the sprite viewport to 260 × 160 so the full lower edge and railing posts are retained.
+- Updated the runtime destination rectangle and smoke-test dimensions.
+- Android version: 0.19.1 (version code 22).
+
+## 0.20.0 — Independent garden planters
+
+- Extracted the two lower-lane herb and flower planters into `assets/garden_planters.svg`, preserving the original vector paths, colors, outline widths and shared shadow treatment.
+- Removed the planter geometry from the static farm background and added a dedicated world-space draw pass at its original coordinates.
+- Extended smoke tests to validate the extracted sprite, background cleanup and renderer wiring.
+- Android version: 0.20.0 (version code 23).
