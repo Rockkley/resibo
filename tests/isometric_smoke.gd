@@ -281,6 +281,27 @@ func _run_smoke() -> void:
 		return
 	farm.call("zoom_by", 1.12)
 	farm.call("center_camera")
+
+	# Отсечение декора должно сохранять объекты в кадре и пропускать дальние объекты.
+	var camera_offset_for_culling: Vector2 = farm.get("camera_offset")
+	var camera_zoom_for_culling: float = float(farm.get("zoom"))
+	var viewport_size_for_culling: Vector2 = farm.get("size")
+	var world_center_for_culling := (viewport_size_for_culling * 0.5 - camera_offset_for_culling) / camera_zoom_for_culling
+	var visible_probe := Rect2(world_center_for_culling - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
+	var offscreen_probe := Rect2(Vector2(-5000.0, -5000.0), Vector2(16.0, 16.0))
+	if not bool(farm.call("_is_world_rect_visible", visible_probe, 0.0)):
+		push_error("SMOKE: viewport culling rejected an object at the camera centre.")
+		quit(1)
+		return
+	if bool(farm.call("_is_world_rect_visible", offscreen_probe, 0.0)):
+		push_error("SMOKE: viewport culling retained an object far outside the camera view.")
+		quit(1)
+		return
+	var culling_source := FileAccess.get_file_as_string("res://scripts/farm_art.gd")
+	if culling_source.count("_is_world_rect_visible(") < 12:
+		push_error("SMOKE: not all independent world-object passes use viewport culling.")
+		quit(1)
+		return
 	var character_atlas := load("res://assets/characters_atlas.svg") as Texture2D
 	if character_atlas == null or character_atlas.get_width() < 1024 or character_atlas.get_height() < 768:
 		push_error("SMOKE: the four-row illustrated character atlas did not load.")
