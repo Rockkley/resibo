@@ -74,3 +74,7 @@ Wooden fence segments were also extracted into `assets/fence_wood.svg`. Eight se
 
 - `assets/garden_planters.svg` contains the two original herb and flower planters from the lower garden lane as a 200 × 140 reusable world sprite. Their source vector geometry and shadow filter are preserved.
 - `_draw_decomposed_planters()` renders the extracted artwork at its original world-space position (570, 690); the static background no longer contains either planter.
+
+## 0.21.0 — Camera-aware render culling
+
+Independent world props and placed farm objects now share a viewport visibility predicate in `scripts/farm_art.gd`. The predicate maps the visible control rectangle back into world coordinates and expands it by a conservative margin. Individual sprite passes keep their original world positions, transforms and animation phases; objects outside the expanded view are simply not submitted for drawing until the camera approaches them. Gameplay hit testing and save data are unchanged.
