@@ -67,3 +67,11 @@
 - Removed the planter geometry from the static farm background and added a dedicated world-space draw pass at its original coordinates.
 - Extended smoke tests to validate the extracted sprite, background cleanup and renderer wiring.
 - Android version: 0.20.0 (version code 23).
+
+## 0.21.0 — Viewport culling for world objects
+
+- Added camera-aware visibility checks for extracted landscape props, groundcover, lanterns, garden structures, crop beds and production buildings.
+- Objects are skipped only when their conservative world-space bounds are outside the camera viewport; edge margins account for sprite dimensions, rotation and ambient sway.
+- Preserved source coordinates, scale, animation, draw order and all gameplay state.
+- Added interaction smoke checks for visible/off-screen culling decisions and verifies that each independent world-object pass uses the culling helper.
+- Android version: 0.21.0 (version code 24).
