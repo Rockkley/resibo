@@ -315,6 +315,14 @@ func _zoom_at(screen_point: Vector2, factor: float) -> void:
 	_clamp_camera()
 	queue_redraw()
 
+func _is_world_rect_visible(world_rect: Rect2, margin: float = 64.0) -> bool:
+	# Переводим экранную область камеры обратно в координаты мира.
+	# Дополнительный запас сохраняет объекты у края кадра и учитывает покачивание.
+	if zoom <= 0.0 or size.x <= 0.0 or size.y <= 0.0:
+		return true
+	var visible_world_rect := Rect2(-camera_offset / zoom, size / zoom).grow(margin)
+	return visible_world_rect.intersects(world_rect)
+
 func _clamp_camera() -> void:
 	var scaled_size := WORLD_SIZE * zoom
 	if scaled_size.x <= size.x:
@@ -348,44 +356,48 @@ func _draw() -> void:
 
 func _draw_decomposed_bridge() -> void:
 	# Каменный мост вынесен из фоновой карты и рисуется отдельным объектом мира.
-	# Координаты и размеры спрайта сохраняют исходное положение над рекой.
-	draw_texture_rect(STONE_BRIDGE_TEXTURE, Rect2(1120.0, 690.0, 260.0, 160.0), false)
-
-
+	var bridge_rect := Rect2(1120.0, 690.0, 260.0, 160.0)
+	if not _is_world_rect_visible(bridge_rect):
+		return
+	draw_texture_rect(STONE_BRIDGE_TEXTURE, bridge_rect, false)
 func _draw_decomposed_planters() -> void:
 	# Две клумбы вынесены из фоновой иллюстрации без изменения исходной геометрии.
-	draw_texture_rect(GARDEN_PLANTERS_TEXTURE, Rect2(570.0, 690.0, 200.0, 140.0), false)
-
-
+	var planters_rect := Rect2(570.0, 690.0, 200.0, 140.0)
+	if not _is_world_rect_visible(planters_rect):
+		return
+	draw_texture_rect(GARDEN_PLANTERS_TEXTURE, planters_rect, false)
 func _draw_decomposed_trees() -> void:
 	# Деревья извлечены из фоновой иллюстрации и теперь являются отдельными объектами.
-	# Лёгкое покачивание кроны задаётся вращением вокруг точки опоры ствола.
+	# Консервативная рамка учитывает размер кроны и её поворот.
 	for tree in OAK_TREE_INSTANCES:
 		var position: Vector2 = tree["position"]
 		var tree_scale := float(tree["scale"])
+		var tree_bounds := Rect2(position - Vector2(150.0, 170.0) * tree_scale, Vector2(300.0, 190.0) * tree_scale)
+		if not _is_world_rect_visible(tree_bounds, 48.0):
+			continue
 		var phase := float(tree["phase"])
 		var sway := sin(animation_time * 1.15 + phase) * 0.018
 		draw_set_transform(camera_offset + position * zoom, sway, Vector2.ONE * zoom * tree_scale)
 		draw_texture_rect(OAK_TREE_TEXTURE, Rect2(-60.0, -130.0, 120.0, 130.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
-
-
-
 func _draw_decomposed_fences() -> void:
 	# Сегменты забора — самостоятельные спрайты с сохранёнными координатами и поворотом.
 	for fence in WOOD_FENCE_INSTANCES:
 		var position: Vector2 = fence["position"]
+		if not _is_world_rect_visible(Rect2(position - Vector2(125.0, 125.0), Vector2(250.0, 250.0)), 32.0):
+			continue
 		var rotation := float(fence["rotation"])
 		draw_set_transform(camera_offset + position * zoom, rotation, Vector2.ONE * zoom)
 		draw_texture_rect(WOOD_FENCE_TEXTURE, Rect2(-86.0, -50.0, 172.0, 100.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
-
 func _draw_decomposed_flora() -> void:
 	# Цветы и травяные куртины вынесены из карты и теперь имеют отдельные фазы ветра.
 	var reduce_motion := bool(render_settings.get("reduce_animations", false))
 	for flower in FLOWER_INSTANCES:
 		var flower_position: Vector2 = flower["position"]
 		var flower_scale := float(flower["scale"])
+		if not _is_world_rect_visible(Rect2(flower_position - Vector2(42.0, 48.0) * flower_scale, Vector2(84.0, 88.0) * flower_scale), 28.0):
+			continue
 		var flower_phase := float(flower["phase"])
 		var flower_sway := 0.0 if reduce_motion else sin(animation_time * 1.0 + flower_phase) * 0.028
 		draw_set_transform(camera_offset + flower_position * zoom, flower_sway, Vector2.ONE * zoom * flower_scale)
@@ -393,37 +405,41 @@ func _draw_decomposed_flora() -> void:
 	for tuft in GRASS_TUFT_INSTANCES:
 		var tuft_position: Vector2 = tuft["position"]
 		var tuft_scale := float(tuft["scale"])
+		if not _is_world_rect_visible(Rect2(tuft_position - Vector2(34.0, 43.0) * tuft_scale, Vector2(68.0, 70.0) * tuft_scale), 28.0):
+			continue
 		var tuft_phase := float(tuft["phase"])
 		var tuft_sway := 0.0 if reduce_motion else sin(animation_time * 0.72 + tuft_phase) * 0.035
 		draw_set_transform(camera_offset + tuft_position * zoom, tuft_sway, Vector2.ONE * zoom * tuft_scale)
 		draw_texture_rect(GRASS_TUFT_TEXTURE, Rect2(-18.0, -33.0, 36.0, 36.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
-
-
 func _draw_decomposed_groundcover() -> void:
 	# Мох и мелкие полевые цветы — самостоятельные объекты, снятые с исходной SVG-карты.
 	var reduce_motion := bool(render_settings.get("reduce_animations", false))
 	for moss in MOSS_INSTANCES:
 		var moss_position: Vector2 = moss["position"]
 		var moss_scale := float(moss["scale"])
+		if not _is_world_rect_visible(Rect2(moss_position - Vector2(40.0, 50.0) * moss_scale, Vector2(80.0, 80.0) * moss_scale), 28.0):
+			continue
 		var moss_phase := float(moss["phase"])
 		var moss_sway := 0.0 if reduce_motion else sin(animation_time * 0.55 + moss_phase) * 0.012
 		draw_set_transform(camera_offset + moss_position * zoom, moss_sway, Vector2.ONE * zoom * moss_scale)
 		draw_texture_rect(MOSS_TEXTURE, Rect2(-16.0, -26.0, 48.0, 48.0), false)
 	for flower in WILDFLOWER_INSTANCES:
 		var flower_position: Vector2 = flower["position"]
+		if not _is_world_rect_visible(Rect2(flower_position - Vector2(18.0, 27.0), Vector2(36.0, 40.0)), 24.0):
+			continue
 		var flower_phase := float(flower["phase"])
 		var flower_sway := 0.0 if reduce_motion else sin(animation_time * 0.9 + flower_phase) * 0.022
 		var flower_texture: Texture2D = WILDFLOWER_TEXTURES[str(flower["variant"])]
 		draw_set_transform(camera_offset + flower_position * zoom, flower_sway, Vector2.ONE * zoom)
 		draw_texture_rect(flower_texture, Rect2(-9.0, -20.0, 24.0, 32.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
-
-
 func _draw_decomposed_lanterns() -> void:
 	# Светильники рисуются после сумеречного слоя, поэтому их огоньки остаются видимыми ночью.
 	for lantern in LANTERN_INSTANCES:
 		var position: Vector2 = lantern["position"]
+		if not _is_world_rect_visible(Rect2(position - Vector2(55.0, 130.0), Vector2(110.0, 145.0)), 32.0):
+			continue
 		var phase := float(lantern["phase"])
 		var flicker := 0.075 + sin(animation_time * 4.2 + phase) * 0.012
 		var glow_center := position + Vector2(0.0, -48.0)
@@ -432,9 +448,6 @@ func _draw_decomposed_lanterns() -> void:
 		draw_set_transform(camera_offset + position * zoom, 0.0, Vector2.ONE * zoom)
 		draw_texture_rect(LANTERN_TEXTURE, Rect2(-22.5, -76.0, 45.0, 80.0), false)
 	draw_set_transform(camera_offset, 0.0, Vector2(zoom, zoom))
-
-
-
 func _draw_locked_zones() -> void:
 	# The full world illustration already communicates each parcel boundary.
 	# Avoid the oversized black diamond masks that obscured the previous map.
@@ -464,6 +477,9 @@ func _draw_world_objects() -> void:
 	for i in range(plots.size()):
 		var plot: Dictionary = plots[i]
 		var pos := _plot_world_position(plot, i)
+		var plot_bounds := Rect2(pos + Vector2(-145.0, -255.0), Vector2(290.0, 310.0))
+		if not _is_world_rect_visible(plot_bounds, 32.0):
+			continue
 		draw_items.append({"kind": "plot", "index": i, "position": pos, "sort_y": pos.y})
 	for building_id in buildings.keys():
 		var building: Dictionary = buildings[building_id]
@@ -472,6 +488,9 @@ func _draw_world_objects() -> void:
 		if not building.has("cell_x") or not building.has("cell_y"):
 			continue
 		var pos := _grid_to_world(Vector2i(int(building["cell_x"]), int(building["cell_y"])))
+		var building_bounds := Rect2(pos + Vector2(-170.0, -265.0), Vector2(340.0, 330.0))
+		if not _is_world_rect_visible(building_bounds, 32.0):
+			continue
 		draw_items.append({"kind": "building", "id": str(building_id), "position": pos, "sort_y": pos.y})
 	draw_items.sort_custom(_sort_draw_items)
 	for item in draw_items:
@@ -479,7 +498,6 @@ func _draw_world_objects() -> void:
 			_draw_plot(int(item["index"]), Vector2(item["position"]))
 		else:
 			_draw_building(str(item["id"]), Vector2(item["position"]))
-
 func _plot_world_position(plot: Dictionary, index: int) -> Vector2:
 	var slot := int(plot.get("slot", index))
 	if slot >= 0 and slot < STATIC_BED_GROUND_POINTS.size():
