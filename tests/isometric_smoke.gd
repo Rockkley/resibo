@@ -820,5 +820,35 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 
-	print("SMOKE: profiles, fourteen crop sprites and growth stages, seed picker, production recipes, landmarks, animals, construction, economy, save system and UI passed.")
+	# Повреждённый или отсутствующий основной файл должен восстанавливаться из .bak.
+	var recovery_game: Control = packed.instantiate() as Control
+	root.add_child(recovery_game)
+	await process_frame
+	recovery_game.set("active_profile_id", "smoke_recovery")
+	var recovery_path := str(recovery_game.call("_profile_save_path", "smoke_recovery"))
+	recovery_game.call("_write_json_file", recovery_path, {"profile_name": "Backup Farmer", "coins": 777})
+	recovery_game.call("_write_json_file", recovery_path, {"profile_name": "Current Farmer", "coins": 888})
+	var corrupted_file := FileAccess.open(recovery_path, FileAccess.WRITE)
+	if corrupted_file == null:
+		push_error("SMOKE: could not prepare corrupted-save recovery test.")
+		quit(1)
+		return
+	corrupted_file.store_string("{ invalid json")
+	corrupted_file.close()
+	recovery_game.call("_load_game")
+	if str(recovery_game.get("profile_name")) != "Backup Farmer" or int(recovery_game.get("coins")) != 777:
+		push_error("SMOKE: corrupted primary save was not recovered from its backup.")
+		quit(1)
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_path))
+	recovery_game.call("_load_game")
+	if str(recovery_game.get("profile_name")) != "Backup Farmer" or int(recovery_game.get("coins")) != 777:
+		push_error("SMOKE: backup-only recovery failed when the primary save was missing.")
+		quit(1)
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_path + ".bak"))
+	recovery_game.queue_free()
+	await process_frame
+
+	print("SMOKE: profiles, backup recovery, fourteen crop sprites and growth stages, seed picker, production recipes, landmarks, animals, construction, economy, save system and UI passed.")
 	quit(0)
