@@ -443,7 +443,7 @@ func _area_cells(area_id: String) -> Array[Vector2i]:
 func _cell_blocked_by_scenery(cell: Vector2i) -> bool:
 	var point := Vector2(GRID_ORIGIN.x + float(cell.x - cell.y) * GRID_STEP_X, GRID_ORIGIN.y + float(cell.x + cell.y) * GRID_STEP_Y)
 	var blockers := [
-		Rect2(70, 145, 560, 420), Rect2(0, 500, 255, 290),
+		Rect2(70, 145, 560, 420), Rect2(0, 540, 255, 290),
 		Rect2(650, 160, 330, 410), Rect2(980, 165, 355, 405),
 		Rect2(1345, 300, 245, 330), Rect2(1350, 130, 250, 750),
 		Rect2(675, 350, 250, 180), Rect2(480, 450, 250, 180),
