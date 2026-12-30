@@ -635,6 +635,7 @@ func _build_ui() -> void:
 	header.z_index = 10
 	_skin_panel(header, Color("#4b3527"), Color("#d5b777"))
 	add_child(header)
+	ui["header_panel"] = header
 	var header_row := HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 8)
 	header.add_child(header_row)
@@ -688,6 +689,7 @@ func _build_ui() -> void:
 	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stats.add_theme_constant_override("separation", 5)
 	header_row.add_child(stats)
+	ui["header_stats"] = stats
 	ui["stat_labels"] = {}
 	var stat_chip_widths := {"level": 64.0, "xp": 88.0, "coins": 88.0, "wood": 88.0, "gems": 88.0, "land": 72.0}
 	var stat_label_widths := {"level": 38.0, "xp": 42.0, "coins": 24.0, "wood": 24.0, "gems": 24.0, "land": 34.0}
