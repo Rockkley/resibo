@@ -84,3 +84,11 @@
 - Preserved particle positions, animation phases, draw order and all gameplay interactions.
 - Extended smoke tests to verify camera-aware culling in every ambient render pass.
 - Android version: 0.22.0 (version code 25).
+
+## 0.23.0 — Resilient save recovery
+
+- Load profile data from the backup file when the primary save is missing, unreadable or contains invalid JSON.
+- Validate parsed save content before applying it to the active profile.
+- Warn when recovery succeeds from the backup so a damaged primary file is not silently mistaken for a clean save.
+- Add integration smoke tests for corrupted-primary and backup-only recovery paths.
+- Android version: 0.23.0 (version code 26).
