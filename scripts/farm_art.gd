@@ -147,7 +147,7 @@ const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 const CHARACTERS_ATLAS: Texture2D = preload("res://assets/characters_atlas.svg")
 
 const WORLD_SIZE := Vector2(1600.0, 900.0)
-const STATIC_BED_GROUND_POINTS := [Vector2(800, 442), Vector2(605, 520), Vector2(995, 520), Vector2(415, 625), Vector2(800, 655), Vector2(1180, 650)]
+const STATIC_BED_GROUND_POINTS := [Vector2(800, 610), Vector2(360, 635), Vector2(570, 700), Vector2(800, 775), Vector2(1030, 700), Vector2(1190, 690)]
 const STATIC_BUILDING_HOTSPOTS := {
 	"Mill": Rect2(650, 175, 335, 370),
 	"Bakery": Rect2(980, 165, 355, 395),
@@ -526,8 +526,8 @@ func _draw_plot(index: int, center: Vector2) -> void:
 	else:
 		_draw_crop(center, crop_id, plot, index)
 	if index == selected_index:
-		draw_colored_polygon(_diamond(center + Vector2(0, -70), 236, 126), Color(1.0, 0.83, 0.37, 0.10))
-		draw_polyline(_closed_diamond(center + Vector2(0, -70), 240, 130), Color("#ffe6a0"), 4.0, true)
+		draw_colored_polygon(_diamond(center + Vector2(0, -14), 200, 108), Color(1.0, 0.83, 0.37, 0.10))
+		draw_polyline(_closed_diamond(center + Vector2(0, -14), 204, 112), Color("#ffe6a0"), 4.0, true)
 
 func _draw_empty_bed(center: Vector2) -> void:
 	# Larger, grounded raised bed with wooden bevels, dark tilled soil and metal corner caps.
@@ -1067,7 +1067,9 @@ func _handle_tap(screen_point: Vector2) -> void:
 	for i in range(plots.size()):
 		var plot: Dictionary = plots[i]
 		var center := _plot_world_position(plot, i)
-		if Rect2(center + Vector2(-122, -150), Vector2(244, 155)).has_point(world_point):
+		var crop_id := str(plot.get("crop", ""))
+		var plot_hitbox := Rect2(center + Vector2(-108, -210 if crop_id != "" else -78), Vector2(216, 255 if crop_id != "" else 118))
+		if plot_hitbox.has_point(world_point):
 			plot_pressed.emit(i)
 			return
 	# The waterwheel sits in front of the right-hand workshop. Its smaller
