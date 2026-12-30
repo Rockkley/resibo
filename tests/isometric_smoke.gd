@@ -15,8 +15,12 @@ func _run_smoke() -> void:
 			push_error("SMOKE: runtime garden-bed coordinates do not match the static farm background.")
 			quit(1)
 			return
-	if not farm_source.contains("<!-- barn at left -->\n<g transform=\"translate(0 160)\">"):
+	if not farm_source.contains("<!-- barn at left -->\n<g transform=\"translate(0 200)\">"):
 		push_error("SMOKE: barn has not been separated from the farmhouse footprint.")
+		quit(1)
+		return
+	if not farm_source.contains('"position": Vector2(300, 680), "scale": 0.84'):
+		push_error("SMOKE: oak tree still overlaps the relocated barn area.")
 		quit(1)
 		return
 	var packed: PackedScene = load("res://scenes/main.tscn") as PackedScene
