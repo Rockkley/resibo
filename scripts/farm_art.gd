@@ -137,7 +137,7 @@ const OAK_TREE_INSTANCES := [
 	{"position": Vector2(930, 105), "scale": 0.82, "phase": 2.0},
 	{"position": Vector2(1320, 100), "scale": 0.9, "phase": 2.8},
 	{"position": Vector2(1550, 760), "scale": 1.02, "phase": 3.6},
-	{"position": Vector2(112, 748), "scale": 0.84, "phase": 4.2},
+	{"position": Vector2(300, 680), "scale": 0.84, "phase": 4.2},
 	{"position": Vector2(310, 820), "scale": 0.78, "phase": 5.0},
 	{"position": Vector2(1250, 815), "scale": 0.82, "phase": 5.8}
 ]
@@ -155,7 +155,7 @@ const STATIC_BUILDING_HOTSPOTS := {
 }
 const STATIC_ENTITY_HOTSPOTS := {
 	"Farmhouse": Rect2(85, 135, 520, 420),
-	"Barn": Rect2(5, 500, 250, 290),
+	"Barn": Rect2(5, 540, 250, 290),
 	"Farmer": Rect2(900, 555, 115, 155),
 	"Dog": Rect2(1000, 620, 120, 105),
 	"Cow": Rect2(1070, 710, 225, 150),
