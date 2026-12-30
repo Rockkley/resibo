@@ -4,6 +4,21 @@ func _initialize() -> void:
 	call_deferred("_run_smoke")
 
 func _run_smoke() -> void:
+	# Проверяем соответствие runtime-грядок координатам грядок, нарисованных в SVG-фоне.
+	var farm_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
+	var bed_positions := [
+		Vector2(800, 442), Vector2(605, 520), Vector2(995, 520),
+		Vector2(415, 625), Vector2(800, 655), Vector2(1180, 650)
+	]
+	for bed_position in bed_positions:
+		if not farm_source.contains("translate(%d %d)" % [int(bed_position.x), int(bed_position.y)]):
+			push_error("SMOKE: runtime garden-bed coordinates do not match the static farm background.")
+			quit(1)
+			return
+	if not farm_source.contains("<!-- barn at left -->\n<g transform=\"translate(0 160)\">"):
+		push_error("SMOKE: barn has not been separated from the farmhouse footprint.")
+		quit(1)
+		return
 	var packed: PackedScene = load("res://scenes/main.tscn") as PackedScene
 	if packed == null:
 		push_error("SMOKE: main scene could not be loaded.")
