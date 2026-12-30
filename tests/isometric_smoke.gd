@@ -7,8 +7,8 @@ func _run_smoke() -> void:
 	# Проверяем соответствие runtime-грядок координатам грядок, нарисованных в SVG-фоне.
 	var farm_source := FileAccess.get_file_as_string("res://assets/farm_world.svg")
 	var bed_positions := [
-		Vector2(800, 610), Vector2(360, 635), Vector2(570, 700),
-		Vector2(800, 775), Vector2(1030, 700), Vector2(1190, 690)
+		Vector2(760, 610), Vector2(320, 620), Vector2(550, 700),
+		Vector2(760, 800), Vector2(960, 610), Vector2(1180, 700)
 	]
 	for bed_position in bed_positions:
 		if not farm_source.contains("translate(%d %d)" % [int(bed_position.x), int(bed_position.y)]):
