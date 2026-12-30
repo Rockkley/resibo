@@ -632,6 +632,7 @@ func _apply_responsive_hud(viewport_width: float = -1.0) -> void:
 	avatar.custom_minimum_size = Vector2(avatar_size, avatar_size)
 	avatar_texture.custom_minimum_size = Vector2(avatar_size - 4.0, avatar_size - 4.0)
 	profile_stack.custom_minimum_size.x = profile_width
+	ui["xp_bar"].custom_minimum_size.x = profile_width
 	title.custom_minimum_size.x = profile_width
 	var profile: Button = ui["profile_button"]
 	profile.custom_minimum_size.x = profile_width
