@@ -82,6 +82,25 @@ func _run_smoke() -> void:
 			push_error("SMOKE: HUD label can wrap vertically: " + label_key)
 			quit(1)
 			return
+	# Узкий landscape-экран должен сжимать HUD, а не выталкивать счётчики за край.
+	relaunched.call("_apply_responsive_hud", 720.0)
+	if float(ui["header_identity"].custom_minimum_size.x) > 126.1 or float(ui["header_avatar_frame"].custom_minimum_size.x) > 36.1:
+		push_error("SMOKE: narrow-screen HUD did not enter its compact profile layout.")
+		quit(1)
+		return
+	var compact_chips: Dictionary = ui.get("stat_chips", {})
+	var compact_chip_width := 0.0
+	for chip in compact_chips.values():
+		compact_chip_width += float(chip.custom_minimum_size.x)
+	if compact_chip_width > 330.0:
+		push_error("SMOKE: narrow-screen resource chips did not compact enough.")
+		quit(1)
+		return
+	relaunched.call("_apply_responsive_hud", 1280.0)
+	if float(ui["header_identity"].custom_minimum_size.x) < 189.0:
+		push_error("SMOKE: HUD did not restore its wide-screen layout.")
+		quit(1)
+		return
 	var farm_view := ui.get("farm_art") as Control
 	await process_frame
 	var expected_farm_zoom := minf(farm_view.size.x / 1600.0, farm_view.size.y / 900.0)
