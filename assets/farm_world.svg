@@ -102,6 +102,7 @@
  <path d="M135 465h49l20-29 21 25" fill="none" stroke="#795134" stroke-width="7"/>
 </g>
 <!-- barn at left -->
+<g transform="translate(0 160)">
 <g filter="url(#shadow)">
  <path d="M18 439 129 380 238 435 238 548 129 607 18 550Z" fill="#6b472e"/>
  <path d="M18 420 129 360 238 420 238 531 129 591 18 531Z" fill="#b7794f" stroke="#623d2a" stroke-width="8"/>
@@ -112,6 +113,7 @@
  <path d="M80 471 129 444 179 471v72l-50 27-49-27Z" fill="#53372a" stroke="#c38a53" stroke-width="5"/>
  <path d="M129 445v122M80 471l49 27 50-27M80 543l49 24 50-24" stroke="#d7a36a" stroke-width="6"/>
  <path d="M40 430 129 382 218 430" stroke="#ddb173" stroke-width="4" fill="none"/>
+</g>
 </g>
 <!-- windmill stone tower -->
 <g filter="url(#shadow)">
