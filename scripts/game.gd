@@ -422,7 +422,9 @@ func _reconcile_offline_timers() -> void:
 	_save_game()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_RESIZED and is_node_ready() and ui.has("header_panel"):
+		call_deferred("_apply_responsive_hud")
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save_game()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and app_started:
 		_reconcile_offline_timers()
@@ -612,6 +614,54 @@ func _place_building_at(cell: Vector2i, area_id: String) -> void:
 	_refresh()
 
 
+func _apply_responsive_hud(viewport_width: float = -1.0) -> void:
+	if not ui.has("header_identity") or not ui.has("header_stats"):
+		return
+	var width := viewport_width if viewport_width > 0.0 else get_viewport_rect().size.x
+	var micro := width < 680.0
+	var compact := width < 960.0
+	var identity_width := 190.0 if not compact else (126.0 if micro else 154.0)
+	var avatar_size := 44.0 if not micro else 36.0
+	var profile_width := identity_width - avatar_size - 12.0
+	var identity: HBoxContainer = ui["header_identity"]
+	var avatar: PanelContainer = ui["header_avatar_frame"]
+	var profile_stack: VBoxContainer = ui["profile_stack"]
+	var title: Label = ui["profile_title"]
+	identity.custom_minimum_size.x = identity_width
+	avatar.custom_minimum_size = Vector2(avatar_size, avatar_size)
+	profile_stack.custom_minimum_size.x = profile_width
+	title.custom_minimum_size.x = profile_width
+	var profile: Button = ui["profile_button"]
+	profile.custom_minimum_size.x = profile_width
+	var chip_widths: Dictionary
+	var label_widths: Dictionary
+	if micro:
+		chip_widths = {"level": 48.0, "xp": 58.0, "coins": 56.0, "wood": 56.0, "gems": 56.0, "land": 54.0}
+		label_widths = {"level": 27.0, "xp": 32.0, "coins": 19.0, "wood": 19.0, "gems": 19.0, "land": 32.0}
+	elif compact:
+		chip_widths = {"level": 56.0, "xp": 74.0, "coins": 68.0, "wood": 68.0, "gems": 68.0, "land": 66.0}
+		label_widths = {"level": 32.0, "xp": 38.0, "coins": 22.0, "wood": 22.0, "gems": 22.0, "land": 38.0}
+	else:
+		chip_widths = {"level": 64.0, "xp": 88.0, "coins": 88.0, "wood": 88.0, "gems": 88.0, "land": 72.0}
+		label_widths = {"level": 38.0, "xp": 42.0, "coins": 24.0, "wood": 24.0, "gems": 24.0, "land": 34.0}
+	var chips: Dictionary = ui["stat_chips"]
+	var labels: Dictionary = ui["stat_labels"]
+	var add_buttons: Dictionary = ui["resource_add_buttons"]
+	for key in chips.keys():
+		chips[key].custom_minimum_size.x = float(chip_widths[key])
+		labels[key].custom_minimum_size.x = float(label_widths[key])
+		labels[key].add_theme_font_size_override("font_size", 8 if micro else (9 if compact else 9))
+		if add_buttons.has(key):
+			add_buttons[key].custom_minimum_size = Vector2(15.0 if micro else 18.0, 20.0 if micro else 22.0)
+	var action_size := 26.0 if micro else (32.0 if compact else 36.0)
+	for action_button in ui["top_action_buttons"].values():
+		action_button.custom_minimum_size = Vector2(action_size, action_size)
+	var stats: HBoxContainer = ui["header_stats"]
+	stats.add_theme_constant_override("separation", 3 if micro else (4 if compact else 5))
+	var actions: HBoxContainer = ui["header_actions"]
+	actions.add_theme_constant_override("separation", 2 if micro else 4)
+	ui["header_panel"].queue_sort()
+
 func _build_ui() -> void:
 	var world := FarmArt.new()
 	world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -644,6 +694,8 @@ func _build_ui() -> void:
 	identity.add_theme_constant_override("separation", 7)
 	identity.custom_minimum_size.x = 190
 	identity.size_flags_horizontal = Control.SIZE_FILL
+	ui["header_identity"] = identity
+	ui["header_avatar_frame"] = avatar_frame
 	header_row.add_child(identity)
 	var avatar_frame := PanelContainer.new()
 	avatar_frame.custom_minimum_size = Vector2(44, 44)
@@ -668,6 +720,8 @@ func _build_ui() -> void:
 	var profile_stack := VBoxContainer.new()
 	profile_stack.custom_minimum_size.x = 134
 	profile_stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ui["profile_stack"] = profile_stack
+	ui["profile_title"] = null
 	profile_stack.add_theme_constant_override("separation", 0)
 	identity.add_child(profile_stack)
 	var title := _label(profile_stack, "RUST & ROOTS", 12)
@@ -676,6 +730,7 @@ func _build_ui() -> void:
 	title.custom_minimum_size = Vector2(134, 16)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title.add_theme_color_override("font_color", Color("#f0cf91"))
+	ui["profile_title"] = title
 	var profile := _button(profile_stack, profile_name + "  ✎", func(): _open_popup("Profile"))
 	profile.custom_minimum_size = Vector2(132, 22)
 	profile.add_theme_font_size_override("font_size", 9)
@@ -707,6 +762,8 @@ func _build_ui() -> void:
 	ui["header_stats"] = stats
 	ui["stat_labels"] = {}
 	var stat_chip_widths := {"level": 64.0, "xp": 88.0, "coins": 88.0, "wood": 88.0, "gems": 88.0, "land": 72.0}
+	ui["stat_chips"] = {}
+	ui["resource_add_buttons"] = {}
 	var stat_label_widths := {"level": 38.0, "xp": 42.0, "coins": 24.0, "wood": 24.0, "gems": 24.0, "land": 34.0}
 	for stat in [
 		{"key": "level", "caption": "УР. " + str(level)},
@@ -731,6 +788,7 @@ func _build_ui() -> void:
 		chip_style.content_margin_bottom = 2
 		chip.add_theme_stylebox_override("panel", chip_style)
 		stats.add_child(chip)
+		ui["stat_chips"][stat_key] = chip
 		var chip_row := HBoxContainer.new()
 		chip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip_row.add_theme_constant_override("separation", 3)
@@ -756,10 +814,12 @@ func _build_ui() -> void:
 			var add_button := _button(chip_row, "+", _open_popup.bind("ResourceShop"))
 			add_button.custom_minimum_size = Vector2(18, 22)
 			add_button.add_theme_font_size_override("font_size", 9)
+			ui["resource_add_buttons"][stat_key] = add_button
 
 	var top_actions := HBoxContainer.new()
 	top_actions.add_theme_constant_override("separation", 4)
 	header_row.add_child(top_actions)
+	ui["header_actions"] = top_actions
 	ui["top_action_buttons"] = {}
 	for action in [
 		{"icon": "mail", "popup": "Mail"},
@@ -771,6 +831,7 @@ func _build_ui() -> void:
 		action_button.custom_minimum_size = Vector2(36, 36)
 		action_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ui["top_action_buttons"][str(action["popup"])] = action_button
+	_apply_responsive_hud()
 
 	# Left rail from the reference: tasks, map and achievements.
 	var left_rail := PanelContainer.new()
