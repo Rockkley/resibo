@@ -187,12 +187,12 @@
 <path d="M310 470 710 266 1190 494 793 723 320 530Z" fill="none" stroke="#bba179" stroke-width="36" opacity=".92"/>
 <path d="M310 470 710 266 1190 494 793 723 320 530Z" fill="none" stroke="#e7d2a4" stroke-width="8" opacity=".7"/>
 <g id="garden-beds" filter="url(#shadow)">
- <use href="#bed" transform="translate(800 610)"/>
- <use href="#bed" transform="translate(360 635)"/>
- <use href="#bed" transform="translate(570 700)"/>
- <use href="#bed" transform="translate(800 775)"/>
- <use href="#bed" transform="translate(1030 700)"/>
- <use href="#bed" transform="translate(1190 690)"/>
+ <use href="#bed" transform="translate(760 610)"/>
+ <use href="#bed" transform="translate(320 620)"/>
+ <use href="#bed" transform="translate(550 700)"/>
+ <use href="#bed" transform="translate(760 800)"/>
+ <use href="#bed" transform="translate(960 610)"/>
+ <use href="#bed" transform="translate(1180 700)"/>
 </g>
 <!-- orchard and ornamental trees -->
 <g filter="url(#shadow)">
