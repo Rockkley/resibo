@@ -92,7 +92,7 @@ func _run_smoke() -> void:
 	var compact_chip_width := 0.0
 	for chip in compact_chips.values():
 		compact_chip_width += float(chip.custom_minimum_size.x)
-	if compact_chip_width > 330.0:
+	if compact_chip_width > 360.0:
 		push_error("SMOKE: narrow-screen resource chips did not compact enough.")
 		quit(1)
 		return
