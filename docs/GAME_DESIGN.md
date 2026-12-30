@@ -30,3 +30,8 @@ CI starts the main scene and tests profile isolation/resume, explicit logout, of
 ## 0.15.0 reference sprite pass
 
 The HUD uses individual SVG icon sprites for resource counters, mail, neighbours, settings, quests, map, achievements, construction, inventory, recipes, market, profile and camera controls. The seed picker uses six independently illustrated vegetable sprites from a dedicated atlas. The farm canvas applies a foliage/water shader so the landscape has continuous ambient movement in addition to the individual timed crop stages and animated world objects.
+
+
+## Save recovery — 0.23.0
+
+Profile loading now tries the primary JSON save and then its backup copy (.bak). A backup is used when the primary file cannot be opened, parses to invalid JSON, or does not contain a valid dictionary. The loader also checks for a backup when the primary file is missing. Automated integration coverage exercises both a corrupted primary file and a missing primary file while preserving the last valid profile state.
