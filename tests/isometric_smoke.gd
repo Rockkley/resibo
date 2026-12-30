@@ -88,6 +88,10 @@ func _run_smoke() -> void:
 		push_error("SMOKE: narrow-screen HUD did not enter its compact profile layout.")
 		quit(1)
 		return
+	if float(ui["xp_bar"].custom_minimum_size.x) > 78.1:
+		push_error("SMOKE: XP bar forced the profile column wider than its narrow-screen allocation.")
+		quit(1)
+		return
 	var compact_chips: Dictionary = ui.get("stat_chips", {})
 	var compact_chip_width := 0.0
 	for chip in compact_chips.values():
