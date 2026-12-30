@@ -639,10 +639,10 @@ func _apply_responsive_hud(viewport_width: float = -1.0) -> void:
 	var chip_widths: Dictionary
 	var label_widths: Dictionary
 	if micro:
-		chip_widths = {"level": 50.0, "xp": 60.0, "coins": 62.0, "wood": 62.0, "gems": 62.0, "land": 58.0}
+		chip_widths = {"level": 50.0, "xp": 60.0, "coins": 66.0, "wood": 66.0, "gems": 66.0, "land": 58.0}
 		label_widths = {"level": 27.0, "xp": 32.0, "coins": 18.0, "wood": 18.0, "gems": 18.0, "land": 32.0}
 	elif compact:
-		chip_widths = {"level": 56.0, "xp": 74.0, "coins": 68.0, "wood": 68.0, "gems": 68.0, "land": 66.0}
+		chip_widths = {"level": 56.0, "xp": 74.0, "coins": 76.0, "wood": 76.0, "gems": 76.0, "land": 66.0}
 		label_widths = {"level": 32.0, "xp": 38.0, "coins": 22.0, "wood": 22.0, "gems": 22.0, "land": 38.0}
 	else:
 		chip_widths = {"level": 64.0, "xp": 88.0, "coins": 88.0, "wood": 88.0, "gems": 88.0, "land": 72.0}
