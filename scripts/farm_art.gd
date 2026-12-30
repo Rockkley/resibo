@@ -238,6 +238,11 @@ var touch_dragged: Dictionary = {}
 var animal_state: Dictionary = {}
 var render_settings: Dictionary = {}
 
+func _notification(what: int) -> void:
+	# Пересчитываем масштаб и центр после изменения доступной области экрана.
+	if what == NOTIFICATION_RESIZED and is_node_ready():
+		call_deferred("center_camera")
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
@@ -300,7 +305,8 @@ func _rebuild_valid_cells() -> void:
 					placement_valid_cells.append(cell)
 
 func center_camera() -> void:
-	zoom = clampf(minf(size.x / WORLD_SIZE.x, size.y / WORLD_SIZE.y) * 1.10, MIN_ZOOM, MAX_ZOOM)
+	# Вписываем всю ферму в доступную область, не обрезая здания и грядки.
+	zoom = clampf(minf(size.x / WORLD_SIZE.x, size.y / WORLD_SIZE.y), MIN_ZOOM, MAX_ZOOM)
 	camera_offset = (size - WORLD_SIZE * zoom) * 0.5
 	_clamp_camera()
 	queue_redraw()
