@@ -638,8 +638,8 @@ func _apply_responsive_hud(viewport_width: float = -1.0) -> void:
 	var chip_widths: Dictionary
 	var label_widths: Dictionary
 	if micro:
-		chip_widths = {"level": 48.0, "xp": 58.0, "coins": 56.0, "wood": 56.0, "gems": 56.0, "land": 54.0}
-		label_widths = {"level": 27.0, "xp": 32.0, "coins": 19.0, "wood": 19.0, "gems": 19.0, "land": 32.0}
+		chip_widths = {"level": 50.0, "xp": 60.0, "coins": 62.0, "wood": 62.0, "gems": 62.0, "land": 58.0}
+		label_widths = {"level": 27.0, "xp": 32.0, "coins": 18.0, "wood": 18.0, "gems": 18.0, "land": 32.0}
 	elif compact:
 		chip_widths = {"level": 56.0, "xp": 74.0, "coins": 68.0, "wood": 68.0, "gems": 68.0, "land": 66.0}
 		label_widths = {"level": 32.0, "xp": 38.0, "coins": 22.0, "wood": 22.0, "gems": 22.0, "land": 38.0}
@@ -648,11 +648,15 @@ func _apply_responsive_hud(viewport_width: float = -1.0) -> void:
 		label_widths = {"level": 38.0, "xp": 42.0, "coins": 24.0, "wood": 24.0, "gems": 24.0, "land": 34.0}
 	var chips: Dictionary = ui["stat_chips"]
 	var labels: Dictionary = ui["stat_labels"]
+	var resource_icons: Dictionary = ui["resource_icons"]
 	var add_buttons: Dictionary = ui["resource_add_buttons"]
 	for key in chips.keys():
 		chips[key].custom_minimum_size.x = float(chip_widths[key])
 		labels[key].custom_minimum_size.x = float(label_widths[key])
-		labels[key].add_theme_font_size_override("font_size", 8 if micro else (9 if compact else 9))
+		labels[key].add_theme_font_size_override("font_size", 8 if micro else 9)
+		if resource_icons.has(key):
+			var icon_size := 14.0 if micro else (16.0 if compact else 18.0)
+			resource_icons[key].custom_minimum_size = Vector2(icon_size, icon_size)
 		if add_buttons.has(key):
 			add_buttons[key].custom_minimum_size = Vector2(15.0 if micro else 18.0, 20.0 if micro else 22.0)
 	var action_size := 26.0 if micro else (32.0 if compact else 36.0)
@@ -766,6 +770,7 @@ func _build_ui() -> void:
 	ui["stat_labels"] = {}
 	var stat_chip_widths := {"level": 64.0, "xp": 88.0, "coins": 88.0, "wood": 88.0, "gems": 88.0, "land": 72.0}
 	ui["stat_chips"] = {}
+	ui["resource_icons"] = {}
 	ui["resource_add_buttons"] = {}
 	var stat_label_widths := {"level": 38.0, "xp": 42.0, "coins": 24.0, "wood": 24.0, "gems": 24.0, "land": 34.0}
 	for stat in [
@@ -804,6 +809,7 @@ func _build_ui() -> void:
 			resource_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			resource_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			chip_row.add_child(resource_icon)
+			ui["resource_icons"][stat_key] = resource_icon
 		var chip_label := _label(chip_row, str(stat["caption"]), 9)
 		chip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		chip_label.clip_text = true
