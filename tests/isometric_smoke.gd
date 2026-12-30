@@ -19,7 +19,8 @@ func _run_smoke() -> void:
 		push_error("SMOKE: barn has not been separated from the farmhouse footprint.")
 		quit(1)
 		return
-	if not farm_source.contains('"position": Vector2(300, 680), "scale": 0.84'):
+	var farm_script_source := FileAccess.get_file_as_string("res://scripts/farm_art.gd")
+	if not farm_script_source.contains('"position": Vector2(300, 680), "scale": 0.84'):
 		push_error("SMOKE: oak tree still overlaps the relocated barn area.")
 		quit(1)
 		return
