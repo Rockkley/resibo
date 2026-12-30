@@ -101,3 +101,12 @@
 - Refit the farm camera to the entire available world area and recalculate framing after viewport resizing.
 - Added smoke checks for HUD height, horizontal counter space, single-line stat labels and complete world framing.
 - Android version: 0.24.0 (version code 27).
+
+## 0.25.0 — Responsive landscape HUD
+
+- Added three adaptive HUD density profiles for wide, compact and narrow Android landscape screens.
+- Scales the player identity block, avatar, resource chips, resource icons and quick-action buttons according to available viewport width.
+- Keeps all six resource counters on a single horizontal line without pushing controls outside the header.
+- Recalculates HUD sizing when the application viewport changes and restores the wide layout when space becomes available again.
+- Added regression coverage for narrow (720 px) and wide (1280 px) viewport layouts.
+- Android version: 0.25.0 (version code 28).
