@@ -310,7 +310,7 @@ func _run_smoke() -> void:
 			push_error("SMOKE: ambient render pass is missing: " + ambient_pass)
 			quit(1)
 			return
-		var pass_end := culling_source.find("\\nfunc ", pass_start + 1)
+		var pass_end := culling_source.find("\nfunc ", pass_start + 1)
 		if pass_end < 0:
 			pass_end = culling_source.length()
 		var pass_source := culling_source.substr(pass_start, pass_end - pass_start)
