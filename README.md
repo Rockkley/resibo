@@ -37,3 +37,6 @@ The top player HUD keeps the profile, level, XP and resource counters in a compa
 Current Android build: **0.25.0** (version code 28), with responsive HUD sizing for narrow and wide landscape screens.
 
 Current Android build: **0.26.0** (version code 29).
+
+
+Farm layout update: build **0.26.0** moves the six starting garden beds into the open courtyard, synchronizes the baked illustration with their interaction coordinates, and protects the tap targets of the orchard tree, well and moving farm animals.
