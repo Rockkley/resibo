@@ -102,7 +102,7 @@
  <path d="M135 465h49l20-29 21 25" fill="none" stroke="#795134" stroke-width="7"/>
 </g>
 <!-- barn at left -->
-<g transform="translate(0 160)">
+<g transform="translate(0 200)">
 <g filter="url(#shadow)">
  <path d="M18 439 129 380 238 435 238 548 129 607 18 550Z" fill="#6b472e"/>
  <path d="M18 420 129 360 238 420 238 531 129 591 18 531Z" fill="#b7794f" stroke="#623d2a" stroke-width="8"/>
