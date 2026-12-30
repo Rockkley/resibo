@@ -2502,23 +2502,32 @@ func _save_game() -> void:
 			break
 	_save_profile_catalog()
 
+func _read_save_dictionary(path: String) -> Dictionary:
+	# Сначала читаем основной файл, затем резервную копию — даже если основной файл существует, но повреждён.
+	for candidate_path in [path, path + ".bak"]:
+		if not FileAccess.file_exists(candidate_path):
+			continue
+		var file := FileAccess.open(candidate_path, FileAccess.READ)
+		if file == null:
+			continue
+		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		file.close()
+		if parsed is Dictionary and not parsed.is_empty():
+			if candidate_path != path:
+				push_warning("Основное сохранение повреждено. Прогресс восстановлен из резервной копии.")
+			return parsed
+	return {}
+
 func _load_game() -> void:
 	_reset_game_state()
 	var path := _profile_save_path(active_profile_id)
-	if not FileAccess.file_exists(path):
+	if not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"):
 		for i in range(4):
 			plots.append(_new_plot("Home", HOME_START_CELLS[i].x, HOME_START_CELLS[i].y, i))
 		return
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null and FileAccess.file_exists(path + ".bak"):
-		file = FileAccess.open(path + ".bak", FileAccess.READ)
-	if file == null:
-		push_error("Could not read active farmer save.")
-		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("Active farmer save is invalid JSON.")
+	var parsed := _read_save_dictionary(path)
+	if parsed.is_empty():
+		push_error("Could not load active farmer save or its backup.")
 		return
 	profile_name = str(parsed.get("profile_name", "Farmer"))
 	coins = int(parsed.get("coins", 120))
