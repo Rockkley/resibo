@@ -618,17 +618,19 @@ func _apply_responsive_hud(viewport_width: float = -1.0) -> void:
 	if not ui.has("header_identity") or not ui.has("header_stats"):
 		return
 	var width := viewport_width if viewport_width > 0.0 else get_viewport_rect().size.x
-	var micro := width < 680.0
-	var compact := width < 960.0
+	var micro := width < 760.0
+	var compact := width < 1024.0
 	var identity_width := 190.0 if not compact else (126.0 if micro else 154.0)
 	var avatar_size := 44.0 if not micro else 36.0
 	var profile_width := identity_width - avatar_size - 12.0
 	var identity: HBoxContainer = ui["header_identity"]
 	var avatar: PanelContainer = ui["header_avatar_frame"]
+	var avatar_texture: TextureRect = ui["header_avatar_texture"]
 	var profile_stack: VBoxContainer = ui["profile_stack"]
 	var title: Label = ui["profile_title"]
 	identity.custom_minimum_size.x = identity_width
 	avatar.custom_minimum_size = Vector2(avatar_size, avatar_size)
+	avatar_texture.custom_minimum_size = Vector2(avatar_size - 4.0, avatar_size - 4.0)
 	profile_stack.custom_minimum_size.x = profile_width
 	title.custom_minimum_size.x = profile_width
 	var profile: Button = ui["profile_button"]
@@ -695,9 +697,9 @@ func _build_ui() -> void:
 	identity.custom_minimum_size.x = 190
 	identity.size_flags_horizontal = Control.SIZE_FILL
 	ui["header_identity"] = identity
-	ui["header_avatar_frame"] = avatar_frame
 	header_row.add_child(identity)
 	var avatar_frame := PanelContainer.new()
+	ui["header_avatar_frame"] = avatar_frame
 	avatar_frame.custom_minimum_size = Vector2(44, 44)
 	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var avatar_style := StyleBoxFlat.new()
@@ -712,6 +714,7 @@ func _build_ui() -> void:
 	avatar_frame.add_theme_stylebox_override("panel", avatar_style)
 	identity.add_child(avatar_frame)
 	var avatar := TextureRect.new()
+	ui["header_avatar_texture"] = avatar
 	avatar.texture = FARMER_AVATAR
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
