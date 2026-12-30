@@ -110,3 +110,11 @@
 - Recalculates HUD sizing when the application viewport changes and restores the wide layout when space becomes available again.
 - Added regression coverage for narrow (720 px) and wide (1280 px) viewport layouts.
 - Android version: 0.25.0 (version code 28).
+
+## 0.26.0 — Farm composition correction
+
+- Corrected the six runtime garden-bed anchor points to match the exact coordinates painted into the static farm background; crop sprites, selection outlines and tap targets no longer drift 74 px below the beds.
+- Moved the barn 200 px down into a separate lower-left clearing, eliminating its overlap with the farmhouse footprint.
+- Relocated the nearby oak tree and updated its interaction hotspot and scenery blocker to match the revised composition.
+- Added smoke checks that compare all six runtime bed anchors with the SVG background and verify the barn's separated transform.
+- Android version: 0.26.0 (version code 29).
