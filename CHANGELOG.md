@@ -92,3 +92,12 @@
 - Warn when recovery succeeds from the backup so a damaged primary file is not silently mistaken for a clean save.
 - Add integration smoke tests for corrupted-primary and backup-only recovery paths.
 - Android version: 0.23.0 (version code 26).
+
+## 0.24.0 — Compact responsive HUD and camera framing
+
+- Rebuilt the top HUD sizing so player identity, six stat chips and action buttons share a single horizontal row.
+- Disabled word wrapping for compact resource labels; assigned explicit chip widths and moved each resource-shop plus button inside its matching resource chip.
+- Reduced the oversized avatar and top action controls and tightened the header height.
+- Refit the farm camera to the entire available world area and recalculate framing after viewport resizing.
+- Added smoke checks for HUD height, horizontal counter space, single-line stat labels and complete world framing.
+- Android version: 0.24.0 (version code 27).
