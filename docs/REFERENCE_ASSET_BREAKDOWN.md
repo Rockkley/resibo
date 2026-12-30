@@ -78,3 +78,7 @@ Wooden fence segments were also extracted into `assets/fence_wood.svg`. Eight se
 ## 0.21.0 — Camera-aware render culling
 
 Independent world props and placed farm objects now share a viewport visibility predicate in `scripts/farm_art.gd`. The predicate maps the visible control rectangle back into world coordinates and expands it by a conservative margin. Individual sprite passes keep their original world positions, transforms and animation phases; objects outside the expanded view are simply not submitted for drawing until the camera approaches them. Gameplay hit testing and save data are unchanged.
+
+## 0.22.0 — Ambient render culling
+
+Ambient effects and fixed landmarks now use the same world-space viewport predicate as extracted scenery and placed farm objects. Individual particles are tested using conservative bounds that include their visible size and motion. Fixed landmarks are skipped as complete groups when outside the expanded camera view. Animated characters use one conservative group bound. No simulation state, interaction signal, world coordinate, or animation phase is modified.
