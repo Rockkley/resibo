@@ -35,3 +35,5 @@ GitHub Actions starts the scene, runs profile and gameplay integration tests, ex
 The top player HUD keeps the profile, level, XP and resource counters in a compact horizontal layout. Resource labels stay on one line and their shop shortcuts remain attached to their corresponding resource chips. The farm camera fits the full estate to the available game viewport and recenters after screen-size changes.
 
 Current Android build: **0.25.0** (version code 28), with responsive HUD sizing for narrow and wide landscape screens.
+
+Current Android build: **0.26.0** (version code 29).
