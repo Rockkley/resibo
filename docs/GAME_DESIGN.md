@@ -35,3 +35,7 @@ The HUD uses individual SVG icon sprites for resource counters, mail, neighbours
 ## Save recovery — 0.23.0
 
 Profile loading now tries the primary JSON save and then its backup copy (.bak). A backup is used when the primary file cannot be opened, parses to invalid JSON, or does not contain a valid dictionary. The loader also checks for a backup when the primary file is missing. Automated integration coverage exercises both a corrupted primary file and a missing primary file while preserving the last valid profile state.
+
+## UI layout and camera framing — 0.24.0
+
+The top HUD now uses explicit single-line resource labels and minimum chip widths, with its resource-shop actions nested inside the matching resource chip. Player identity and actions occupy fixed-width regions while the stat row receives the remaining horizontal space. The farm canvas recalculates its camera fit whenever its viewport changes and uses a fit-to-world scale so the complete illustrated estate remains visible. Regression tests validate the HUD bounds and camera fit.
