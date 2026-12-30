@@ -615,7 +615,7 @@ func _place_building_at(cell: Vector2i, area_id: String) -> void:
 func _build_ui() -> void:
 	var world := FarmArt.new()
 	world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	world.offset_top = 68
+	world.offset_top = 74
 	world.offset_bottom = -76
 	world.plot_pressed.connect(_on_plot_pressed)
 	world.building_pressed.connect(_on_building_pressed)
@@ -630,7 +630,8 @@ func _build_ui() -> void:
 	header.offset_left = 8
 	header.offset_right = -8
 	header.offset_top = 6
-	header.offset_bottom = 62
+	header.offset_bottom = 70
+	header.custom_minimum_size.y = 58
 	header.z_index = 10
 	_skin_panel(header, Color("#4b3527"), Color("#d5b777"))
 	add_child(header)
@@ -640,10 +641,11 @@ func _build_ui() -> void:
 
 	var identity := HBoxContainer.new()
 	identity.add_theme_constant_override("separation", 7)
-	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.custom_minimum_size.x = 190
+	identity.size_flags_horizontal = Control.SIZE_FILL
 	header_row.add_child(identity)
 	var avatar_frame := PanelContainer.new()
-	avatar_frame.custom_minimum_size = Vector2(48, 48)
+	avatar_frame.custom_minimum_size = Vector2(44, 44)
 	var avatar_style := StyleBoxFlat.new()
 	avatar_style.bg_color = Color("#4b3427")
 	avatar_style.border_color = Color("#e5bf78")
@@ -659,15 +661,16 @@ func _build_ui() -> void:
 	avatar.texture = FARMER_AVATAR
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	avatar.custom_minimum_size = Vector2(42, 42)
+	avatar.custom_minimum_size = Vector2(40, 40)
 	avatar_frame.add_child(avatar)
 	var profile_stack := VBoxContainer.new()
+	profile_stack.custom_minimum_size.x = 134
 	profile_stack.add_theme_constant_override("separation", 0)
 	identity.add_child(profile_stack)
 	var title := _label(profile_stack, "RUST & ROOTS", 16)
 	title.add_theme_color_override("font_color", Color("#f0cf91"))
 	var profile := _button(profile_stack, profile_name + "  ✎", func(): _open_popup("Profile"))
-	profile.custom_minimum_size = Vector2(140, 18)
+	profile.custom_minimum_size = Vector2(132, 18)
 	profile.add_theme_font_size_override("font_size", 10)
 	ui["profile_button"] = profile
 	var xp_bar := ProgressBar.new()
@@ -675,16 +678,19 @@ func _build_ui() -> void:
 	xp_bar.max_value = _xp_to_next()
 	xp_bar.value = xp
 	xp_bar.show_percentage = false
-	xp_bar.custom_minimum_size = Vector2(140, 6)
+	xp_bar.custom_minimum_size = Vector2(132, 6)
 	xp_bar.add_theme_stylebox_override("background", _bar_style(Color("#4a382a")))
 	xp_bar.add_theme_stylebox_override("fill", _bar_style(Color("#4ba6bd")))
 	profile_stack.add_child(xp_bar)
 	ui["xp_bar"] = xp_bar
 
 	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 6)
+	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.add_theme_constant_override("separation", 5)
 	header_row.add_child(stats)
 	ui["stat_labels"] = {}
+	var stat_chip_widths := {"level": 64.0, "xp": 88.0, "coins": 88.0, "wood": 88.0, "gems": 88.0, "land": 72.0}
+	var stat_label_widths := {"level": 38.0, "xp": 42.0, "coins": 24.0, "wood": 24.0, "gems": 24.0, "land": 34.0}
 	for stat in [
 		{"key": "level", "caption": "УР. " + str(level)},
 		{"key": "xp", "caption": "XP " + str(xp) + "/" + str(_xp_to_next())},
@@ -693,38 +699,45 @@ func _build_ui() -> void:
 		{"key": "gems", "caption": str(gems), "icon": "gem"},
 		{"key": "land", "caption": "✦ " + str(estate_points)}
 	]:
+		var stat_key := str(stat["key"])
 		var chip := PanelContainer.new()
+		chip.custom_minimum_size = Vector2(float(stat_chip_widths[stat_key]), 42)
 		var chip_style := StyleBoxFlat.new()
 		chip_style.bg_color = Color("#496347")
 		chip_style.border_color = Color("#bc925a")
 		chip_style.set_border_width_all(1)
 		chip_style.set_corner_radius_all(8)
-		chip_style.content_margin_left = 8
-		chip_style.content_margin_right = 8
-		chip_style.content_margin_top = 3
-		chip_style.content_margin_bottom = 3
+		chip_style.content_margin_left = 5
+		chip_style.content_margin_right = 5
+		chip_style.content_margin_top = 2
+		chip_style.content_margin_bottom = 2
 		chip.add_theme_stylebox_override("panel", chip_style)
 		stats.add_child(chip)
 		var chip_row := HBoxContainer.new()
-		chip_row.add_theme_constant_override("separation", 4)
+		chip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip_row.add_theme_constant_override("separation", 3)
 		chip.add_child(chip_row)
 		if stat.has("icon"):
 			var resource_icon := TextureRect.new()
 			resource_icon.texture = _reference_ui_icon(str(stat["icon"]))
-			resource_icon.custom_minimum_size = Vector2(21, 21)
+			resource_icon.custom_minimum_size = Vector2(18, 18)
 			resource_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			resource_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			resource_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			chip_row.add_child(resource_icon)
-		var chip_label := _label(chip_row, str(stat["caption"]), 10)
+		var chip_label := _label(chip_row, str(stat["caption"]), 9)
+		chip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		chip_label.clip_text = true
+		chip_label.custom_minimum_size.x = float(stat_label_widths[stat_key])
+		chip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		chip_label.add_theme_color_override("font_color", Color("#f7e7ca"))
-		ui["stat_labels"][str(stat["key"])] = chip_label
-		if str(stat["key"]) in ["coins", "wood", "gems"]:
-			var add_button := _button(stats, "+", _open_popup.bind("ResourceShop"))
-			add_button.custom_minimum_size = Vector2(24, 28)
-			add_button.add_theme_font_size_override("font_size", 12)
+		ui["stat_labels"][stat_key] = chip_label
+		if stat_key in ["coins", "wood", "gems"]:
+			var add_button := _button(chip_row, "+", _open_popup.bind("ResourceShop"))
+			add_button.custom_minimum_size = Vector2(18, 22)
+			add_button.add_theme_font_size_override("font_size", 9)
 
 	var top_actions := HBoxContainer.new()
 	top_actions.add_theme_constant_override("separation", 4)
@@ -737,7 +750,7 @@ func _build_ui() -> void:
 	]:
 		var action_button := _button(top_actions, "", _open_popup.bind(str(action["popup"])))
 		_set_button_icon(action_button, str(action["icon"]))
-		action_button.custom_minimum_size = Vector2(42, 40)
+		action_button.custom_minimum_size = Vector2(36, 36)
 		ui["top_action_buttons"][str(action["popup"])] = action_button
 
 	# Left rail from the reference: tasks, map and achievements.
