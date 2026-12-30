@@ -760,7 +760,6 @@ func _build_ui() -> void:
 		_set_button_icon(action_button, str(action["icon"]))
 		action_button.custom_minimum_size = Vector2(36, 36)
 		action_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		action_button.icon_max_width = 22
 		ui["top_action_buttons"][str(action["popup"])] = action_button
 
 	# Left rail from the reference: tasks, map and achievements.
