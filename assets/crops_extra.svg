@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="288" viewBox="0 0 192 288">
+<defs>
+ <linearGradient id="wood" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#e0b47b"/><stop offset=".5" stop-color="#a86f43"/><stop offset="1" stop-color="#68412a"/></linearGradient>
+ <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#956440"/><stop offset="1" stop-color="#493026"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cde99a"/><stop offset=".48" stop-color="#81b75c"/><stop offset="1" stop-color="#3c7040"/></linearGradient>
+ <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#acd37a"/><stop offset="1" stop-color="#426e3d"/></linearGradient>
+ <linearGradient id="beet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ed7892"/><stop offset=".52" stop-color="#a92f53"/><stop offset="1" stop-color="#5b203d"/></linearGradient>
+ <linearGradient id="cabbage" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1efad"/><stop offset=".48" stop-color="#9dbc68"/><stop offset="1" stop-color="#557c43"/></linearGradient>
+</defs>
+<!-- Капуста: всходы, формирование кочана, зрелый кочан -->
+<g transform="translate(0 0)">
+ <ellipse cx="48" cy="84" rx="43" ry="7" fill="#1b2b21" opacity=".3"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#wood)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/><path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="#795038"/>
+ <path d="M5 53L48 77L91 53M5 53L48 30L91 53" fill="none" stroke="#e0b47b" stroke-width="3.5"/>
+ <path d="M48 67Q26 45 29 34Q45 32 49 59Q57 34 72 36Q77 53 51 68Z" fill="url(#leaf)" stroke="#477b43" stroke-width="2"/>
+ <path d="M48 68Q14 56 18 47Q34 42 49 63M51 67Q79 50 83 44Q87 59 53 70Z" fill="url(#leafDark)" stroke="#477b43" stroke-width="2"/>
+ <path d="M49 64Q45 49 48 40" fill="none" stroke="#d9edaa" stroke-width="2"/>
+</g>
+<g transform="translate(0 96)">
+ <ellipse cx="48" cy="84" rx="43" ry="7" fill="#1b2b21" opacity=".3"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#wood)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/><path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="#795038"/>
+ <path d="M5 53L48 77L91 53M5 53L48 30L91 53" fill="none" stroke="#e0b47b" stroke-width="3.5"/>
+ <path d="M48 65Q25 41 26 21Q43 24 50 55Q64 23 79 28Q83 48 53 67Z" fill="url(#leaf)" stroke="#477b43" stroke-width="2.5"/>
+ <path d="M47 65Q12 53 15 38Q30 34 48 58M52 66Q87 48 85 35Q70 34 52 59Z" fill="url(#leafDark)" stroke="#477b43" stroke-width="2.5"/>
+ <path d="M49 63Q32 47 39 35Q52 33 56 48Q68 38 77 49Q73 64 53 68Q41 69 49 63Z" fill="url(#cabbage)" stroke="#557c43" stroke-width="2"/>
+ <path d="M49 46Q54 56 52 65M40 51Q48 55 48 65M63 48Q57 57 55 65" fill="none" stroke="#e7efb8" stroke-width="1.8" opacity=".85"/>
+</g>
+<g transform="translate(0 192)">
+ <ellipse cx="48" cy="84" rx="43" ry="7" fill="#1b2b21" opacity=".3"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#wood)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/><path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="#795038"/>
+ <path d="M5 53L48 77L91 53M5 53L48 30L91 53" fill="none" stroke="#e0b47b" stroke-width="3.5"/>
+ <path d="M48 65Q20 48 19 27Q39 21 50 55Q61 21 83 26Q87 48 53 68Z" fill="url(#leaf)" stroke="#477b43" stroke-width="2.7"/>
+ <path d="M47 65Q7 58 11 42Q30 33 48 58M53 66Q91 55 86 39Q70 33 52 58Z" fill="url(#leafDark)" stroke="#477b43" stroke-width="2.7"/>
+ <path d="M48 65Q28 47 35 29Q48 19 60 31Q75 24 82 42Q79 62 54 69Q48 70 48 65Z" fill="url(#cabbage)" stroke="#456d3a" stroke-width="3"/>
+ <path d="M47 32Q57 46 53 65M34 40Q47 47 48 64M67 37Q58 49 56 64M28 51Q38 53 43 64M75 50Q65 54 59 66" fill="none" stroke="#e8f3bd" stroke-width="2.1" stroke-linecap="round"/>
+ <path d="M48 30Q55 38 55 49" fill="none" stroke="#f3f4c9" stroke-width="1.6"/>
+</g>
+<!-- Свёкла: всходы, формирование корнеплода, зрелый корнеплод -->
+<g transform="translate(96 0)">
+ <ellipse cx="48" cy="84" rx="43" ry="7" fill="#1b2b21" opacity=".3"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#wood)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/><path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="#795038"/>
+ <path d="M5 53L48 77L91 53M5 53L48 30L91 53" fill="none" stroke="#e0b47b" stroke-width="3.5"/>
+ <path d="M48 67Q23 47 26 30Q43 31 49 60Q59 32 76 33Q82 50 52 68Z" fill="url(#leaf)" stroke="#477b43" stroke-width="2"/>
+ <path d="M48 67Q15 57 17 42Q31 40 49 62M52 67Q82 52 84 40Q68 38 52 61Z" fill="url(#leafDark)" stroke="#477b43" stroke-width="2"/>
+ <path d="M49 68Q40 69 43 79Q48 84 54 78Q57 70 49 68Z" fill="url(#beet)" stroke="#6b2942" stroke-width="1.5"/>
+</g>
+<g transform="translate(96 96)">
+ <ellipse cx="48" cy="84" rx="43" ry="7" fill="#1b2b21" opacity=".3"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#wood)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/><path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="#795038"/>
+ <path d="M5 53L48 77L91 53M5 53L48 30L91 53" fill="none" stroke="#e0b47b" stroke-width="3.5"/>
+ <path d="M48 67Q22 46 23 22Q44 23 50 58Q62 22 81 29Q84 48 53 68Z" fill="url(#leaf)" stroke="#477b43" stroke-width="2.5"/>
+ <path d="M48 67Q10 58 14 39Q31 34 49 60M53 67Q90 50 86 34Q69 33 52 60Z" fill="url(#leafDark)" stroke="#477b43" stroke-width="2.5"/>
+ <path d="M49 67Q35 63 38 80Q42 92 51 89Q65 83 57 69Q54 65 49 67Z" fill="url(#beet)" stroke="#68213d" stroke-width="2.4"/>
+ <path d="M46 71Q48 82 48 88M44 73Q40 77 43 83" fill="none" stroke="#f4a1ac" stroke-width="1.7"/>
+ <path d="M49 67Q34 57 34 46Q45 44 50 62Q59 43 70 48Q72 61 53 68Z" fill="#94b85c" stroke="#477b43" stroke-width="1.8"/>
+</g>
+<g transform="translate(96 192)">
+ <ellipse cx="48" cy="84" rx="43" ry="7" fill="#1b2b21" opacity=".3"/>
+ <path d="M5 54L48 76L91 54V70L48 95L5 70Z" fill="url(#wood)" stroke="#573924" stroke-width="1.5"/>
+ <path d="M5 54L48 76V94L5 70Z" fill="#87532f"/><path d="M48 76L91 54V70L48 94Z" fill="#b77d49"/>
+ <path d="M5 54L48 30L91 54L48 78Z" fill="url(#soil)" stroke="#593a27" stroke-width="2"/>
+ <path d="M13 54L48 35L83 54L48 73Z" fill="#795038"/>
+ <path d="M5 53L48 77L91 53M5 53L48 30L91 53" fill="none" stroke="#e0b47b" stroke-width="3.5"/>
+ <path d="M47 66Q18 48 20 20Q43 22 50 58Q64 17 84 27Q88 49 53 68Z" fill="url(#leaf)" stroke="#477b43" stroke-width="2.7"/>
+ <path d="M47 66Q8 57 12 38Q31 34 49 59M53 66Q94 51 86 32Q69 32 52 60Z" fill="url(#leafDark)" stroke="#477b43" stroke-width="2.7"/>
+ <path d="M48 66Q30 58 35 77Q39 93 49 96Q63 91 62 77Q62 62 48 66Z" fill="url(#beet)" stroke="#67203e" stroke-width="2.8"/>
+ <path d="M49 69Q51 82 49 94M42 73Q41 82 46 88" fill="none" stroke="#f4a1ac" stroke-width="2"/>
+ <path d="M49 68Q29 52 34 38Q46 36 51 61Q61 38 76 43Q79 59 53 69Z" fill="#9ebd63" stroke="#477b43" stroke-width="2"/>
+ <path d="M50 64Q44 48 48 30M53 63Q65 44 70 33" fill="none" stroke="#d9e99b" stroke-width="1.6"/>
+</g>
+</svg>

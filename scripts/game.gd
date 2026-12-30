@@ -6,7 +6,8 @@ const BACKDROP_BUILDINGS := ["Mill", "Bakery", "ArcaneStill"]
 const CROP_DISPLAY_NAMES := {
 	"Turnip": "Репа", "Carrot": "Морковь", "Potato": "Картофель", "Wheat": "Пшеница",
 	"Tomato": "Помидор", "Corn": "Кукуруза", "Pumpkin": "Тыква", "Strawberry": "Клубника",
-	"Sunflower": "Подсолнечник", "Grape": "Виноград", "Moonberry": "Лунная ягода", "Crystalroot": "Кристаллокорень"
+	"Sunflower": "Подсолнечник", "Grape": "Виноград", "Moonberry": "Лунная ягода", "Crystalroot": "Кристаллокорень",
+	"Cabbage": "Капуста", "Beet": "Свёкла"
 }
 const BUILDING_DISPLAY_NAMES := {
 	"Mill": "Мельница", "Bakery": "Пекарня", "JamKitchen": "Варочная мастерская",
@@ -15,7 +16,8 @@ const BUILDING_DISPLAY_NAMES := {
 const CROP_XP := {
 	"Turnip": 3, "Carrot": 6, "Potato": 8, "Wheat": 10,
 	"Tomato": 12, "Corn": 14, "Pumpkin": 18, "Strawberry": 20,
-	"Sunflower": 22, "Grape": 25, "Moonberry": 35, "Crystalroot": 45
+	"Sunflower": 22, "Grape": 25, "Moonberry": 35, "Crystalroot": 45,
+	"Cabbage": 24, "Beet": 28
 }
 const TASKS := [
 	{"id": "plant_three", "title": "Первые борозды", "description": "Посади три культуры на ферме.", "key": "planted", "target": 3, "coins": 80, "wood": 12, "xp": 45},
@@ -26,12 +28,26 @@ const TASKS := [
 ]
 const PROFILE_INDEX_PATH := "user://profiles.json"
 const CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_growth.svg")
+const EXTRA_CROP_PREVIEW_ATLAS: Texture2D = preload("res://assets/crops_extra.svg")
+const REFERENCE_UI_ATLAS: Texture2D = preload("res://assets/reference_ui_atlas.svg")
+const REFERENCE_SEED_ATLAS: Texture2D = preload("res://assets/reference_seed_icons.svg")
+const REFERENCE_UI_ICON_INDEX := {
+	"coin": 0, "wood": 1, "gem": 2, "mail": 3, "friends": 4, "settings": 5,
+	"tasks": 6, "map": 7, "trophy": 8, "build": 9, "inventory": 10, "recipes": 11,
+	"market": 12, "profile": 13, "camera_plus": 14, "camera_minus": 15, "camera_pan": 16
+}
+const REFERENCE_SEED_ICON_INDEX := {"Carrot": 0, "Tomato": 1, "Cabbage": 2, "Corn": 3, "Pumpkin": 4, "Beet": 5}
 const FARMER_AVATAR: Texture2D = preload("res://assets/farmer_portrait.svg")
 const CROP_SPRITE_INDEX := {
 	"Turnip": 0, "Carrot": 1, "Potato": 2, "Wheat": 3,
 	"Tomato": 4, "Corn": 5, "Pumpkin": 6, "Strawberry": 7,
-	"Sunflower": 8, "Grape": 9, "Moonberry": 10, "Crystalroot": 11
+	"Sunflower": 8, "Grape": 9, "Moonberry": 10, "Crystalroot": 11,
+	"Cabbage": 12, "Beet": 13
 }
+const SEED_PICKER_ORDER := [
+	"Carrot", "Tomato", "Cabbage", "Corn", "Pumpkin", "Beet",
+	"Turnip", "Potato", "Wheat", "Strawberry", "Sunflower", "Grape", "Moonberry", "Crystalroot"
+]
 const AREA_GRID_BOUNDS := {
 	"Orchard": Rect2i(7, 9, 3, 3),
 	"Home": Rect2i(10, 8, 3, 3),
@@ -46,7 +62,7 @@ const HOME_START_CELLS := [Vector2i(10, 8), Vector2i(12, 8), Vector2i(10, 9), Ve
 
 const CROPS := {
 	"Turnip": {"name": "Turnip", "level": 1, "seed": 4, "sell": 18, "seconds": 120},
-	"Carrot": {"name": "Carrot", "level": 2, "seed": 7, "sell": 34, "seconds": 240},
+	"Carrot": {"name": "Carrot", "level": 1, "seed": 7, "sell": 34, "seconds": 240},
 	"Potato": {"name": "Potato", "level": 3, "seed": 10, "sell": 58, "seconds": 420},
 	"Wheat": {"name": "Wheat", "level": 4, "seed": 14, "sell": 84, "seconds": 600},
 	"Tomato": {"name": "Tomato", "level": 5, "seed": 20, "sell": 120, "seconds": 900},
@@ -56,7 +72,9 @@ const CROPS := {
 	"Sunflower": {"name": "Sunflower", "level": 9, "seed": 55, "sell": 390, "seconds": 3000},
 	"Grape": {"name": "Grape", "level": 10, "seed": 70, "sell": 520, "seconds": 4200},
 	"Moonberry": {"name": "Moonberry", "level": 12, "seed": 90, "sell": 700, "seconds": 5400},
-	"Crystalroot": {"name": "Crystalroot", "level": 15, "seed": 120, "sell": 980, "seconds": 7200}
+	"Crystalroot": {"name": "Crystalroot", "level": 15, "seed": 120, "sell": 980, "seconds": 7200},
+	"Cabbage": {"name": "Cabbage", "level": 8, "seed": 60, "sell": 440, "seconds": 3600},
+	"Beet": {"name": "Beet", "level": 10, "seed": 75, "sell": 560, "seconds": 4200}
 }
 
 const AREAS := [
@@ -81,7 +99,7 @@ const PRODUCT_NAMES := {
 	"Bread": "Свежий хлеб", "BerryPie": "Ягодный пирог", "PumpkinLoaf": "Тыквенный хлеб",
 	"Jam": "Клубничное варенье", "GrapeJam": "Виноградное варенье", "MoonJam": "Лунное варенье",
 	"Oil": "Подсолнечное масло", "PumpkinOil": "Тыквенное масло",
-	"Preserves": "Овощные консервы", "RootPickles": "Маринованные корнеплоды", "FruitPreserves": "Фруктовые консервы",
+	"Preserves": "Овощные консервы", "RootPickles": "Маринованные корнеплоды", "FruitPreserves": "Фруктовые консервы", "CabbagePickles": "Маринованная капуста", "BeetPickles": "Маринованная свёкла",
 	"Essence": "Лунная эссенция", "CrystalEssence": "Кристальная эссенция", "Serum": "Звёздная сыворотка",
 	"Milk": "Молоко", "Egg": "Яйца", "Apple": "Яблоки"
 }
@@ -109,7 +127,9 @@ const BUILDING_RECIPES := {
 	"Preserves": [
 		{"id": "Preserves", "name": "Vegetable Preserves", "inputs": {"Tomato": 2, "Corn": 2}, "product": "Preserves", "product_name": "Vegetable Preserves", "value": 2450, "seconds": 2400},
 		{"id": "RootPickles", "name": "Root Pickles", "inputs": {"Carrot": 2, "Potato": 2}, "product": "RootPickles", "product_name": "Root Pickles", "value": 1650, "seconds": 1600},
-		{"id": "FruitPreserves", "name": "Fruit Preserves", "inputs": {"Strawberry": 2, "Grape": 1}, "product": "FruitPreserves", "product_name": "Fruit Preserves", "value": 2500, "seconds": 2700}
+		{"id": "FruitPreserves", "name": "Fruit Preserves", "inputs": {"Strawberry": 2, "Grape": 1}, "product": "FruitPreserves", "product_name": "Fruit Preserves", "value": 2500, "seconds": 2700},
+		{"id": "CabbagePickles", "name": "Cabbage Pickles", "inputs": {"Cabbage": 2, "Carrot": 1}, "product": "CabbagePickles", "product_name": "Cabbage Pickles", "value": 1850, "seconds": 1950},
+		{"id": "BeetPickles", "name": "Beet Pickles", "inputs": {"Beet": 2, "Carrot": 1}, "product": "BeetPickles", "product_name": "Beet Pickles", "value": 2100, "seconds": 2250}
 	],
 	"ArcaneStill": [
 		{"id": "Essence", "name": "Moon Essence", "inputs": {"Moonberry": 2}, "product": "Essence", "product_name": "Moon Essence", "value": 5100, "seconds": 3600},
@@ -127,13 +147,15 @@ const CHAPTERS := [
 ]
 
 var profile_name := ""
+var reference_ui_atlas: Texture2D
+var reference_seed_atlas: Texture2D
 var coins := 120
 var wood := 142
 var gems := 12
 var xp := 0
 var estate_points := 1
 var level := 1
-var selected_crop := "Turnip"
+var selected_crop := "Carrot"
 var selected_plot := 0
 var plots: Array = []
 var inventory: Dictionary = {}
@@ -162,6 +184,8 @@ var last_tree_harvest_at := 0
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	reference_ui_atlas = REFERENCE_UI_ATLAS
+	reference_seed_atlas = REFERENCE_SEED_ATLAS
 	_load_profile_catalog()
 	if active_profile_id != "":
 		_start_profile(active_profile_id)
@@ -271,7 +295,7 @@ func _default_profile_data(new_name: String) -> Dictionary:
 		"xp": 0,
 		"estate_points": 1,
 		"level": 1,
-		"selected_crop": "Turnip",
+		"selected_crop": "Carrot",
 		"selected_plot": 0,
 		"plots": new_plots,
 		"inventory": {},
@@ -398,7 +422,9 @@ func _reconcile_offline_timers() -> void:
 	_save_game()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_RESIZED and is_node_ready() and ui.has("header_panel"):
+		call_deferred("_apply_responsive_hud")
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save_game()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and app_started:
 		_reconcile_offline_timers()
@@ -417,7 +443,7 @@ func _area_cells(area_id: String) -> Array[Vector2i]:
 func _cell_blocked_by_scenery(cell: Vector2i) -> bool:
 	var point := Vector2(GRID_ORIGIN.x + float(cell.x - cell.y) * GRID_STEP_X, GRID_ORIGIN.y + float(cell.x + cell.y) * GRID_STEP_Y)
 	var blockers := [
-		Rect2(70, 145, 560, 420), Rect2(0, 340, 255, 290),
+		Rect2(70, 145, 560, 420), Rect2(0, 540, 255, 290),
 		Rect2(650, 160, 330, 410), Rect2(980, 165, 355, 405),
 		Rect2(1345, 300, 245, 330), Rect2(1350, 130, 250, 750),
 		Rect2(675, 350, 250, 180), Rect2(480, 450, 250, 180),
@@ -588,10 +614,65 @@ func _place_building_at(cell: Vector2i, area_id: String) -> void:
 	_refresh()
 
 
+func _apply_responsive_hud(viewport_width: float = -1.0) -> void:
+	if not ui.has("header_identity") or not ui.has("header_stats"):
+		return
+	var width := viewport_width if viewport_width > 0.0 else get_viewport_rect().size.x
+	var micro := width < 760.0
+	var compact := width < 1024.0
+	var identity_width := 190.0 if not compact else (126.0 if micro else 154.0)
+	var avatar_size := 44.0 if not micro else 36.0
+	var profile_width := identity_width - avatar_size - 12.0
+	var identity: HBoxContainer = ui["header_identity"]
+	var avatar: PanelContainer = ui["header_avatar_frame"]
+	var avatar_texture: TextureRect = ui["header_avatar_texture"]
+	var profile_stack: VBoxContainer = ui["profile_stack"]
+	var title: Label = ui["profile_title"]
+	identity.custom_minimum_size.x = identity_width
+	avatar.custom_minimum_size = Vector2(avatar_size, avatar_size)
+	avatar_texture.custom_minimum_size = Vector2(avatar_size - 4.0, avatar_size - 4.0)
+	profile_stack.custom_minimum_size.x = profile_width
+	ui["xp_bar"].custom_minimum_size.x = profile_width
+	title.custom_minimum_size.x = profile_width
+	var profile: Button = ui["profile_button"]
+	profile.custom_minimum_size.x = profile_width
+	var chip_widths: Dictionary
+	var label_widths: Dictionary
+	if micro:
+		chip_widths = {"level": 50.0, "xp": 60.0, "coins": 66.0, "wood": 66.0, "gems": 66.0, "land": 58.0}
+		label_widths = {"level": 27.0, "xp": 32.0, "coins": 18.0, "wood": 18.0, "gems": 18.0, "land": 32.0}
+	elif compact:
+		chip_widths = {"level": 56.0, "xp": 74.0, "coins": 76.0, "wood": 76.0, "gems": 76.0, "land": 66.0}
+		label_widths = {"level": 32.0, "xp": 38.0, "coins": 22.0, "wood": 22.0, "gems": 22.0, "land": 38.0}
+	else:
+		chip_widths = {"level": 64.0, "xp": 88.0, "coins": 88.0, "wood": 88.0, "gems": 88.0, "land": 72.0}
+		label_widths = {"level": 38.0, "xp": 42.0, "coins": 24.0, "wood": 24.0, "gems": 24.0, "land": 34.0}
+	var chips: Dictionary = ui["stat_chips"]
+	var labels: Dictionary = ui["stat_labels"]
+	var resource_icons: Dictionary = ui["resource_icons"]
+	var add_buttons: Dictionary = ui["resource_add_buttons"]
+	for key in chips.keys():
+		chips[key].custom_minimum_size.x = float(chip_widths[key])
+		labels[key].custom_minimum_size.x = float(label_widths[key])
+		labels[key].add_theme_font_size_override("font_size", 8 if micro else 9)
+		if resource_icons.has(key):
+			var icon_size := 14.0 if micro else (16.0 if compact else 18.0)
+			resource_icons[key].custom_minimum_size = Vector2(icon_size, icon_size)
+		if add_buttons.has(key):
+			add_buttons[key].custom_minimum_size = Vector2(15.0 if micro else 18.0, 20.0 if micro else 22.0)
+	var action_size := 26.0 if micro else (32.0 if compact else 36.0)
+	for action_button in ui["top_action_buttons"].values():
+		action_button.custom_minimum_size = Vector2(action_size, action_size)
+	var stats: HBoxContainer = ui["header_stats"]
+	stats.add_theme_constant_override("separation", 3 if micro else (4 if compact else 5))
+	var actions: HBoxContainer = ui["header_actions"]
+	actions.add_theme_constant_override("separation", 2 if micro else 4)
+	ui["header_panel"].queue_sort()
+
 func _build_ui() -> void:
 	var world := FarmArt.new()
 	world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	world.offset_top = 68
+	world.offset_top = 74
 	world.offset_bottom = -76
 	world.plot_pressed.connect(_on_plot_pressed)
 	world.building_pressed.connect(_on_building_pressed)
@@ -606,20 +687,26 @@ func _build_ui() -> void:
 	header.offset_left = 8
 	header.offset_right = -8
 	header.offset_top = 6
-	header.offset_bottom = 62
+	header.offset_bottom = 70
+	header.custom_minimum_size.y = 58
 	header.z_index = 10
-	_skin_panel(header, Color("#2e4437"), Color("#d5b777"))
+	_skin_panel(header, Color("#4b3527"), Color("#d5b777"))
 	add_child(header)
+	ui["header_panel"] = header
 	var header_row := HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 8)
 	header.add_child(header_row)
 
 	var identity := HBoxContainer.new()
 	identity.add_theme_constant_override("separation", 7)
-	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.custom_minimum_size.x = 190
+	identity.size_flags_horizontal = Control.SIZE_FILL
+	ui["header_identity"] = identity
 	header_row.add_child(identity)
 	var avatar_frame := PanelContainer.new()
-	avatar_frame.custom_minimum_size = Vector2(48, 48)
+	ui["header_avatar_frame"] = avatar_frame
+	avatar_frame.custom_minimum_size = Vector2(44, 44)
+	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var avatar_style := StyleBoxFlat.new()
 	avatar_style.bg_color = Color("#4b3427")
 	avatar_style.border_color = Color("#e5bf78")
@@ -632,76 +719,129 @@ func _build_ui() -> void:
 	avatar_frame.add_theme_stylebox_override("panel", avatar_style)
 	identity.add_child(avatar_frame)
 	var avatar := TextureRect.new()
+	ui["header_avatar_texture"] = avatar
 	avatar.texture = FARMER_AVATAR
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	avatar.custom_minimum_size = Vector2(42, 42)
+	avatar.custom_minimum_size = Vector2(40, 40)
 	avatar_frame.add_child(avatar)
 	var profile_stack := VBoxContainer.new()
+	profile_stack.custom_minimum_size.x = 134
+	profile_stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ui["profile_stack"] = profile_stack
+	ui["profile_title"] = null
 	profile_stack.add_theme_constant_override("separation", 0)
 	identity.add_child(profile_stack)
-	var title := _label(profile_stack, "RUST & ROOTS", 16)
+	var title := _label(profile_stack, "RUST & ROOTS", 12)
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.clip_text = true
+	title.custom_minimum_size = Vector2(134, 16)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title.add_theme_color_override("font_color", Color("#f0cf91"))
+	ui["profile_title"] = title
 	var profile := _button(profile_stack, profile_name + "  ✎", func(): _open_popup("Profile"))
-	profile.custom_minimum_size = Vector2(140, 18)
-	profile.add_theme_font_size_override("font_size", 10)
+	profile.custom_minimum_size = Vector2(132, 22)
+	profile.add_theme_font_size_override("font_size", 9)
+	for profile_state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var profile_style := profile.get_theme_stylebox(profile_state).duplicate() as StyleBoxFlat
+		if profile_style != null:
+			profile_style.content_margin_top = 1
+			profile_style.content_margin_bottom = 1
+			profile_style.shadow_size = 0
+			profile_style.shadow_offset = Vector2.ZERO
+			profile.add_theme_stylebox_override(profile_state, profile_style)
+	profile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ui["profile_button"] = profile
 	var xp_bar := ProgressBar.new()
 	xp_bar.min_value = 0
 	xp_bar.max_value = _xp_to_next()
 	xp_bar.value = xp
 	xp_bar.show_percentage = false
-	xp_bar.custom_minimum_size = Vector2(140, 6)
+	xp_bar.custom_minimum_size = Vector2(132, 6)
 	xp_bar.add_theme_stylebox_override("background", _bar_style(Color("#4a382a")))
 	xp_bar.add_theme_stylebox_override("fill", _bar_style(Color("#4ba6bd")))
 	profile_stack.add_child(xp_bar)
 	ui["xp_bar"] = xp_bar
 
 	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 6)
+	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stats.add_theme_constant_override("separation", 5)
 	header_row.add_child(stats)
+	ui["header_stats"] = stats
 	ui["stat_labels"] = {}
+	var stat_chip_widths := {"level": 64.0, "xp": 88.0, "coins": 88.0, "wood": 88.0, "gems": 88.0, "land": 72.0}
+	ui["stat_chips"] = {}
+	ui["resource_icons"] = {}
+	ui["resource_add_buttons"] = {}
+	var stat_label_widths := {"level": 38.0, "xp": 42.0, "coins": 24.0, "wood": 24.0, "gems": 24.0, "land": 34.0}
 	for stat in [
 		{"key": "level", "caption": "УР. " + str(level)},
 		{"key": "xp", "caption": "XP " + str(xp) + "/" + str(_xp_to_next())},
-		{"key": "coins", "caption": "● " + str(coins)},
-		{"key": "wood", "caption": "▰ " + str(wood)},
-		{"key": "gems", "caption": "◆ " + str(gems)},
+		{"key": "coins", "caption": str(coins), "icon": "coin"},
+		{"key": "wood", "caption": str(wood), "icon": "wood"},
+		{"key": "gems", "caption": str(gems), "icon": "gem"},
 		{"key": "land", "caption": "✦ " + str(estate_points)}
 	]:
+		var stat_key := str(stat["key"])
 		var chip := PanelContainer.new()
+		chip.custom_minimum_size = Vector2(float(stat_chip_widths[stat_key]), 42)
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var chip_style := StyleBoxFlat.new()
 		chip_style.bg_color = Color("#496347")
 		chip_style.border_color = Color("#bc925a")
 		chip_style.set_border_width_all(1)
 		chip_style.set_corner_radius_all(8)
-		chip_style.content_margin_left = 8
-		chip_style.content_margin_right = 8
-		chip_style.content_margin_top = 3
-		chip_style.content_margin_bottom = 3
+		chip_style.content_margin_left = 5
+		chip_style.content_margin_right = 5
+		chip_style.content_margin_top = 2
+		chip_style.content_margin_bottom = 2
 		chip.add_theme_stylebox_override("panel", chip_style)
 		stats.add_child(chip)
-		var chip_label := _label(chip, str(stat["caption"]), 10)
+		ui["stat_chips"][stat_key] = chip
+		var chip_row := HBoxContainer.new()
+		chip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip_row.add_theme_constant_override("separation", 3)
+		chip.add_child(chip_row)
+		if stat.has("icon"):
+			var resource_icon := TextureRect.new()
+			resource_icon.texture = _reference_ui_icon(str(stat["icon"]))
+			resource_icon.custom_minimum_size = Vector2(18, 18)
+			resource_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			resource_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			resource_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			chip_row.add_child(resource_icon)
+			ui["resource_icons"][stat_key] = resource_icon
+		var chip_label := _label(chip_row, str(stat["caption"]), 9)
+		chip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		chip_label.clip_text = true
+		chip_label.custom_minimum_size.x = float(stat_label_widths[stat_key])
+		chip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chip_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		chip_label.add_theme_color_override("font_color", Color("#f7e7ca"))
-		ui["stat_labels"][str(stat["key"])] = chip_label
-		if str(stat["key"]) in ["coins", "wood", "gems"]:
-			var add_button := _button(stats, "+", _open_popup.bind("ResourceShop"))
-			add_button.custom_minimum_size = Vector2(24, 28)
-			add_button.add_theme_font_size_override("font_size", 12)
+		ui["stat_labels"][stat_key] = chip_label
+		if stat_key in ["coins", "wood", "gems"]:
+			var add_button := _button(chip_row, "+", _open_popup.bind("ResourceShop"))
+			add_button.custom_minimum_size = Vector2(18, 22)
+			add_button.add_theme_font_size_override("font_size", 9)
+			ui["resource_add_buttons"][stat_key] = add_button
 
 	var top_actions := HBoxContainer.new()
 	top_actions.add_theme_constant_override("separation", 4)
 	header_row.add_child(top_actions)
+	ui["header_actions"] = top_actions
+	ui["top_action_buttons"] = {}
 	for action in [
-		{"caption": "✉", "popup": "Mail"},
-		{"caption": "♟♟", "popup": "Neighbors"},
-		{"caption": "⚙", "popup": "Settings"}
+		{"icon": "mail", "popup": "Mail"},
+		{"icon": "friends", "popup": "Neighbors"},
+		{"icon": "settings", "popup": "Settings"}
 	]:
-		var action_button := _button(top_actions, str(action["caption"]), _open_popup.bind(str(action["popup"])))
-		action_button.custom_minimum_size = Vector2(42, 40)
-		action_button.add_theme_font_size_override("font_size", 16)
+		var action_button := _button(top_actions, "", _open_popup.bind(str(action["popup"])))
+		_set_button_icon(action_button, str(action["icon"]))
+		action_button.custom_minimum_size = Vector2(36, 36)
+		action_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ui["top_action_buttons"][str(action["popup"])] = action_button
+	_apply_responsive_hud()
 
 	# Left rail from the reference: tasks, map and achievements.
 	var left_rail := PanelContainer.new()
@@ -711,19 +851,23 @@ func _build_ui() -> void:
 	left_rail.offset_top = -132
 	left_rail.offset_bottom = 132
 	left_rail.z_index = 11
-	_skin_panel(left_rail, Color("#314a3a"), Color("#d2b273"))
+	_skin_panel(left_rail, Color("#4a3427"), Color("#d2b273"))
 	add_child(left_rail)
 	var left_stack := VBoxContainer.new()
+	ui["left_rail_buttons"] = {}
 	left_stack.add_theme_constant_override("separation", 7)
 	left_rail.add_child(left_stack)
 	for action in [
-		{"caption": "▤\nЗАДАНИЯ", "popup": "Quests"},
-		{"caption": "⌖\nКАРТА", "popup": "Map"},
-		{"caption": "★\nНАГРАДЫ", "popup": "Achievements"}
+		{"icon": "tasks", "caption": "ЗАДАНИЯ", "popup": "Quests"},
+		{"icon": "map", "caption": "КАРТА", "popup": "Map"},
+		{"icon": "trophy", "caption": "ДОСТИЖЕНИЯ", "popup": "Achievements"}
 	]:
 		var action_button := _button(left_stack, str(action["caption"]), _open_popup.bind(str(action["popup"])))
-		action_button.custom_minimum_size = Vector2(62, 62)
-		action_button.add_theme_font_size_override("font_size", 10)
+		_set_button_icon(action_button, str(action["icon"]))
+		action_button.custom_minimum_size = Vector2(62, 74)
+		action_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		action_button.add_theme_font_size_override("font_size", 9)
+		ui["left_rail_buttons"][str(action["popup"])] = action_button
 
 	# Bottom wood-and-leather action bar.
 	var toolbar := PanelContainer.new()
@@ -733,7 +877,7 @@ func _build_ui() -> void:
 	toolbar.offset_top = -68
 	toolbar.offset_bottom = -6
 	toolbar.z_index = 10
-	_skin_panel(toolbar, Color("#2d4436"), Color("#d5b777"))
+	_skin_panel(toolbar, Color("#4a3427"), Color("#d5b777"))
 	add_child(toolbar)
 	var toolbar_row := HBoxContainer.new()
 	toolbar_row.add_theme_constant_override("separation", 7)
@@ -741,18 +885,18 @@ func _build_ui() -> void:
 	toolbar.add_child(toolbar_row)
 	ui["toolbar_buttons"] = {}
 	for item in [
-		{"id": "Seeds", "caption": "🌱  СЕМЕНА", "action": _open_seed_picker},
-		{"id": "Land", "caption": "⌖  ЗЕМЛЯ", "popup": "Map"},
-		{"id": "Workshops", "caption": "⚒  МАСТЕРСКИЕ", "popup": "Workshops"},
-		{"id": "Storage", "caption": "▣  СКЛАД", "popup": "Склад"},
-		{"id": "Market", "caption": "▤  РЫНОК", "popup": "Рынок"},
-		{"id": "Profile", "caption": "♟  ПРОФИЛЬ", "popup": "Profile"}
+		{"id": "Build", "caption": "СТРОИТЬ", "icon": "build", "popup": "Build"},
+		{"id": "Inventory", "caption": "ИНВЕНТАРЬ", "icon": "inventory", "popup": "Склад"},
+		{"id": "Recipes", "caption": "РЕЦЕПТЫ", "icon": "recipes", "popup": "Recipes"},
+		{"id": "Market", "caption": "РЫНОК", "icon": "market", "popup": "Рынок"},
+		{"id": "Profile", "caption": "ПРОФИЛЬ", "icon": "profile", "popup": "Profile"}
 	]:
-		var action: Callable = item["action"] if item.has("action") else _open_popup.bind(str(item["popup"]))
-		var nav_button := _button(toolbar_row, str(item["caption"]), action)
+		var nav_button := _button(toolbar_row, str(item["caption"]), _open_popup.bind(str(item["popup"])))
+		_set_button_icon(nav_button, str(item["icon"]))
+		nav_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		nav_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nav_button.custom_minimum_size.y = 43
-		nav_button.add_theme_font_size_override("font_size", 10)
+		nav_button.custom_minimum_size.y = 57
+		nav_button.add_theme_font_size_override("font_size", 9)
 		ui["toolbar_buttons"][str(item["id"])] = nav_button
 
 	var camera_controls := VBoxContainer.new()
@@ -764,14 +908,16 @@ func _build_ui() -> void:
 	camera_controls.z_index = 12
 	camera_controls.add_theme_constant_override("separation", 5)
 	add_child(camera_controls)
+	ui["camera_buttons"] = {}
 	for item in [
-		{"caption": "+", "action": func(): ui["farm_art"].zoom_by(1.12)},
-		{"caption": "−", "action": func(): ui["farm_art"].zoom_by(0.89)},
-		{"caption": "⌖", "action": func(): ui["farm_art"].center_camera()}
+		{"icon": "camera_plus", "action": func(): ui["farm_art"].zoom_by(1.12)},
+		{"icon": "camera_minus", "action": func(): ui["farm_art"].zoom_by(0.89)},
+		{"icon": "camera_pan", "action": func(): ui["farm_art"].center_camera()}
 	]:
-		var camera_button := _button(camera_controls, str(item["caption"]), item["action"])
+		var camera_button := _button(camera_controls, "", item["action"])
+		_set_button_icon(camera_button, str(item["icon"]))
 		camera_button.custom_minimum_size = Vector2(42, 38)
-		camera_button.add_theme_font_size_override("font_size", 17)
+		ui["camera_buttons"][str(item["icon"])] = camera_button
 
 	ui["cancel_placement"] = _button(self, "ОТМЕНИТЬ РАЗМЕЩЕНИЕ", _cancel_placement)
 	ui["cancel_placement"].set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -800,7 +946,7 @@ func _build_ui() -> void:
 	popup.offset_bottom = 250
 	popup.custom_minimum_size = Vector2(364, 500)
 	popup.z_index = 30
-	_skin_panel(popup, Color("#334b3b"), Color("#e2c47e"))
+	_skin_panel(popup, Color("#57402d"), Color("#e2c47e"))
 	popup.visible = false
 	add_child(popup)
 	ui["popup_panel"] = popup
@@ -813,7 +959,7 @@ func _build_ui() -> void:
 	ui["building_recipe_selection"] = ""
 	_refresh_farm()
 	if not plots.is_empty():
-		_open_popup("Plot")
+		_open_seed_picker()
 
 func _open_popup(kind: String) -> void:
 	if not ui.has("popup_panel"):
@@ -914,6 +1060,10 @@ func _open_popup(kind: String) -> void:
 			_build_resource_shop_panel(content)
 
 	var panel: PanelContainer = ui["popup_panel"]
+	if kind == "Seeds":
+		_skin_panel(panel, Color("#846044"), Color("#edc77d"))
+	else:
+		_skin_panel(panel, Color("#57402d"), Color("#e2c47e"))
 	panel.scale = Vector2(0.96, 0.96)
 	panel.modulate.a = 0.0
 	panel.pivot_offset = panel.size * 0.5
@@ -1268,6 +1418,38 @@ func _label(parent: Node, value: String, font_size: int) -> Label:
 	parent.add_child(label)
 	return label
 
+func _reference_ui_icon(icon_id: String) -> AtlasTexture:
+	var index := int(REFERENCE_UI_ICON_INDEX.get(icon_id, -1))
+	var texture := AtlasTexture.new()
+	texture.atlas = REFERENCE_UI_ATLAS
+	if index < 0:
+		texture.region = Rect2(0, 0, 1, 1)
+	else:
+		texture.region = Rect2(float(index % 6) * 200.0, float(floori(float(index) / 6.0)) * 200.0, 200.0, 200.0)
+	return texture
+
+func _reference_seed_icon(crop_id: String) -> AtlasTexture:
+	var index := int(REFERENCE_SEED_ICON_INDEX.get(crop_id, -1))
+	var texture := AtlasTexture.new()
+	texture.atlas = REFERENCE_SEED_ATLAS
+	if index < 0:
+		texture.region = Rect2(0, 0, 1, 1)
+	else:
+		texture.region = Rect2(float(index) * 120.0, 0.0, 120.0, 128.0)
+	return texture
+
+func _seed_icon_texture(crop_id: String) -> Texture2D:
+	if REFERENCE_SEED_ICON_INDEX.has(crop_id):
+		return _reference_seed_icon(crop_id)
+	return _make_crop_preview(crop_id, 2)
+
+func _set_button_icon(button: Button, icon_id: String) -> void:
+	button.icon = _reference_ui_icon(icon_id)
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	button.add_theme_constant_override("h_separation", 2)
+
 func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
@@ -1281,8 +1463,8 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	button.add_theme_constant_override("shadow_offset_x", 0)
 	button.add_theme_constant_override("shadow_offset_y", 1)
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#4c6a4c")
-	normal.border_color = Color("#d8c07c")
+	normal.bg_color = Color("#765035")
+	normal.border_color = Color("#d8b877")
 	normal.set_border_width_all(2)
 	normal.set_corner_radius_all(10)
 	normal.content_margin_left = 12
@@ -1294,12 +1476,12 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	normal.shadow_offset = Vector2(0, 2)
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate()
-	hover.bg_color = Color("#64845a")
+	hover.bg_color = Color("#936b43")
 	hover.border_color = Color("#f4dfa0")
 	hover.shadow_size = 6
 	button.add_theme_stylebox_override("hover", hover)
 	var pressed := normal.duplicate()
-	pressed.bg_color = Color("#3b5940")
+	pressed.bg_color = Color("#513725")
 	pressed.border_color = Color("#9b7849")
 	pressed.shadow_size = 1
 	pressed.shadow_offset = Vector2(0, 1)
@@ -1317,11 +1499,34 @@ func _button(parent: Node, caption: String, callback: Callable) -> Button:
 	parent.add_child(button)
 	return button
 
+func _accent_action_button(button: Button) -> void:
+	# Главные игровые действия выделены фермерским зелёным, как кнопка посадки на референсе.
+	for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var source := button.get_theme_stylebox(state_name)
+		if source == null:
+			continue
+		var style := source.duplicate() as StyleBoxFlat
+		if style == null:
+			continue
+		match state_name:
+			"normal":
+				style.bg_color = Color("#55763f")
+				style.border_color = Color("#e2c37b")
+			"hover":
+				style.bg_color = Color("#6c904d")
+				style.border_color = Color("#f4dfa0")
+			"pressed":
+				style.bg_color = Color("#3e5c34")
+				style.border_color = Color("#c29a60")
+			"disabled":
+				style.bg_color = Color("#77725a")
+		button.add_theme_stylebox_override(state_name, style)
+
 func _skin_panel(panel: PanelContainer, fill: Color, edge: Color) -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = edge
-	style.set_border_width_all(2)
+	style.set_border_width_all(3)
 	style.set_corner_radius_all(13)
 	style.content_margin_left = 12
 	style.content_margin_right = 12
@@ -1692,9 +1897,9 @@ func _refresh_header() -> void:
 		var labels: Dictionary = ui["stat_labels"]
 		labels["level"].text = "УР. " + str(level)
 		labels["xp"].text = "XP " + str(xp) + "/" + str(threshold)
-		labels["coins"].text = "● " + str(coins)
-		labels["wood"].text = "▰ " + str(wood)
-		labels["gems"].text = "◆ " + str(gems)
+		labels["coins"].text = str(coins)
+		labels["wood"].text = str(wood)
+		labels["gems"].text = str(gems)
 		labels["land"].text = "ЗЕМЛЯ " + str(estate_points)
 	if ui.has("profile_button"):
 		ui["profile_button"].text = profile_name + "  ✎" if profile_name != "" else "Профиль фермера"
@@ -1741,6 +1946,7 @@ func _build_plot_details(content: VBoxContainer) -> void:
 	else:
 		ui["plot_detail_action"] = _button(content, "", _act_on_selected_plot)
 		ui["plot_detail_seed_button"] = null
+	_accent_action_button(ui["plot_detail_action"])
 	ui["plot_detail_action"].custom_minimum_size.y = 42
 	if ui["plot_detail_seed_button"] != null:
 		ui["plot_detail_seed_button"].custom_minimum_size.y = 38
@@ -1754,7 +1960,7 @@ func _refresh_plot_panel() -> void:
 	if crop_id == "":
 		var seed: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
 		var can_plant := int(seed["level"]) <= level and coins >= int(seed["seed"])
-		ui["plot_crop_preview"].texture = _make_crop_preview(selected_crop, 2)
+		ui["plot_crop_preview"].texture = _seed_icon_texture(selected_crop)
 		ui["plot_growth_bar"].visible = false
 		ui["plot_detail_info"].text = "Грядка готова к посадке.\n\nВыбрано: " + _crop_name(selected_crop) + "\nРост: " + _format_time(int(seed["seconds"])) + "\nОпыт за сбор: +" + str(CROP_XP.get(selected_crop, 1)) + " XP\nПродажа: " + str(seed["sell"]) + " монет\nСемена: " + str(seed["seed"]) + " монет."
 		ui["plot_detail_action"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
@@ -1783,8 +1989,10 @@ func _refresh_plot_panel() -> void:
 
 func _make_crop_preview(crop_id: String, stage: int) -> AtlasTexture:
 	var texture := AtlasTexture.new()
-	texture.atlas = CROP_PREVIEW_ATLAS
-	texture.region = Rect2(float(_crop_sprite_index(crop_id)) * 96.0, float(clampi(stage, 0, 2)) * 96.0, 96.0, 96.0)
+	var sprite_index := _crop_sprite_index(crop_id)
+	var atlas_column := sprite_index if sprite_index < 12 else sprite_index - 12
+	texture.atlas = CROP_PREVIEW_ATLAS if sprite_index < 12 else EXTRA_CROP_PREVIEW_ATLAS
+	texture.region = Rect2(float(atlas_column) * 96.0, float(clampi(stage, 0, 2)) * 96.0, 96.0, 96.0)
 	return texture
 
 
@@ -1809,7 +2017,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 
 	ui["seed_card_buttons"] = {}
 	ui["seed_card_panels"] = {}
-	var crop_keys := CROPS.keys()
+	var crop_keys: Array = SEED_PICKER_ORDER
 	var expanded := bool(ui.get("expand_seed_list", false))
 	var visible_count := crop_keys.size() if expanded else mini(6, crop_keys.size())
 	for crop_index in range(visible_count):
@@ -1822,8 +2030,8 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		var card := PanelContainer.new()
 		var card_style := StyleBoxFlat.new()
 		var selected := crop_id == selected_crop
-		card_style.bg_color = Color("#657e55") if selected else Color("#405943")
-		card_style.border_color = Color("#f2d17d") if selected else Color("#9baa76")
+		card_style.bg_color = Color("#f0d6a8") if selected else Color("#d9bd94")
+		card_style.border_color = Color("#efc66f") if selected else Color("#956d45")
 		card_style.set_border_width_all(3 if selected else 1)
 		card_style.set_corner_radius_all(10)
 		card_style.content_margin_left = 5
@@ -1837,12 +2045,10 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		var card_body := VBoxContainer.new()
 		card_body.add_theme_constant_override("separation", 2)
 		card.add_child(card_body)
-		var atlas_texture := AtlasTexture.new()
-		atlas_texture.atlas = CROP_PREVIEW_ATLAS
-		atlas_texture.region = Rect2(float(archetype) * 96.0, 2.0 * 96.0, 96.0, 96.0)
+		var atlas_texture := _seed_icon_texture(crop_id)
 		var image := TextureRect.new()
 		image.texture = atlas_texture
-		image.custom_minimum_size = Vector2(62, 54)
+		image.custom_minimum_size = Vector2(68, 58)
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1850,12 +2056,17 @@ func _build_seed_list(content: VBoxContainer) -> void:
 
 		var crop_name := _label(card_body, _crop_name(crop_id), 10)
 		crop_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		crop_name.add_theme_color_override("font_color", Color("#3d2c20"))
 		var details := _label(card_body, _format_time(int(crop["seconds"])) + " · XP " + str(CROP_XP.get(crop_id, 1)) + " · " + str(crop["seed"]) + " мон.", 8)
 		details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		details.add_theme_color_override("font_color", Color("#59412f"))
+		details.visible = false
 		if not unlocked:
 			details.text = "УРОВЕНЬ " + str(crop["level"])
+			details.visible = true
 		if not affordable and unlocked:
 			details.text = "НУЖНО " + str(crop["seed"]) + " МОНЕТ"
+			details.visible = true
 		var choose := _button(card_body, "ВЫБРАНО" if selected else "ВЫБРАТЬ", _preview_seed.bind(crop_id))
 		choose.custom_minimum_size.y = 22
 		choose.add_theme_font_size_override("font_size", 8)
@@ -1864,7 +2075,7 @@ func _build_seed_list(content: VBoxContainer) -> void:
 		ui["seed_card_panels"][crop_id] = card
 
 	var preview := PanelContainer.new()
-	_skin_panel(preview, Color("#425b42"), Color("#d4b177"))
+	_skin_panel(preview, Color("#e1c79f"), Color("#c99c5e"))
 	content.add_child(preview)
 	var preview_row := HBoxContainer.new()
 	preview_row.add_theme_constant_override("separation", 8)
@@ -1881,7 +2092,9 @@ func _build_seed_list(content: VBoxContainer) -> void:
 	preview_body.add_theme_constant_override("separation", 4)
 	preview_row.add_child(preview_body)
 	ui["seed_preview_info"] = _label(preview_body, "", 10)
+	ui["seed_preview_info"].add_theme_color_override("font_color", Color("#493323"))
 	ui["seed_plant_button"] = _button(preview_body, "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper(), _plant_selected_seed)
+	_accent_action_button(ui["seed_plant_button"])
 	ui["seed_plant_button"].custom_minimum_size.y = 40
 
 	if crop_keys.size() > 6:
@@ -1900,7 +2113,7 @@ func _refresh_seed_selection() -> void:
 	if not ui.has("seed_preview_info"):
 		return
 	var crop: Dictionary = CROPS.get(selected_crop, CROPS["Turnip"])
-	ui["seed_preview_image"].texture = _make_crop_preview(selected_crop, 2)
+	ui["seed_preview_image"].texture = _seed_icon_texture(selected_crop)
 	ui["seed_preview_info"].text = _crop_name(selected_crop) + "\n\nРост: " + _format_time(int(crop["seconds"])) + "\nОпыт: +" + str(CROP_XP.get(selected_crop, 1)) + " XP\nПродажа: " + str(crop["sell"]) + " монет\nСемена: " + str(crop["seed"]) + " монет."
 	ui["seed_plant_button"].text = "ПОСАДИТЬ " + _crop_name(selected_crop).to_upper()
 	ui["seed_plant_button"].disabled = int(crop["level"]) > level or coins < int(crop["seed"])
@@ -2392,23 +2605,32 @@ func _save_game() -> void:
 			break
 	_save_profile_catalog()
 
+func _read_save_dictionary(path: String) -> Dictionary:
+	# Сначала читаем основной файл, затем резервную копию — даже если основной файл существует, но повреждён.
+	for candidate_path in [path, path + ".bak"]:
+		if not FileAccess.file_exists(candidate_path):
+			continue
+		var file := FileAccess.open(candidate_path, FileAccess.READ)
+		if file == null:
+			continue
+		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		file.close()
+		if parsed is Dictionary and not parsed.is_empty():
+			if candidate_path != path:
+				push_warning("Основное сохранение повреждено. Прогресс восстановлен из резервной копии.")
+			return parsed
+	return {}
+
 func _load_game() -> void:
 	_reset_game_state()
 	var path := _profile_save_path(active_profile_id)
-	if not FileAccess.file_exists(path):
+	if not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"):
 		for i in range(4):
 			plots.append(_new_plot("Home", HOME_START_CELLS[i].x, HOME_START_CELLS[i].y, i))
 		return
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null and FileAccess.file_exists(path + ".bak"):
-		file = FileAccess.open(path + ".bak", FileAccess.READ)
-	if file == null:
-		push_error("Could not read active farmer save.")
-		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("Active farmer save is invalid JSON.")
+	var parsed := _read_save_dictionary(path)
+	if parsed.is_empty():
+		push_error("Could not load active farmer save or its backup.")
 		return
 	profile_name = str(parsed.get("profile_name", "Farmer"))
 	coins = int(parsed.get("coins", 120))
