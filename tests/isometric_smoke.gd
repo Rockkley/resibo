@@ -302,6 +302,22 @@ func _run_smoke() -> void:
 		push_error("SMOKE: not all independent world-object passes use viewport culling.")
 		quit(1)
 		return
+
+	# Все крупные фоновые эффекты и актёры должны отсекаться той же камерой.
+	for ambient_pass in ["_draw_world_ambience", "_draw_birds", "_draw_fire_embers", "_draw_floating_pollen", "_draw_river_current", "_draw_fluttering_petals", "_draw_farm_characters"]:
+		var pass_start := culling_source.find("func " + ambient_pass + "(")
+		if pass_start < 0:
+			push_error("SMOKE: ambient render pass is missing: " + ambient_pass)
+			quit(1)
+			return
+		var pass_end := culling_source.find("\\nfunc ", pass_start + 1)
+		if pass_end < 0:
+			pass_end = culling_source.length()
+		var pass_source := culling_source.substr(pass_start, pass_end - pass_start)
+		if not pass_source.contains("_is_world_rect_visible"):
+			push_error("SMOKE: ambient render pass has no viewport culling: " + ambient_pass)
+			quit(1)
+			return
 	var character_atlas := load("res://assets/characters_atlas.svg") as Texture2D
 	if character_atlas == null or character_atlas.get_width() < 1024 or character_atlas.get_height() < 768:
 		push_error("SMOKE: the four-row illustrated character atlas did not load.")
