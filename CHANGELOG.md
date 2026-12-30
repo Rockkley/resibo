@@ -75,3 +75,12 @@
 - Preserved source coordinates, scale, animation, draw order and all gameplay state.
 - Added interaction smoke checks for visible/off-screen culling decisions and verifies that each independent world-object pass uses the culling helper.
 - Android version: 0.21.0 (version code 24).
+
+## 0.22.0 — Camera-aware ambience rendering
+
+- Added viewport culling to ambient birds, pollen, fire embers, river highlights and drifting petals.
+- Skipped off-screen windmill, waterwheel, well, orchard fruit, fire glow, smoke and decorative light draw calls.
+- Added conservative bounds around animated farm characters so their atlas sprites are not submitted while the group is outside the camera view.
+- Preserved particle positions, animation phases, draw order and all gameplay interactions.
+- Extended smoke tests to verify camera-aware culling in every ambient render pass.
+- Android version: 0.22.0 (version code 25).
