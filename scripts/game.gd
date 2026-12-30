@@ -647,6 +647,7 @@ func _build_ui() -> void:
 	header_row.add_child(identity)
 	var avatar_frame := PanelContainer.new()
 	avatar_frame.custom_minimum_size = Vector2(44, 44)
+	avatar_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var avatar_style := StyleBoxFlat.new()
 	avatar_style.bg_color = Color("#4b3427")
 	avatar_style.border_color = Color("#e5bf78")
@@ -666,9 +667,13 @@ func _build_ui() -> void:
 	avatar_frame.add_child(avatar)
 	var profile_stack := VBoxContainer.new()
 	profile_stack.custom_minimum_size.x = 134
+	profile_stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	profile_stack.add_theme_constant_override("separation", 0)
 	identity.add_child(profile_stack)
-	var title := _label(profile_stack, "RUST & ROOTS", 16)
+	var title := _label(profile_stack, "RUST & ROOTS", 14)
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	title.clip_text = true
+	title.custom_minimum_size.x = 134
 	title.add_theme_color_override("font_color", Color("#f0cf91"))
 	var profile := _button(profile_stack, profile_name + "  ✎", func(): _open_popup("Profile"))
 	profile.custom_minimum_size = Vector2(132, 18)
@@ -704,6 +709,7 @@ func _build_ui() -> void:
 		var stat_key := str(stat["key"])
 		var chip := PanelContainer.new()
 		chip.custom_minimum_size = Vector2(float(stat_chip_widths[stat_key]), 42)
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var chip_style := StyleBoxFlat.new()
 		chip_style.bg_color = Color("#496347")
 		chip_style.border_color = Color("#bc925a")
@@ -753,6 +759,8 @@ func _build_ui() -> void:
 		var action_button := _button(top_actions, "", _open_popup.bind(str(action["popup"])))
 		_set_button_icon(action_button, str(action["icon"]))
 		action_button.custom_minimum_size = Vector2(36, 36)
+		action_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		action_button.icon_max_width = 22
 		ui["top_action_buttons"][str(action["popup"])] = action_button
 
 	# Left rail from the reference: tasks, map and achievements.
