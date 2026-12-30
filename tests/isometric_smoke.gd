@@ -59,6 +59,32 @@ func _run_smoke() -> void:
 		push_error("SMOKE: profile startup did not construct popup UI.")
 		quit(1)
 		return
+	# Верхний HUD обязан оставаться компактным: длинные подписи не должны переноситься по буквам.
+	await process_frame
+	var header_panel := ui.get("header_panel") as PanelContainer
+	var header_stats := ui.get("header_stats") as HBoxContainer
+	if header_panel == null or header_panel.size.y > 96.0:
+		push_error("SMOKE: top HUD expanded vertically instead of staying compact.")
+		quit(1)
+		return
+	if header_stats == null or header_stats.size.x < 480.0:
+		push_error("SMOKE: resource counters do not receive enough horizontal space.")
+		quit(1)
+		return
+	var header_labels: Dictionary = ui.get("stat_labels", {})
+	for label_key in ["level", "xp", "coins", "wood", "gems", "land"]:
+		var header_label := header_labels.get(label_key) as Label
+		if header_label == null or header_label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			push_error("SMOKE: HUD label can wrap vertically: " + label_key)
+			quit(1)
+			return
+	var farm_view := ui.get("farm_art") as Control
+	await process_frame
+	var expected_farm_zoom := minf(farm_view.size.x / 1600.0, farm_view.size.y / 900.0)
+	if absf(float(farm_view.get("zoom")) - expected_farm_zoom) > 0.02:
+		push_error("SMOKE: farm camera is not fitting the complete world to the available viewport.")
+		quit(1)
+		return
 	var toolbar_buttons: Dictionary = ui.get("toolbar_buttons", {})
 	for tab_id in ["Build", "Inventory", "Recipes", "Market", "Profile"]:
 		if not toolbar_buttons.has(tab_id):
