@@ -63,7 +63,12 @@ func _run_smoke() -> void:
 	await process_frame
 	var header_panel := ui.get("header_panel") as PanelContainer
 	var header_stats := ui.get("header_stats") as HBoxContainer
-	if header_panel == null or header_panel.size.y > 96.0:
+	if header_panel == null:
+		push_error("SMOKE: top HUD panel is missing.")
+		quit(1)
+		return
+	print("SMOKE HUD DEBUG: size=", header_panel.size, " min=", header_panel.get_combined_minimum_size(), " row=", header_panel.get_child(0).size, " child_min=", header_panel.get_child(0).get_combined_minimum_size())
+	if header_panel.size.y > 96.0:
 		push_error("SMOKE: top HUD expanded vertically instead of staying compact.")
 		quit(1)
 		return
