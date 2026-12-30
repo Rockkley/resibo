@@ -29,3 +29,7 @@ GitHub Actions starts the scene, runs profile and gameplay integration tests, ex
 - Separate SVG sprite atlases provide individual resource, navigation, construction, inventory, recipe, market, profile and camera icons.
 - The six reference vegetables have dedicated illustrated seed sprites; growth remains driven by the existing three-stage crop atlases.
 - A foliage/water shader adds subtle movement to the rendered farm scene while crop stage transitions and interactive systems continue to run independently.
+
+## UI and viewport layout — 0.24.0
+
+The top player HUD keeps the profile, level, XP and resource counters in a compact horizontal layout. Resource labels stay on one line and their shop shortcuts remain attached to their corresponding resource chips. The farm camera fits the full estate to the available game viewport and recenters after screen-size changes.
