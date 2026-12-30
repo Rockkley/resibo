@@ -147,7 +147,7 @@ const OBJECTS_ATLAS: Texture2D = preload("res://assets/farm_buildings.svg")
 const CHARACTERS_ATLAS: Texture2D = preload("res://assets/characters_atlas.svg")
 
 const WORLD_SIZE := Vector2(1600.0, 900.0)
-const STATIC_BED_GROUND_POINTS := [Vector2(800, 610), Vector2(360, 635), Vector2(570, 700), Vector2(800, 775), Vector2(1030, 700), Vector2(1190, 690)]
+const STATIC_BED_GROUND_POINTS := [Vector2(760, 610), Vector2(320, 620), Vector2(550, 700), Vector2(760, 800), Vector2(960, 610), Vector2(1180, 700)]
 const STATIC_BUILDING_HOTSPOTS := {
 	"Mill": Rect2(650, 175, 335, 370),
 	"Bakery": Rect2(980, 165, 355, 395),
