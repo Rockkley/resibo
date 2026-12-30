@@ -670,14 +670,24 @@ func _build_ui() -> void:
 	profile_stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	profile_stack.add_theme_constant_override("separation", 0)
 	identity.add_child(profile_stack)
-	var title := _label(profile_stack, "RUST & ROOTS", 14)
+	var title := _label(profile_stack, "RUST & ROOTS", 12)
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.clip_text = true
-	title.custom_minimum_size.x = 134
+	title.custom_minimum_size = Vector2(134, 16)
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title.add_theme_color_override("font_color", Color("#f0cf91"))
 	var profile := _button(profile_stack, profile_name + "  ✎", func(): _open_popup("Profile"))
-	profile.custom_minimum_size = Vector2(132, 18)
-	profile.add_theme_font_size_override("font_size", 10)
+	profile.custom_minimum_size = Vector2(132, 22)
+	profile.add_theme_font_size_override("font_size", 9)
+	for profile_state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var profile_style := profile.get_theme_stylebox(profile_state).duplicate() as StyleBoxFlat
+		if profile_style != null:
+			profile_style.content_margin_top = 1
+			profile_style.content_margin_bottom = 1
+			profile_style.shadow_size = 0
+			profile_style.shadow_offset = Vector2.ZERO
+			profile.add_theme_stylebox_override(profile_state, profile_style)
+	profile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ui["profile_button"] = profile
 	var xp_bar := ProgressBar.new()
 	xp_bar.min_value = 0
