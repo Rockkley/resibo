@@ -1055,6 +1055,14 @@ func _gui_input(event: InputEvent) -> void:
 
 func _handle_tap(screen_point: Vector2) -> void:
 	var world_point := (screen_point - camera_offset) / zoom
+	# Интерактивные объекты переднего плана должны получать нажатие раньше грядок.
+	# Яблоня имеет собственную компактную область, не перекрывающую соседние грядки.
+	if Rect2(42, 650, 145, 185).has_point(world_point):
+		entity_pressed.emit("Tree")
+		return
+	if Rect2(190, 620, 180, 165).has_point(world_point):
+		entity_pressed.emit("Well")
+		return
 	# Garden beds have priority over nearby building hitboxes.
 	for i in range(plots.size()):
 		var plot: Dictionary = plots[i]
