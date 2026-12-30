@@ -68,6 +68,10 @@ func _run_smoke() -> void:
 		quit(1)
 		return
 	print("SMOKE HUD DEBUG: size=", header_panel.size, " min=", header_panel.get_combined_minimum_size(), " row=", header_panel.get_child(0).size, " child_min=", header_panel.get_child(0).get_combined_minimum_size())
+	for hud_child in header_panel.get_child(0).get_children():
+		print("SMOKE HUD CHILD: ", hud_child.get_class(), " size=", hud_child.size, " min=", hud_child.get_combined_minimum_size())
+		for hud_grandchild in hud_child.get_children():
+			print("SMOKE HUD GRANDCHILD: ", hud_grandchild.get_class(), " size=", hud_grandchild.size, " min=", hud_grandchild.get_combined_minimum_size())
 	if header_panel.size.y > 96.0:
 		push_error("SMOKE: top HUD expanded vertically instead of staying compact.")
 		quit(1)
