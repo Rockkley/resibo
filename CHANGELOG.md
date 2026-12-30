@@ -120,3 +120,11 @@ The composition update is built on the same world coordinate system as the paint
 - Relocated the nearby oak tree and updated its interaction hotspot and scenery blocker to match the revised composition.
 - Added smoke checks that compare all six runtime bed anchors with the SVG background and verify the barn's separated transform.
 - Android version: 0.26.0 (version code 29).
+
+### 0.26.0 — Farm layout correction (follow-up)
+
+- Moved all six fixed garden beds out of the windmill, farmhouse and workshop footprints into the open lower courtyard.
+- Matched the baked SVG bed positions to the interactive world-coordinate anchors.
+- Tightened empty-bed hitboxes and aligned selection outlines to the visible bed geometry; planted crops retain a taller tap target.
+- Prioritized the orchard tree and well hitboxes so garden-bed hit areas cannot swallow their taps.
+- Added/updated smoke assertions for the relocated bed anchors and interactive orchard objects.
