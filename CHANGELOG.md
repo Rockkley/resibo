@@ -113,6 +113,8 @@
 
 ## 0.26.0 — Farm composition correction
 
+The composition update is built on the same world coordinate system as the painted farm background.
+
 - Corrected the six runtime garden-bed anchor points to match the exact coordinates painted into the static farm background; crop sprites, selection outlines and tap targets no longer drift 74 px below the beds.
 - Moved the barn 200 px down into a separate lower-left clearing, eliminating its overlap with the farmhouse footprint.
 - Relocated the nearby oak tree and updated its interaction hotspot and scenery blocker to match the revised composition.
