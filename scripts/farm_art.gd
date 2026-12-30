@@ -662,31 +662,40 @@ func _draw_birds(time_value: float) -> void:
 	for bird_index in range(4):
 		var x := 300.0 + fposmod(time_value * 27.0 + float(bird_index) * 255.0, 960.0)
 		var y := 112.0 + float(bird_index % 2) * 44.0 + sin(time_value * 0.8 + float(bird_index)) * 12.0
+		if not _is_world_rect_visible(Rect2(Vector2(x - 10.0, y - 4.0), Vector2(20.0, 12.0)), 12.0):
+			continue
 		var wing := 4.0 + sin(time_value * 7.0 + float(bird_index) * 1.7) * 2.0
 		draw_line(Vector2(x - 8.0, y), Vector2(x, y + wing), Color("#314b40"), 2.1, true)
 		draw_line(Vector2(x, y + wing), Vector2(x + 8.0, y), Color("#314b40"), 2.1, true)
-
 func _draw_fire_embers(time_value: float) -> void:
 	for ember_index in range(9):
 		var phase := fposmod(time_value * 0.32 + float(ember_index) * 0.113, 1.0)
 		var x := 1228.0 + sin(time_value * 1.3 + float(ember_index) * 1.8) * (9.0 + phase * 7.0)
 		var y := 391.0 - phase * 94.0
 		var radius := 1.3 + phase * 1.8
+		if not _is_world_rect_visible(Rect2(Vector2(x - 5.0, y - 5.0), Vector2(10.0, 10.0)), 8.0):
+			continue
 		draw_circle(Vector2(x, y), radius + 2.8, Color(1.0, 0.54, 0.17, 0.10 * (1.0 - phase)))
 		draw_circle(Vector2(x, y), radius, Color(1.0, 0.78, 0.36, 0.52 * (1.0 - phase)))
-
 func _draw_world_ambience() -> void:
-	# Interactive landmarks remain visible even when optional ambience is reduced.
-	_draw_well(Vector2(280, 705), animation_time)
-	_draw_orchard_fruit(Vector2(112, 748), animation_time)
+	# Интерактивные ориентиры остаются видимыми даже при снижении качества анимации.
+	var well_center := Vector2(280, 705)
+	if _is_world_rect_visible(Rect2(well_center + Vector2(-90.0, -185.0), Vector2(180.0, 230.0)), 24.0):
+		_draw_well(well_center, animation_time)
+	var orchard_center := Vector2(112, 748)
+	if _is_world_rect_visible(Rect2(orchard_center + Vector2(-52.0, -112.0), Vector2(104.0, 104.0)), 20.0):
+		_draw_orchard_fruit(orchard_center, animation_time)
 	if bool(render_settings.get("reduce_animations", false)):
 		_draw_farm_characters()
 		return
-	# The windmill and waterwheel have independent rotating animation layers.
-	_draw_rotor(Vector2(823, 266), 104, animation_time * 0.42, 10.0, 8.0, Color("#e8d1a0"), Color("#785538"))
-	_draw_waterwheel(Vector2(1465, 522), 76, animation_time * 0.34)
-	_draw_fire_glow(Vector2(1240, 390), animation_time)
-	_draw_fire_glow(Vector2(1218, 423), animation_time + 0.7)
+	# Вращающиеся ориентиры и частицы не создают команды отрисовки вне камеры.
+	if _is_world_rect_visible(Rect2(Vector2(700.0, 145.0), Vector2(246.0, 246.0)), 20.0):
+		_draw_rotor(Vector2(823, 266), 104, animation_time * 0.42, 10.0, 8.0, Color("#e8d1a0"), Color("#785538"))
+	if _is_world_rect_visible(Rect2(Vector2(1375.0, 432.0), Vector2(180.0, 180.0)), 20.0):
+		_draw_waterwheel(Vector2(1465, 522), 76, animation_time * 0.34)
+	if _is_world_rect_visible(Rect2(Vector2(1170.0, 340.0), Vector2(110.0, 120.0)), 20.0):
+		_draw_fire_glow(Vector2(1240, 390), animation_time)
+		_draw_fire_glow(Vector2(1218, 423), animation_time + 0.7)
 	_draw_floating_pollen(animation_time)
 	_draw_birds(animation_time)
 	_draw_fire_embers(animation_time)
@@ -695,13 +704,18 @@ func _draw_world_ambience() -> void:
 	for i in range(9):
 		var phase := animation_time * 0.7 + float(i) * 0.77
 		var water_point := Vector2(1440.0 + sin(phase) * 28.0, 420.0 + float(i) * 38.0)
-		draw_arc(water_point, 7.0 + sin(phase * 1.5) * 2.0, 0.1, 2.8, 16, Color(0.82, 1.0, 0.95, 0.34), 2.0)
+		if _is_world_rect_visible(Rect2(water_point - Vector2(10.0, 10.0), Vector2(20.0, 20.0)), 8.0):
+			draw_arc(water_point, 7.0 + sin(phase * 1.5) * 2.0, 0.1, 2.8, 16, Color(0.82, 1.0, 0.95, 0.34), 2.0)
 	for light in [Vector2(1210, 400), Vector2(500, 365), Vector2(325, 290)]:
+		if not _is_world_rect_visible(Rect2(light - Vector2(36.0, 36.0), Vector2(72.0, 72.0)), 8.0):
+			continue
 		var flicker := 0.11 + (sin(animation_time * 5.1 + light.x) + 1.0) * 0.055
 		draw_circle(light, 32.0, Color(1.0, 0.63, 0.25, flicker))
 	for puff_index in range(4):
 		var phase := fposmod(animation_time * 0.27 + float(puff_index) * 0.25, 1.0)
 		var smoke := Vector2(1262 + sin(animation_time + puff_index) * 5.0, 205 - phase * 68.0)
+		if not _is_world_rect_visible(Rect2(smoke - Vector2(16.0, 16.0), Vector2(32.0, 32.0)), 12.0):
+			continue
 		draw_circle(smoke, 5.0 + phase * 7.0, Color(0.95, 0.94, 0.85, 0.18 * (1.0 - phase)))
 	_draw_farm_characters()
 func _draw_well(center: Vector2, time: float) -> void:
@@ -754,10 +768,10 @@ func _draw_floating_pollen(time: float) -> void:
 		var phase := fposmod(time * 0.12 + float(i) * 0.071, 1.0)
 		var x := 250.0 + float((i * 137) % 1050) + sin(time * 0.55 + float(i)) * 12.0
 		var y := 185.0 + float((i * 83) % 560) - phase * 22.0
+		if not _is_world_rect_visible(Rect2(Vector2(x - 3.0, y - 3.0), Vector2(6.0, 6.0)), 8.0):
+			continue
 		var alpha := 0.18 + 0.18 * (0.5 + 0.5 * sin(time * 1.7 + float(i)))
 		draw_circle(Vector2(x, y), 1.5 + float(i % 3) * 0.4, Color(1.0, 0.89, 0.59, alpha))
-
-
 func _draw_river_current(time_value: float) -> void:
 	# Тонкие световые дорожки движутся вниз по водопаду и реке.
 	for i in range(15):
@@ -765,23 +779,25 @@ func _draw_river_current(time_value: float) -> void:
 		var x := 1410.0 + sin(time_value * 0.62 + float(i) * 1.4) * (13.0 + float(i % 4) * 4.0)
 		var y := 205.0 + phase * 385.0
 		var length := 12.0 + float(i % 4) * 5.0
+		if not _is_world_rect_visible(Rect2(Vector2(x - 12.0, y - 4.0), Vector2(28.0, length + 10.0)), 10.0):
+			continue
 		var alpha := 0.12 + 0.13 * (0.5 + 0.5 * sin(time_value * 2.1 + float(i)))
 		draw_line(Vector2(x, y), Vector2(x + sin(time_value + float(i)) * 3.0, y + length), Color(0.82, 0.96, 1.0, alpha), 1.2 + float(i % 2) * 0.6, true)
 		if i % 3 == 0:
 			draw_arc(Vector2(x + 7.0, y + length), 4.0 + phase * 2.0, 0.0, TAU, 12, Color(0.91, 1.0, 1.0, alpha * 0.75), 1.0, true)
-
 func _draw_fluttering_petals(time_value: float) -> void:
 	# Лепестки проходят над садом по ветру, не перекрывая игровые объекты.
 	for i in range(9):
 		var phase := fposmod(time_value * 0.075 + float(i) * 0.113, 1.0)
 		var x := 255.0 + float((i * 149) % 1030) + sin(time_value * 0.8 + float(i) * 2.0) * 17.0
 		var y := 240.0 + float((i * 97) % 510) - phase * 28.0
+		if not _is_world_rect_visible(Rect2(Vector2(x - 22.0, y - 22.0), Vector2(44.0, 44.0)), 12.0):
+			continue
 		var rotation := sin(time_value * 1.8 + float(i)) * 0.7
 		var tint := Color("#f6d6c8") if i % 2 == 0 else Color("#e8c8ee")
 		tint.a = 0.25 + 0.16 * (0.5 + 0.5 * sin(time_value * 2.0 + float(i)))
 		var side := Vector2(cos(rotation), sin(rotation)) * 3.2
 		draw_line(Vector2(x, y) - side, Vector2(x, y) + side, tint, 1.6, true)
-
 func _draw_rotor(hub: Vector2, radius: float, rotation: float, blade_width: float, hub_radius: float, blade_color: Color, outline_color: Color) -> void:
 	for blade_index in range(4):
 		var angle := rotation + float(blade_index) * TAU / 4.0
@@ -835,32 +851,15 @@ func _draw_character_sprite(row: int, frame: int, ground: Vector2, cell_size: Ve
 	draw_texture_rect_region(CHARACTERS_ATLAS, destination, source, Color.WHITE, false, true)
 
 func _draw_farm_characters() -> void:
+	# Все актёры находятся в ограниченной области фермы; не строим их спрайты вне кадра.
+	if not _is_world_rect_visible(Rect2(390.0, 500.0, 900.0, 360.0), 24.0):
+		return
 	# Each animated actor is a separate, selectable sprite with a stable ground anchor.
 	var farmer_ground := Vector2(950 + sin(animation_time * 0.31) * 7.0, 660 + sin(animation_time * 1.8) * 1.4)
 	var dog_ground := Vector2(1032 + sin(animation_time * 0.52 + 0.8) * 11.0, 684 + absf(sin(animation_time * 2.2)) * 1.2)
 	var cow_ground := Vector2(1200, 790 + sin(animation_time * 1.35) * 1.2)
 	var hen_one_ground := Vector2(425, 704)
 	var hen_two_ground := Vector2(485, 692)
-
-	_draw_ellipse(farmer_ground + Vector2(0, 2), Vector2(28, 8), Color(0.04, 0.08, 0.05, 0.34))
-	_draw_ellipse(dog_ground + Vector2(0, 2), Vector2(30, 8), Color(0.04, 0.08, 0.05, 0.30))
-	_draw_ellipse(cow_ground + Vector2(0, 2), Vector2(52, 10), Color(0.04, 0.08, 0.05, 0.31))
-	_draw_ellipse(hen_one_ground + Vector2(0, 2), Vector2(19, 5), Color(0.04, 0.08, 0.05, 0.25))
-	_draw_ellipse(hen_two_ground + Vector2(0, 2), Vector2(19, 5), Color(0.04, 0.08, 0.05, 0.25))
-
-	var farmer_frame := character_frame_at(animation_time, 1.05)
-	var dog_frame := character_frame_at(animation_time + 0.17, 2.4)
-	var cow_frame := character_frame_at(animation_time + 0.36, 0.92)
-	var hen_one_frame := character_frame_at(animation_time + 0.1, 2.0)
-	var hen_two_frame := character_frame_at(animation_time + 0.65, 1.8)
-
-	_draw_character_sprite(0, farmer_frame, farmer_ground, Vector2(214, 160))
-	_draw_character_sprite(1, dog_frame, dog_ground, Vector2(160, 120))
-	_draw_character_sprite(2, cow_frame, cow_ground, Vector2(210, 140))
-	_draw_character_sprite(3, hen_one_frame, hen_one_ground, Vector2(165, 120))
-	_draw_character_sprite(3, hen_two_frame, hen_two_ground, Vector2(165, 120))
-
-
 func _draw_cow(center: Vector2, time: float) -> void:
 	var nod := sin(time*1.5)*2.0
 	_draw_ellipse(center + Vector2(0,15),Vector2(63,15),Color(0.07,0.13,0.08,0.28))
